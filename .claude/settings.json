@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run typecheck*)",
+      "Bash(npm run lint*)",
+      "Bash(npm test*)",
+      "Bash(npm run test*)",
+      "Bash(npm run check*)",
+      "Bash(npm run ci*)",
+      "Bash(npm ci)",
+      "Bash(npm ci *)",
+      "Bash(npm ls *)",
+      "Bash(npm explain *)",
+      "Bash(npm audit *)",
+      "Bash(npm outdated *)",
+      "Bash(npm view *)",
+      "Bash(npm config get *)",
+      "Bash(npx tsc *)",
+      "Bash(npx jest *)",
+      "Bash(npx eslint *)",
+      "Bash(npx expo config *)",
+      "Bash(npx expo-doctor *)",
+      "Bash(node scripts/*)",
+      "Bash(node --version)",
+      "Bash(npm --version)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git branch *)",
+      "Bash(git switch *)",
+      "Bash(git checkout -b *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git fetch *)",
+      "Bash(git rev-parse *)",
+      "Bash(git worktree list *)",
+      "Bash(git stash *)",
+      "Edit(**/src/**)",
+      "Edit(**/app/**)",
+      "Edit(**/test/**)",
+      "Edit(**/e2e/**)",
+      "Edit(**/scripts/**)",
+      "Edit(**/docs/**)",
+      "WebFetch(domain:docs.expo.dev)",
+      "WebFetch(domain:expo.dev)",
+      "WebFetch(domain:reactnative.dev)",
+      "WebFetch(domain:docs.swmansion.com)",
+      "WebFetch(domain:orm.drizzle.team)",
+      "WebFetch(domain:zustand.docs.pmnd.rs)",
+      "WebFetch(domain:jestjs.io)",
+      "WebFetch(domain:callstack.github.io)",
+      "WebFetch(domain:fast-check.dev)",
+      "WebFetch(domain:docs.npmjs.com)",
+      "WebFetch(domain:docs.github.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:developer.apple.com)",
+      "WebFetch(domain:developer.android.com)",
+      "WebFetch(domain:support.google.com)",
+      "WebFetch(domain:maestro.dev)",
+      "WebFetch(domain:code.claude.com)"
+    ],
+    "ask": [
+      "Bash(npm install *)",
+      "Bash(npm i *)",
+      "Bash(npm uninstall *)",
+      "Bash(npm update *)",
+      "Bash(npm rebuild *)",
+      "Bash(npm exec *)",
+      "Bash(npx expo install *)",
+      "Bash(npx expo prebuild *)",
+      "Bash(npx create-expo-app*)",
+      "Bash(npx create-expo-module*)",
+      "Bash(npx eas*)",
+      "Bash(eas *)",
+      "Bash(gh *)",
+      "Bash(git push *)",
+      "Bash(git merge *)",
+      "Bash(git rebase *)",
+      "Bash(git reset *)",
+      "Bash(git worktree remove *)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(rm -rf *)",
+      "Edit(/package.json)",
+      "Edit(/.npmrc)",
+      "Edit(/app.config.ts)",
+      "Edit(/eas.json)",
+      "Edit(/.github/**)",
+      "Edit(/.mcp.json)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.claude/agents/**)",
+      "Edit(/.claude/skills/**)",
+      "Edit(/.claude/rules/**)",
+      "Edit(**/modules/**)",
+      "Edit(**/plugins/**)",
+      "Edit(/docs/PLAN.md)",
+      "Edit(/CLAUDE.md)",
+      "Edit(**/src/theme/themes.ts)"
+    ],
+    "deny": [
+      "Bash(npm publish *)",
+      "Bash(npm audit fix *)",
+      "Bash(npm config set *)",
+      "Bash(npm adduser *)",
+      "Bash(npm login *)",
+      "Bash(npm token *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(eas submit --non-interactive *)",
+      "Edit(**/node_modules/**)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/*.jks)",
+      "Read(**/*.keystore)",
+      "Read(**/*.p8)",
+      "Read(**/*.p12)",
+      "Read(**/*.mobileprovision)",
+      "Read(**/credentials.json)",
+      "Read(~/.npmrc)",
+      "Read(~/.ssh/**)"
+    ]
+  },
+  "worktree": {
+    "baseRef": "head"
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/after-edit.mjs",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/before-stop.mjs",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}
