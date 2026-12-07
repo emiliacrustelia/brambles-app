@@ -4,7 +4,7 @@ import { cancelAnimation, useReducedMotion, withTiming } from 'react-native-rean
 import type { SharedValue } from 'react-native-reanimated';
 import { FakeClock } from '../../../test/fakes/clock';
 import { BarTimer } from '../variants/Timer/BarTimer';
-import { STEP_MS, formatClock, msToNextBoundary, steppedFraction } from './displayTiming';
+import { TIMER_STEP_MS, TIMER_STEPS_PER_SECOND, delayToBoundary, formatClock, steppedFraction } from '@/engine/game/display';
 import { usePlayClock } from './usePlayClock';
 
 jest.mock('react-native-reanimated', () => jest.requireActual('../../../test/mocks/reanimated'));
@@ -70,12 +70,16 @@ async function advance(clock: FakeClock, ms: number, onStep?: () => void) {
   }
 }
 
-describe('displayTiming', () => {
+describe('display timing (engine helpers used by the play UI)', () => {
   it('finds the next visible change on the grid', () => {
-    expect(msToNextBoundary(10_000, 200)).toBe(200);
-    expect(msToNextBoundary(9_950, 200)).toBe(150);
-    expect(msToNextBoundary(0, 200)).toBe(0);
-    expect(msToNextBoundary(1_300, 1000)).toBe(300);
+    expect(delayToBoundary(10_000, 200)).toBe(200);
+    expect(delayToBoundary(9_950, 200)).toBe(150);
+    expect(delayToBoundary(0, 200)).toBeNull();
+    expect(delayToBoundary(1_300, 1000)).toBe(300);
+  });
+  it('keeps the one stepped-timer constant at 5 a second (A31)', () => {
+    expect(TIMER_STEPS_PER_SECOND).toBe(5);
+    expect(TIMER_STEP_MS).toBe(200);
   });
   it('rounds the stepped fraction up to the step grid and formats m:ss', () => {
     expect(steppedFraction(9_950, 10_000)).toBe(1);
@@ -115,7 +119,7 @@ describe('usePlayClock (A31, A33)', () => {
     const perSecond = sets.length / 10;
     expect(perSecond).toBeGreaterThanOrEqual(4);
     expect(perSecond).toBeLessThanOrEqual(10);
-    expect(STEP_MS).toBe(200);
+    expect(TIMER_STEP_MS).toBe(200);
     expect(maxTimers).toBeLessThanOrEqual(1);
     expect(setIntervalSpy).not.toHaveBeenCalled();
     expect(sv.value).toBe(0);

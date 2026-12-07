@@ -1,0 +1,151 @@
+// Game setup form (§8.2). Controls only; the screen supplies persistence and navigation.
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import type { GameConfig, Mode, NpcPreset } from '@/engine/game/types';
+import { en } from '@/i18n/en';
+import { useTheme } from '@/theme/useTheme';
+import { OP_SYMBOL } from '@/ui/game/problemText';
+import { Button } from '@/ui/primitives/Button';
+import { Chip } from '@/ui/primitives/Chip';
+import { Segmented } from '@/ui/primitives/Segmented';
+import { Stepper } from '@/ui/primitives/Stepper';
+import { Text } from '@/ui/primitives/Text';
+import {
+  COUNTDOWN_MAX,
+  COUNTDOWN_MIN,
+  DEFAULT_SETUP,
+  NPC_PRESETS,
+  OPS,
+  SPRINT_MAX,
+  SPRINT_MIN,
+  setupConfigKey,
+  toConfig,
+  toggleOp,
+  wouldRemoveLastOp,
+  type SetupState,
+} from './setupConfig';
+
+export interface SetupFormProps {
+  nickname: string;
+  screenReaderOn: boolean;
+  /** The child's best for this exact setup (null when never completed). */
+  loadBest: (configKey: string) => Promise<number | null>;
+  onStart: (config: GameConfig) => void;
+  onSave: (config: GameConfig) => void;
+}
+
+const MODE_OPTIONS: readonly { value: Mode; label: string }[] = [
+  { value: 'sprint', label: en.modes.sprint },
+  { value: 'countdown', label: en.modes.countdown },
+  { value: 'versus', label: en.modes.versus },
+];
+
+export function SetupForm({ nickname, screenReaderOn, loadBest, onStart, onSave }: SetupFormProps) {
+  const t = useTheme();
+  const [s, setS] = useState<SetupState>(DEFAULT_SETUP);
+  const [best, setBest] = useState<number | null>(null);
+  const [lastOpHint, setLastOpHint] = useState(false);
+  const key = setupConfigKey(s);
+
+  useEffect(() => {
+    let live = true;
+    void loadBest(key).then((b) => {
+      if (live) setBest(b);
+    });
+    return () => {
+      live = false;
+    };
+  }, [key, loadBest]);
+
+  return (
+    <View style={{ gap: t.spacing.lg }}>
+      <Text variant="title" accessibilityRole="header">
+        {en.setup.title(nickname)}
+      </Text>
+
+      <View style={{ gap: t.spacing.sm }}>
+        <Text>{en.setup.mode}</Text>
+        <Segmented label={en.setup.mode} options={MODE_OPTIONS} value={s.mode} onChange={(mode) => setS({ ...s, mode })} />
+        <Text tone="textMuted">{en.setup.modeLines[s.mode]}</Text>
+      </View>
+
+      {s.mode === 'sprint' ? (
+        <View style={{ gap: t.spacing.sm }}>
+          <Text>{en.setup.sprintLength}</Text>
+          <Stepper
+            label={en.setup.sprintLength}
+            value={s.sprintMinutes}
+            min={SPRINT_MIN}
+            max={SPRINT_MAX}
+            onChange={(sprintMinutes) => setS({ ...s, sprintMinutes })}
+            valueLabel={en.setup.minutes(s.sprintMinutes)}
+            decreaseLabel={en.setup.fewer('minutes')}
+            increaseLabel={en.setup.more('minutes')}
+          />
+        </View>
+      ) : null}
+
+      {s.mode === 'countdown' ? (
+        <View style={{ gap: t.spacing.sm }}>
+          <Text>{en.setup.countdownSeconds}</Text>
+          <Stepper
+            label={en.setup.countdownSeconds}
+            value={s.countdownSec}
+            min={COUNTDOWN_MIN}
+            max={COUNTDOWN_MAX}
+            onChange={(countdownSec) => setS({ ...s, countdownSec })}
+            valueLabel={en.setup.seconds(s.countdownSec)}
+            decreaseLabel={en.setup.fewer('seconds')}
+            increaseLabel={en.setup.more('seconds')}
+          />
+          <Text tone="textMuted">{en.setup.twentyProblems}</Text>
+          {screenReaderOn ? <Text tone="textMuted">{en.setup.screenReaderHint}</Text> : null}
+        </View>
+      ) : null}
+
+      {s.mode === 'versus' ? (
+        <View style={{ gap: t.spacing.sm }}>
+          <Text>{en.setup.opponent}</Text>
+          <Segmented
+            label={en.setup.opponent}
+            options={NPC_PRESETS.map((p) => ({ value: p, label: en.setup.opponentNames[p] }))}
+            value={s.npc}
+            onChange={(npc: NpcPreset) => setS({ ...s, npc })}
+          />
+          <Text tone="textMuted">{en.setup.opponentLines[s.npc]}</Text>
+        </View>
+      ) : null}
+
+      <View style={{ gap: t.spacing.sm }}>
+        <Text>{en.setup.operations}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm }}>
+          {OPS.map((op) => (
+            <Chip
+              key={op}
+              label={OP_SYMBOL[op]}
+              accessibilityLabel={en.opNames[op]}
+              selected={s.ops.includes(op)}
+              onPress={() => {
+                setLastOpHint(wouldRemoveLastOp(s, op));
+                setS(toggleOp(s, op));
+              }}
+            />
+          ))}
+        </View>
+        {lastOpHint ? (
+          <View accessibilityLiveRegion="polite">
+            <Text tone="textMuted">{en.setup.pickAtLeastOne}</Text>
+          </View>
+        ) : null}
+      </View>
+
+      <View style={{ gap: t.spacing.xs }}>
+        <Text>{en.setup.summary}</Text>
+        <Text tone="textMuted">{en.setup.bestForSetup(best)}</Text>
+      </View>
+
+      <Button label={en.setup.startNow} variant="primary" onPress={() => onStart(toConfig(s))} />
+      <Button label={en.setup.saveForLater} onPress={() => onSave(toConfig(s))} />
+    </View>
+  );
+}

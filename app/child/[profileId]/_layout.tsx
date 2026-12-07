@@ -1,6 +1,23 @@
-// Child area. The ThemeProvider for this profile arrives in step 03c (§9).
-import { Stack } from 'expo-router';
+// Child area (§9.4, A35): every child screen renders inside 03c's ThemeProvider for this profile
+// (theme_pref, light_theme). Parent screens keep the default theme. Reloaded on focus, so a theme
+// changed in the parent area applies on return.
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { useServices } from '@/features/services';
+import { parseId, useLoad } from '@/features/useLoad';
+import { ThemeProvider } from '@/theme/ThemeProvider';
 
 export default function ChildLayout() {
-  return <Stack screenOptions={{ headerShown: true }} />;
+  const { profileId } = useLocalSearchParams<{ profileId: string }>();
+  const id = parseId(profileId);
+  const { repos } = useServices();
+  const { data: profile, loading } = useLoad(async () => (id === null ? null : repos.profiles.get(id)));
+
+  // A brief blank while the profile loads; an unknown profile falls through to the defaults and
+  // the child home redirects to the picker.
+  if (loading) return null;
+  return (
+    <ThemeProvider pref={profile?.themePref ?? 'auto'} lightTheme={profile?.lightTheme ?? 'sunnySquares'}>
+      <Stack screenOptions={{ headerShown: false }} />
+    </ThemeProvider>
+  );
 }

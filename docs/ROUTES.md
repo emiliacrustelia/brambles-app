@@ -2,7 +2,7 @@
 
 # Route map (contract C11)
 
-Every expo-router path (PLAN §6.3, §6.6, §8.1, §8.2), its params and whether it is behind the parental gate. The step-01 stubs in `app/` are this list in code (`STUB_HREFS` in `app/index.tsx`); a route added or removed is a contract change.
+Every expo-router path (PLAN §6.3, §6.6, §8.1, §8.2), its params and whether it is behind the parental gate. The route files in `app/` are this list in code; a route added or removed is a contract change.
 
 - **Params** are strings in the URL. IDs are positive integers in decimal; a screen that gets a malformed or unknown ID goes back to `/`, and never shows another profile's data.
 - **Gated** routes live under `app/parent/`. `parent/_layout.tsx` checks `appStore.gateUnlockedUntil` on mount, on focus and when the idle timer expires, and redirects to `/gate?returnTo=…` when locked (§6.6, A15).
@@ -29,13 +29,13 @@ Every expo-router path (PLAN §6.3, §6.6, §8.1, §8.2), its params and whether
 | `/parent/settings` | `app/parent/settings.tsx` | none | yes | Inc 1 (03d) | Sound and haptics per child, app version, Lock |
 | `/parent/data` | `app/parent/data.tsx` | none | yes | Inc 2 (i2-05 export), Inc 4 (i4-01 restore, reset, delete; i4-02 CSV) | Step-up before export, restore, reset, delete (A39) |
 | `/parent/privacy` | `app/parent/privacy.tsx` | none | yes | Inc 4 (i4-02) | In-app privacy policy (§11.4) |
-| `/parent/diagnostics` | `app/parent/diagnostics.tsx` (no stub yet) | none | yes | Inc 3 (i3-04) | Diagnostics (§6.13). Added with i3-04; the stub list gains it then |
+| `/parent/diagnostics` | `app/parent/diagnostics.tsx` (not built yet) | none | yes | Inc 3 (i3-04) | Diagnostics (§6.13). The route file is added with i3-04 |
 
 ## Layouts and special files
 
 | File | Role |
 | --- | --- |
-| `app/_layout.tsx` | Providers, splash, open DB, migrate, sweep `in_progress` games, fonts, last profile; safe-mode screen on migration failure (§6.7, §8.2 Startup) |
+| `app/_layout.tsx` | Providers, splash, open DB, migrate, sweep `in_progress` games, fonts, gate cooldown and AppState binding, last profile; safe-mode screen on migration failure (§6.7, §8.2 Startup). The sequence is `src/features/startup/` |
 | `app/+native-intent.tsx` | Rewrites inbound paths to `/` in production (A40) |
 | `app/child/[profileId]/_layout.tsx` | `ThemeProvider` for the profile (§9.4) |
 | `app/play/_layout.tsx` | Full-screen stack, gestures off, keep-awake (§6.6, §6.11) |

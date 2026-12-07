@@ -11,6 +11,8 @@ export interface ButtonProps {
   /** One solid accent button per screen (§10.2). */
   variant?: ButtonVariant;
   disabled?: boolean;
+  /** Spoken label when it must say more than the visible one ("New game, Maya"). */
+  accessibilityLabel?: string;
   accessibilityHint?: string;
   testID?: string;
   style?: StyleProp<ViewStyle>;
@@ -35,13 +37,13 @@ const factory = (t: Theme) =>
     disabled: { opacity: 0.5, borderStyle: 'dashed' },
   });
 
-export function Button({ label, onPress, variant = 'secondary', disabled, accessibilityHint, testID, style }: ButtonProps) {
+export function Button({ label, onPress, variant = 'secondary', disabled, accessibilityLabel, accessibilityHint, testID, style }: ButtonProps) {
   const s = useThemedStyles(factory);
   return (
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}

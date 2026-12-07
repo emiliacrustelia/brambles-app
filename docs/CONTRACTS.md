@@ -18,7 +18,7 @@ CI enforces this: `npm run check:contracts` fails a PR that touches a contract f
 | C8 | Platform adapter interfaces (clock, AppState, haptics, keep-awake, frame rate, share, sound, document picker) | `src/platform/types.ts` | §6.1, §6.9–§6.11 | v1 |
 | C9 | Typed error codes and `AppError` (code only, no message text) | `src/errors/codes.ts` | §6.13 | v1 |
 | C10 | Nickname validator (written in full on day 1, with tests) and the `app_setting` keys, including gate state | `src/features/profiles/nickname.ts`, `src/db/types.ts` | A22, A39, A42, §7.1 | v1 |
-| C11 | Route map (every expo-router path, its params and whether it is gated) | `docs/ROUTES.md` | §6.3, §6.6, §8.1 | v1 |
+| C11 | Route map (every expo-router path, its params and whether it is gated) | `docs/ROUTES.md` | §6.3, §6.6, §8.1 | v3 |
 
 `src/theme/themes.ts` is not a contract but is equally protected: it is the designer's file, copied verbatim from `design/themes.ts`, and is replaced only by a new designer file (§9.1).
 
@@ -41,3 +41,4 @@ Every contract file starts with this header so agents recognise it:
 | 0 | (kit) | all | Planned list only | Filled in by `/02-contracts` |
 | 1 | 2026-12-06 | all | Initial contracts | /inc1-02-contracts |
 | 2 | 2026-12-07 | C1 | `View` gains optional `wallNow`: `view(state, now, wallNow?)`. `GameView.pause` becomes the new `PauseView`: `pausedWallMs` now includes the running pause when `wallNow` is given and the phase is 'paused' (negative delta counts as 0), plus new `overCap: boolean` (`pausedWallMs > 600000`, so 10:00 is not over). Without `wallNow`, both reflect ended pauses only. Doc only: Versus `GameState.npc` is null until START, and before START `view` shows NPC score 0 and a tie | CR1: §2.5 wants the pause screen to show "paused for a long time" before Resume, but WAKE has no `wallNow` and `view` took none (smallest compatible change, human-approved). CR2: documents the engine's NPC setup at START (§2.7, §5.4) so UI streams don't expect NPC state in 'ready' |
+| 3 | 2026-12-07 | C11 | Doc only, no route added or removed: drop the `STUB_HREFS` reference (03d replaced the step-01 stub list with the real picker, so the route files in `app/` are the list in code); the `/parent/diagnostics` row says "not built yet" instead of referring to the stub list; the `app/_layout.tsx` row names the gate cooldown, AppState binding and `src/features/startup/` | inc1-03z integration: `STUB_HREFS` no longer exists after 03d; keeps C11 accurate |

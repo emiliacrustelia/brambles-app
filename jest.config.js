@@ -34,6 +34,10 @@ module.exports = {
       testMatch: ['**/*.test.ts', '**/*.test.tsx'],
       testPathIgnorePatterns: ['/node_modules/', '<rootDir>/src/engine/', '<rootDir>/test/sql/'],
       moduleNameMapper,
+      // Reanimated 4 / Worklets: their resolver picks the web (non-native) implementation under
+      // Jest, and setUpTests registers Reanimated's test helpers (PLAN §14).
+      resolver: 'react-native-reanimated/jest/resolver',
+      setupFilesAfterEnv: ['<rootDir>/test/setup/reanimated.ts'],
     },
     {
       displayName: 'sql',
