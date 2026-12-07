@@ -35,6 +35,15 @@ export function gameTimeAt(s: GameState, now: number): number {
   return s.segmentStartNow === null ? s.gameMsBefore : s.gameMsBefore + (now - s.segmentStartNow);
 }
 
+/**
+ * Wall-clock pause total if the running pause (if any) ended at `wallNow` (§2.5): ended pauses
+ * plus `max(0, wallNow − pauseStartedWall)`, so a negative delta from a clock change counts as 0.
+ * The one pause arithmetic: RESUME and END in step.ts and `view` (PauseView) all use it.
+ */
+export function pausedWallTotalAt(s: GameState, wallNow: number): number {
+  return s.pauseStartedWall === null ? s.pausedWallMs : s.pausedWallMs + Math.max(0, wallNow - s.pauseStartedWall);
+}
+
 /** Modes 1 and 3: game time left before the current segment; null in Mode 2. */
 export function gameRemainingBefore(s: GameState): number | null {
   const total = gameTotalMs(s.config);

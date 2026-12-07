@@ -19,6 +19,11 @@ export const PAUSE_CAP_MS = 600_000;
 /** Entry holds at most 3 digits (§2.1). */
 export const MAX_ENTRY_DIGITS = 3;
 
+/** §2.5: a pause total is over the cap only when it passes 10:00 (600 000 ms is allowed). */
+export function overPauseCap(pausedWallMs: number): boolean {
+  return pausedWallMs > PAUSE_CAP_MS;
+}
+
 /** Game-time length of Modes 1 and 3 (D or 300 000 ms); null for Mode 2 (no overall clock). */
 export function gameTotalMs(config: GameConfig): number | null {
   switch (config.mode) {

@@ -3,7 +3,7 @@ import { AppError } from '@/errors/codes';
 
 import { Driver, newGame } from '../../../test/engine/driver';
 import type { NpcModel } from '../ports';
-import { finish, gameTimeAt, playContinues, selectorFor, startNpc } from './transitions';
+import { finish, gameTimeAt, pausedWallTotalAt, playContinues, selectorFor, startNpc } from './transitions';
 import type { Effect, GameConfig } from './types';
 
 const sprint: GameConfig = { mode: 'sprint', durationSec: 180, focus: 'off', ops: ['add'] };
@@ -58,5 +58,13 @@ describe('transitions', () => {
     d.send({ type: 'SKIP' }); // at 4000.7
     expect(d.attempts[0].responseMs).toBe(1001);
     expect(d.state.gameMsBefore).toBeCloseTo(1000.7, 6);
+  });
+
+  it('pausedWallTotalAt: ended pauses only when no pause is running; running delta clamped at 0', () => {
+    const s = { ...newGame(sprint), pausedWallMs: 5000 };
+    expect(pausedWallTotalAt(s, 1e12)).toBe(5000);
+    const p = { ...s, phase: 'paused' as const, pauseStartedWall: 10_000 };
+    expect(pausedWallTotalAt(p, 12_500)).toBe(7500);
+    expect(pausedWallTotalAt(p, 9000)).toBe(5000);
   });
 });

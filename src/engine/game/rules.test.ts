@@ -8,6 +8,7 @@ import {
   RIGHT_HOLD_MS,
   VERSUS_MS,
   gameTotalMs,
+  overPauseCap,
   problemLimitMs,
 } from './rules';
 
@@ -32,5 +33,12 @@ describe('play-loop numbers (§2.1–§2.7)', () => {
   it('per-problem limit only in Countdown', () => {
     expect(problemLimitMs({ mode: 'countdown', perProblemSec: 7, focus: 'off', ops: ['add'] })).toBe(7000);
     expect(problemLimitMs({ mode: 'sprint', durationSec: 180, focus: 'off', ops: ['add'] })).toBeNull();
+  });
+
+  it('the pause cap is strict: 10:00 allowed, 10:00.001 over (§2.5)', () => {
+    expect(overPauseCap(600_000)).toBe(false);
+    expect(overPauseCap(600_000.001)).toBe(true);
+    expect(overPauseCap(600_001)).toBe(true);
+    expect(overPauseCap(0)).toBe(false);
   });
 });

@@ -12,8 +12,8 @@ import type { NpcModel } from '../ports';
 import { seedStream } from '../rng';
 import type { FactStatsSnapshot } from '../selector';
 import { nextDeadline, processDue } from './deadlines';
-import { CONTINUE_AFTER_MS, COUNTDOWN_MS, MAX_ENTRY_DIGITS, PAUSE_CAP_MS } from './rules';
-import { abandon, continueOrFinish, scoreProblem, selectorFor, startNpc, voidFact } from './transitions';
+import { CONTINUE_AFTER_MS, COUNTDOWN_MS, MAX_ENTRY_DIGITS, overPauseCap } from './rules';
+import { abandon, continueOrFinish, pausedWallTotalAt, scoreProblem, selectorFor, startNpc, voidFact } from './transitions';
 import {
   RULES_VERSION,
   type CreateGame,
@@ -94,11 +94,6 @@ export const createGame: CreateGame = (
 
 const isOver = (s: GameState) => s.phase === 'finished' || s.phase === 'abandoned';
 
-/** Wall-clock pause delta; a negative delta (clock change) counts as 0 (§2.5). */
-function pauseDelta(s: GameState, wallNow: number): number {
-  return Math.max(0, wallNow - (s.pauseStartedWall as number));
-}
-
 function handle(s: GameState, ev: EngineEvent, npc: NpcModel, fx: Effect[]): GameState {
   switch (ev.type) {
     case 'START': {
@@ -151,16 +146,16 @@ function handle(s: GameState, ev: EngineEvent, npc: NpcModel, fx: Effect[]): Gam
 
     case 'RESUME': {
       if (s.phase !== 'paused') return s;
-      const total = s.pausedWallMs + pauseDelta(s, ev.wallNow);
+      const total = pausedWallTotalAt(s, ev.wallNow);
       const counted: GameState = { ...s, pausedWallMs: total, pauseStartedWall: null, pausedFrom: null };
       // §2.5, A7: 10:00 of total pause is allowed; anything above abandons.
-      if (total > PAUSE_CAP_MS) return abandon(counted, 'pause_cap', fx);
+      if (overPauseCap(total)) return abandon(counted, 'pause_cap', fx);
       return { ...counted, phase: 'countdown', countdownEndsAtNow: ev.now + COUNTDOWN_MS, nextAfterCountdown: true };
     }
 
     case 'END': {
       if (s.phase === 'paused') {
-        return abandon({ ...s, pausedWallMs: s.pausedWallMs + pauseDelta(s, ev.wallNow), pauseStartedWall: null }, 'user', fx);
+        return abandon({ ...s, pausedWallMs: pausedWallTotalAt(s, ev.wallNow), pauseStartedWall: null }, 'user', fx);
       }
       const closed: GameState =
         s.segmentStartNow === null ? s : { ...s, gameMsBefore: s.gameMsBefore + (ev.now - s.segmentStartNow), segmentStartNow: null };
