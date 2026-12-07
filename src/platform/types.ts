@@ -1,0 +1,86 @@
+// CONTRACT (see docs/CONTRACTS.md). Change only through the integration-owner agent.
+//
+// C8: platform adapter interfaces (PLAN §6.1, §6.4, §6.9–§6.11). Type-only. Implemented in
+// src/platform/ over expo-haptics, expo-keep-awake, expo-audio, expo-sharing,
+// expo-document-picker, React Native AppState and the local frame-rate module (A32); faked in
+// test/fakes/platform.ts. Changes here need the `human-reviewed` label.
+import type { Clock, WallClock } from '@/engine/ports';
+import type { HapticHint, SoundSet } from '@/theme/themes';
+
+export type { Clock, WallClock };
+
+/** React Native AppState values. Anything but 'active' pauses a game (§2.5, §6.11). */
+export type AppStateStatus = 'active' | 'background' | 'inactive' | 'unknown' | 'extension';
+
+export interface AppStateAdapter {
+  current(): AppStateStatus;
+  /** Returns an unsubscribe function. */
+  subscribe(listener: (next: AppStateStatus) => void): () => void;
+}
+
+/**
+ * Haptics (§6.10, A18, A34): impactLight → impactAsync(Light), impactSoft → impactAsync(Soft),
+ * selection → Light; 'none' plays nothing. Callers gate on the profile's `haptics_on` and play
+ * only correct and time-up hints, never per key or for a wrong answer. Never throws.
+ */
+export interface HapticsAdapter {
+  play(hint: HapticHint): Promise<void>;
+}
+
+/** expo-keep-awake (§2.5, §6.11): active during countdown and play only. */
+export interface KeepAwakeAdapter {
+  activate(): Promise<void>;
+  deactivate(): Promise<void>;
+}
+
+/** Android 11+ 60 Hz request during play (A32, `modules/frame-rate`); a no-op on iOS. */
+export interface FrameRateAdapter {
+  requestPlayRate(): void;
+  release(): void;
+}
+
+/** The three clips a theme sound set has (§6.10). */
+export type SoundClip = 'key' | 'correct' | 'timeUp';
+
+/**
+ * expo-audio, ambient session (§6.10): preload only the active theme's set; volume is
+ * `theme.feedback.sound.volume` × the profile's `sound_on`. Nothing plays for wrong answers or
+ * NPC events. Never throws.
+ */
+export interface SoundAdapter {
+  preload(set: SoundSet): Promise<void>;
+  play(clip: SoundClip, volume: number): void;
+  unload(): Promise<void>;
+}
+
+/** expo-sharing (§7.5, A43): hands a cache-directory file to the OS share sheet. */
+export interface ShareAdapter {
+  isAvailable(): Promise<boolean>;
+  /** Resolves when the share sheet closes; the caller then deletes the file (A43). */
+  shareFile(uri: string, options: { mimeType: string; dialogTitle?: string }): Promise<void>;
+}
+
+/** A picked restore file (§7.5). Its name is never logged or stored (§6.13). */
+export interface PickedDocument {
+  readonly uri: string;
+  /** Bytes, when the platform reports it (the 64 MB check runs before reading, A41). */
+  readonly size: number | null;
+}
+
+/** expo-document-picker for Restore (§7.5). null when the parent cancels. */
+export interface DocumentPickerAdapter {
+  pickJson(): Promise<PickedDocument | null>;
+}
+
+/** Every adapter, as one object for dependency injection. */
+export interface PlatformAdapters {
+  readonly clock: Clock;
+  readonly wallClock: WallClock;
+  readonly appState: AppStateAdapter;
+  readonly haptics: HapticsAdapter;
+  readonly keepAwake: KeepAwakeAdapter;
+  readonly frameRate: FrameRateAdapter;
+  readonly sound: SoundAdapter;
+  readonly share: ShareAdapter;
+  readonly documentPicker: DocumentPickerAdapter;
+}
