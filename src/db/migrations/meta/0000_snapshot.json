@@ -1,0 +1,774 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "14946563-03b8-4d72-9531-7bc3301691e4",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "tables": {
+    "app_setting": {
+      "name": "app_setting",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "attempt": {
+      "name": "attempt",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "game_id": {
+          "name": "game_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "profile_id": {
+          "name": "profile_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "seq": {
+          "name": "seq",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "op": {
+          "name": "op",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "fact_row": {
+          "name": "fact_row",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "fact_col": {
+          "name": "fact_col",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "left_operand": {
+          "name": "left_operand",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "right_operand": {
+          "name": "right_operand",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "correct_answer": {
+          "name": "correct_answer",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "given_answer": {
+          "name": "given_answer",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "outcome": {
+          "name": "outcome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "points": {
+          "name": "points",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "shown_at_ms": {
+          "name": "shown_at_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "response_ms": {
+          "name": "response_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "first_key_ms": {
+          "name": "first_key_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "key_presses": {
+          "name": "key_presses",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "after_countdown": {
+          "name": "after_countdown",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "pick": {
+          "name": "pick",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "attempt_game_seq": {
+          "name": "attempt_game_seq",
+          "columns": [
+            "game_id",
+            "seq"
+          ],
+          "isUnique": true
+        },
+        "attempt_familiarity": {
+          "name": "attempt_familiarity",
+          "columns": [
+            "profile_id",
+            "op",
+            "fact_row",
+            "fact_col",
+            "\"id\" DESC"
+          ],
+          "isUnique": false
+        },
+        "attempt_pace": {
+          "name": "attempt_pace",
+          "columns": [
+            "profile_id",
+            "op",
+            "outcome",
+            "\"id\" DESC"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "attempt_game_id_game_id_fk": {
+          "name": "attempt_game_id_game_id_fk",
+          "tableFrom": "attempt",
+          "tableTo": "game",
+          "columnsFrom": [
+            "game_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "attempt_profile_id_profile_id_fk": {
+          "name": "attempt_profile_id_profile_id_fk",
+          "tableFrom": "attempt",
+          "tableTo": "profile",
+          "columnsFrom": [
+            "profile_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "attempt_op": {
+          "name": "attempt_op",
+          "value": "\"attempt\".\"op\" IN ('add','sub','mul','div')"
+        },
+        "attempt_fact_row": {
+          "name": "attempt_fact_row",
+          "value": "\"attempt\".\"fact_row\" BETWEEN 0 AND 12"
+        },
+        "attempt_fact_col": {
+          "name": "attempt_fact_col",
+          "value": "\"attempt\".\"fact_col\" BETWEEN 0 AND 12"
+        },
+        "attempt_outcome": {
+          "name": "attempt_outcome",
+          "value": "\"attempt\".\"outcome\" IN ('right','wrong','skipped','timed_out')"
+        },
+        "attempt_points": {
+          "name": "attempt_points",
+          "value": "\"attempt\".\"points\" IN (3,0,-1)"
+        },
+        "attempt_response_ms": {
+          "name": "attempt_response_ms",
+          "value": "\"attempt\".\"response_ms\" >= 0"
+        },
+        "attempt_after_countdown": {
+          "name": "attempt_after_countdown",
+          "value": "\"attempt\".\"after_countdown\" IN (0,1)"
+        },
+        "attempt_pick": {
+          "name": "attempt_pick",
+          "value": "\"attempt\".\"pick\" IN ('bag','warmup','confidence','retry','rehearsal','struggling','learning','known','new')"
+        },
+        "attempt_div_row": {
+          "name": "attempt_div_row",
+          "value": "\"attempt\".\"op\" <> 'div' OR \"attempt\".\"fact_row\" >= 1"
+        }
+      }
+    },
+    "game": {
+      "name": "game",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "profile_id": {
+          "name": "profile_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "card_id": {
+          "name": "card_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "mode": {
+          "name": "mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "config_json": {
+          "name": "config_json",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "config_key": {
+          "name": "config_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "seed": {
+          "name": "seed",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rules_version": {
+          "name": "rules_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "app_version": {
+          "name": "app_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "theme_id": {
+          "name": "theme_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "abandon_reason": {
+          "name": "abandon_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ended_at": {
+          "name": "ended_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "game_ms": {
+          "name": "game_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "paused_ms": {
+          "name": "paused_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "score": {
+          "name": "score",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "prev_best": {
+          "name": "prev_best",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "record_state": {
+          "name": "record_state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "npc_score": {
+          "name": "npc_score",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "npc_right": {
+          "name": "npc_right",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "npc_wrong": {
+          "name": "npc_wrong",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "npc_skipped": {
+          "name": "npc_skipped",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "versus_result": {
+          "name": "versus_result",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "game_records": {
+          "name": "game_records",
+          "columns": [
+            "profile_id",
+            "config_key",
+            "status",
+            "score"
+          ],
+          "isUnique": false
+        },
+        "game_history": {
+          "name": "game_history",
+          "columns": [
+            "profile_id",
+            "mode",
+            "status",
+            "started_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "game_profile_id_profile_id_fk": {
+          "name": "game_profile_id_profile_id_fk",
+          "tableFrom": "game",
+          "tableTo": "profile",
+          "columnsFrom": [
+            "profile_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "game_card_id_game_card_id_fk": {
+          "name": "game_card_id_game_card_id_fk",
+          "tableFrom": "game",
+          "tableTo": "game_card",
+          "columnsFrom": [
+            "card_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "game_mode": {
+          "name": "game_mode",
+          "value": "\"game\".\"mode\" IN ('sprint','countdown','versus')"
+        },
+        "game_status": {
+          "name": "game_status",
+          "value": "\"game\".\"status\" IN ('in_progress','completed','abandoned')"
+        },
+        "game_abandon_reason": {
+          "name": "game_abandon_reason",
+          "value": "\"game\".\"abandon_reason\" IN ('user','pause_cap','killed')"
+        },
+        "game_record_state": {
+          "name": "game_record_state",
+          "value": "\"game\".\"record_state\" IN ('first','new_record','matched','none')"
+        },
+        "game_versus_result": {
+          "name": "game_versus_result",
+          "value": "\"game\".\"versus_result\" IN ('win','loss','tie')"
+        }
+      }
+    },
+    "game_card": {
+      "name": "game_card",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "profile_id": {
+          "name": "profile_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "mode": {
+          "name": "mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "config_json": {
+          "name": "config_json",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "config_key": {
+          "name": "config_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "last_played_at": {
+          "name": "last_played_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "game_card_profile_config": {
+          "name": "game_card_profile_config",
+          "columns": [
+            "profile_id",
+            "config_key"
+          ],
+          "isUnique": true
+        },
+        "game_card_recent": {
+          "name": "game_card_recent",
+          "columns": [
+            "profile_id",
+            "\"last_played_at\" DESC"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "game_card_profile_id_profile_id_fk": {
+          "name": "game_card_profile_id_profile_id_fk",
+          "tableFrom": "game_card",
+          "tableTo": "profile",
+          "columnsFrom": [
+            "profile_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "game_card_mode": {
+          "name": "game_card_mode",
+          "value": "\"game_card\".\"mode\" IN ('sprint','countdown','versus')"
+        }
+      }
+    },
+    "profile": {
+      "name": "profile",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nickname": {
+          "name": "nickname",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "colour": {
+          "name": "colour",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "glyph": {
+          "name": "glyph",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "theme_pref": {
+          "name": "theme_pref",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'auto'"
+        },
+        "light_theme": {
+          "name": "light_theme",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'sunnySquares'"
+        },
+        "sound_on": {
+          "name": "sound_on",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "haptics_on": {
+          "name": "haptics_on",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "profile_nickname_nocase": {
+          "name": "profile_nickname_nocase",
+          "columns": [
+            "\"nickname\" COLLATE NOCASE"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "profile_nickname_length": {
+          "name": "profile_nickname_length",
+          "value": "length(\"profile\".\"nickname\") BETWEEN 1 AND 16"
+        },
+        "profile_theme_pref": {
+          "name": "profile_theme_pref",
+          "value": "\"profile\".\"theme_pref\" IN ('squaredPaper','cairn','lanternHour','sunnySquares','auto')"
+        },
+        "profile_light_theme": {
+          "name": "profile_light_theme",
+          "value": "\"profile\".\"light_theme\" IN ('squaredPaper','cairn','sunnySquares')"
+        },
+        "profile_sound_on": {
+          "name": "profile_sound_on",
+          "value": "\"profile\".\"sound_on\" IN (0,1)"
+        },
+        "profile_haptics_on": {
+          "name": "profile_haptics_on",
+          "value": "\"profile\".\"haptics_on\" IN (0,1)"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {
+      "attempt_familiarity": {
+        "columns": {
+          "\"id\" DESC": {
+            "isExpression": true
+          }
+        }
+      },
+      "attempt_pace": {
+        "columns": {
+          "\"id\" DESC": {
+            "isExpression": true
+          }
+        }
+      },
+      "game_card_recent": {
+        "columns": {
+          "\"last_played_at\" DESC": {
+            "isExpression": true
+          }
+        }
+      },
+      "profile_nickname_nocase": {
+        "columns": {
+          "\"nickname\" COLLATE NOCASE": {
+            "isExpression": true
+          }
+        }
+      }
+    }
+  }
+}
