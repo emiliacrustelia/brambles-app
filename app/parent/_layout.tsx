@@ -1,30 +1,19 @@
 // Gate guard (A15, A39; PLAN §6.6): locked → /gate with returnTo. Re-checks on focus and when the
-// idle timer expires. Leaving parent/* locks again (the layout unmounts).
+// idle timer expires. Leaving parent/* locks again (the layout unmounts). AppState background
+// locks through bindGateToAppState at startup (src/features/startup/startup.ts); this layout
+// re-renders when the lock clears `gateUnlockedUntil`.
 import { Redirect, Stack, useFocusEffect, usePathname } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, View } from 'react-native';
+import { View } from 'react-native';
 import { useStore } from 'zustand';
-import { getServices } from '@/features/_placeholders/services';
-import type { AppStateStatus } from '@/platform/types';
-import { bindGateToAppState } from '@/state/appStore';
+import { useServices } from '@/features/services';
 
 export default function ParentLayout() {
-  const { appStore, wallClock } = getServices();
+  const { appStore, wallClock } = useServices();
   const pathname = usePathname();
   const until = useStore(appStore, (s) => s.gateUnlockedUntil);
   const [, recheck] = useState(0);
   const unlocked = appStore.getState().isUnlocked();
-
-  // AppState background → lock (A15).
-  useEffect(() => {
-    return bindGateToAppState(appStore, {
-      current: () => (AppState.currentState ?? 'unknown') as AppStateStatus,
-      subscribe: (l) => {
-        const sub = AppState.addEventListener('change', l);
-        return () => sub.remove();
-      },
-    });
-  }, [appStore]);
 
   // Leaving parent/* locks.
   useEffect(() => {

@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '@/features/_placeholders/ui';
-import { getServices } from '@/features/_placeholders/services';
+import { useServices } from '@/features/services';
 import { GateChallenge } from '@/features/gate/GateChallenge';
 import { validateReturnTo } from '@/features/gate/returnTo';
 import { StepUpChallenge, parseStepUp } from '@/features/gate/StepUpChallenge';
@@ -12,7 +12,7 @@ function close() {
 
 export default function Gate() {
   const params = useLocalSearchParams<{ returnTo?: string; stepUp?: string }>();
-  const { appStore } = getServices();
+  const { appStore } = useServices();
   const stepUp = parseStepUp(params.stepUp);
 
   return (

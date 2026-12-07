@@ -3,14 +3,14 @@ import { Redirect, router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { useTheme } from '@/features/_placeholders/theme';
 import { Button, Heading, Screen } from '@/features/_placeholders/ui';
-import { getServices } from '@/features/_placeholders/services';
+import { useServices } from '@/features/services';
 import { colourHex, colourName, glyphChar, glyphName } from '@/features/profiles/palette';
 import { useLoad } from '@/features/useLoad';
 import { en } from '@/i18n/en';
 
 export default function ProfilePicker() {
   const t = useTheme();
-  const { repos, appStore } = getServices();
+  const { repos, appStore } = useServices();
   const { data: profiles } = useLoad(() => repos.profiles.list());
 
   if (profiles === null) return <Screen>{null}</Screen>;
@@ -30,6 +30,8 @@ export default function ProfilePicker() {
             accessibilityLabel={en.picker.tileLabel(p.nickname, colourName(p.colour), glyphName(p.glyph))}
             onPress={() => {
               appStore.getState().setActiveProfile(p.id);
+              // Best effort: a missed write only loses the startup hint (§8.2 Startup).
+              repos.settings.set('last_profile_id', p.id).catch(() => undefined);
               router.push({ pathname: '/child/[profileId]', params: { profileId: String(p.id) } });
             }}
             style={{

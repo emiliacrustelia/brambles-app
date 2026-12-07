@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
 import { Body, Button, Heading, Screen } from '@/features/_placeholders/ui';
-import { getServices } from '@/features/_placeholders/services';
+import { useServices } from '@/features/services';
 import { glyphChar } from '@/features/profiles/palette';
 import { useLoad } from '@/features/useLoad';
 import { en } from '@/i18n/en';
 
 export default function Profiles() {
-  const { repos } = getServices();
+  const { repos } = useServices();
   const { data: profiles } = useLoad(() => repos.profiles.list());
   return (
     <Screen>

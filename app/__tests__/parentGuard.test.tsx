@@ -1,8 +1,9 @@
 import { act, render, screen } from '@testing-library/react-native';
-import { AppState } from 'react-native';
 import { FakeWallClock } from '../../test/fakes/clock';
+import { FakeAppState } from '../../test/fakes/platform';
 import { createInMemoryRepos } from '../../test/fakes/repos';
-import { createServices, setServices, type Services } from '@/features/_placeholders/services';
+import { createServices, ServicesProvider, type Services } from '@/features/services';
+import { bindGateToAppState } from '@/state/appStore';
 import ParentLayout from '../parent/_layout';
 
 jest.mock('expo-router', () => {
@@ -18,30 +19,28 @@ jest.mock('expo-router', () => {
 
 let services: Services;
 let wallClock: FakeWallClock;
-let appStateListener: ((s: string) => void) | null;
+
+const renderLayout = () =>
+  render(
+    <ServicesProvider services={services}>
+      <ParentLayout />
+    </ServicesProvider>,
+  );
 
 beforeEach(() => {
   jest.useFakeTimers();
   wallClock = new FakeWallClock();
   wallClock.set(10_000_000);
   services = createServices(createInMemoryRepos({ wallClock }), wallClock);
-  setServices(services);
-  appStateListener = null;
-  jest.spyOn(AppState, 'addEventListener').mockImplementation(((_t: string, l: (s: string) => void) => {
-    appStateListener = l;
-    return { remove: jest.fn() };
-  }) as never);
 });
 
 afterEach(() => {
   jest.useRealTimers();
-  jest.restoreAllMocks();
-  setServices(null);
 });
 
 describe('parent route guard (A15, A39)', () => {
   it('locked: redirects to the gate with returnTo set to the current parent path', async () => {
-    await render(<ParentLayout />);
+    await renderLayout();
     expect(JSON.parse(screen.getByTestId('redirect').props.children)).toEqual({
       pathname: '/gate',
       params: { returnTo: '/parent/settings' },
@@ -51,14 +50,14 @@ describe('parent route guard (A15, A39)', () => {
 
   it('unlocked: renders the parent screens', async () => {
     await services.appStore.getState().unlockGate();
-    await render(<ParentLayout />);
+    await renderLayout();
     expect(screen.getByTestId('children')).toBeTruthy();
     expect(screen.queryByTestId('redirect')).toBeNull();
   });
 
   it('redirects once the 5-minute idle timeout passes', async () => {
     await services.appStore.getState().unlockGate();
-    await render(<ParentLayout />);
+    await renderLayout();
     expect(screen.getByTestId('children')).toBeTruthy();
     await act(async () => {
       wallClock.advance(300_001);
@@ -68,13 +67,15 @@ describe('parent route guard (A15, A39)', () => {
     expect(services.appStore.getState().isUnlocked()).toBe(false);
   });
 
-  it('AppState background locks and redirects', async () => {
+  it('AppState background (bound at startup) locks and redirects', async () => {
+    const appState = new FakeAppState();
+    const unbind = bindGateToAppState(services.appStore, appState);
     await services.appStore.getState().unlockGate();
-    await render(<ParentLayout />);
-    expect(appStateListener).not.toBeNull();
+    await renderLayout();
     await act(async () => {
-      appStateListener?.('background');
+      appState.emit('background');
     });
+    unbind();
     expect(screen.getByTestId('redirect')).toBeTruthy();
     expect(screen.queryByTestId('children')).toBeNull();
   });

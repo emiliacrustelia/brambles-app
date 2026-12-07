@@ -1,0 +1,88 @@
+// Root gate for the app (PLAN §8.2 Startup): runs the startup sequence (startup.ts) while the
+// splash shows, then renders the routes inside <ServicesProvider>, or safe mode on a database
+// failure. The splash hides only once the sequence and the fonts have settled.
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect, useState, type ReactNode } from 'react';
+import { openAppDatabase } from '@/db/client';
+import type { WallClock } from '@/engine/ports';
+import { appStateAdapter } from '@/platform/appState';
+import type { AppStateAdapter } from '@/platform/types';
+import { useAppFonts } from '@/theme/fonts';
+import { ServicesProvider } from '../services';
+import { SafeMode } from './SafeMode';
+import { runStartup, type OpenDatabase, type StartupResult } from './startup';
+
+const systemWallClock: WallClock = { now: () => Date.now() };
+
+function hideSplash(): void {
+  void SplashScreen.hideAsync().catch(() => undefined);
+}
+
+function deferred(): { promise: Promise<void>; resolve: () => void } {
+  let resolve: () => void = () => undefined;
+  const promise = new Promise<void>((r) => {
+    resolve = r;
+  });
+  return { promise, resolve };
+}
+
+export interface AppStartupProps {
+  readonly children: ReactNode;
+  /** Injected in tests; the app uses the real database, AppState, wall clock and splash. */
+  readonly openDatabase?: OpenDatabase;
+  readonly appState?: AppStateAdapter;
+  readonly wallClock?: WallClock;
+  readonly onReady?: () => void;
+}
+
+export function AppStartup({
+  children,
+  openDatabase,
+  appState = appStateAdapter,
+  wallClock = systemWallClock,
+  onReady = hideSplash,
+}: AppStartupProps) {
+  const [fontsLoaded, fontError] = useAppFonts();
+  const fontsSettled = fontsLoaded || fontError !== null;
+  const [fonts] = useState(deferred);
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<StartupResult | null>(null);
+
+  useEffect(() => {
+    if (fontsSettled) fonts.resolve();
+  }, [fontsSettled, fonts]);
+
+  useEffect(() => {
+    let live = true;
+    let unbind: (() => void) | undefined;
+    void runStartup({
+      openDatabase: openDatabase ?? (() => openAppDatabase(wallClock)),
+      waitForFonts: () => fonts.promise,
+      wallClock,
+      appState,
+    }).then((r) => {
+      if (r.ok) unbind = r.unbind;
+      if (live) setResult(r);
+      else unbind?.();
+    });
+    return () => {
+      live = false;
+      unbind?.();
+    };
+    // Runs once per attempt; the injected dependencies are fixed for the app's lifetime.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attempt]);
+
+  const ready = result !== null && fontsSettled;
+  useEffect(() => {
+    if (ready) onReady();
+  }, [ready, onReady]);
+
+  if (!ready) return null;
+  const retry = () => {
+    setResult(null);
+    setAttempt((n) => n + 1);
+  };
+  if (!result.ok) return <SafeMode code={result.code} onRetry={retry} />;
+  return <ServicesProvider services={result.services}>{children}</ServicesProvider>;
+}

@@ -1,14 +1,14 @@
 // Edit a child. Theme, sound, Reset progress and Delete profile arrive in Increments 3 and 4.
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '@/features/_placeholders/ui';
-import { getServices } from '@/features/_placeholders/services';
+import { useServices } from '@/features/services';
 import { ProfileForm } from '@/features/profiles/ProfileForm';
 import { parseId, useLoad } from '@/features/useLoad';
 
 export default function EditProfile() {
   const { profileId } = useLocalSearchParams<{ profileId: string }>();
   const id = parseId(profileId);
-  const { repos } = getServices();
+  const { repos } = useServices();
   const { data: profile, loading } = useLoad(async () => (id === null ? null : repos.profiles.get(id)));
 
   if (id === null) return <Redirect href="/" />;

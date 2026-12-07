@@ -1,7 +1,7 @@
 // Child home (§8.2). Progress, Fact maps and Themes buttons arrive with their screens.
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '@/features/_placeholders/ui';
-import { getServices } from '@/features/_placeholders/services';
+import { useServices } from '@/features/services';
 import { appVersion } from '@/features/appVersion';
 import { startCard } from '@/features/setup/saveAndStart';
 import { ChildHome } from '@/features/setup/ChildHome';
@@ -10,7 +10,7 @@ import { parseId, useLoad } from '@/features/useLoad';
 export default function ChildHomeScreen() {
   const { profileId } = useLocalSearchParams<{ profileId: string }>();
   const id = parseId(profileId);
-  const { repos, appStore } = getServices();
+  const { repos, appStore } = useServices();
   const { data, loading } = useLoad(async () => {
     if (id === null) return null;
     const [profile, profiles, cards] = await Promise.all([

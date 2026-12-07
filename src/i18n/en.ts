@@ -56,6 +56,12 @@ export const en = {
     pauseCapMessage: 'The game was paused for a long time, so it ended.',
     pauseCapOk: 'OK',
   },
+  startup: {
+    safeModeTitle: 'Something went wrong opening saved games',
+    safeModeBody: 'Nothing has been changed. You can try again.',
+    tryAgain: 'Try again',
+    code: (code: string) => `Code: ${code}`,
+  },
   numberWords: {
     ones: [
       'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',

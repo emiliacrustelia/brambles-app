@@ -3,14 +3,14 @@ import { router } from 'expo-router';
 import { Switch, View } from 'react-native';
 import { useTheme } from '@/features/_placeholders/theme';
 import { Body, Button, Heading, Screen } from '@/features/_placeholders/ui';
-import { getServices } from '@/features/_placeholders/services';
+import { useServices } from '@/features/services';
 import { appVersion } from '@/features/appVersion';
 import { useLoad } from '@/features/useLoad';
 import { en } from '@/i18n/en';
 
 export default function ParentSettings() {
   const t = useTheme();
-  const { repos, appStore } = getServices();
+  const { repos, appStore } = useServices();
   const { data: profiles, reload } = useLoad(() => repos.profiles.list());
 
   return (

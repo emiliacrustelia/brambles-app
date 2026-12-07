@@ -1,11 +1,11 @@
 // Add a child (A22: at most 8). The first child ends onboarding and goes straight to setup.
 import { router } from 'expo-router';
 import { Screen } from '@/features/_placeholders/ui';
-import { getServices } from '@/features/_placeholders/services';
+import { useServices } from '@/features/services';
 import { ProfileForm } from '@/features/profiles/ProfileForm';
 
 export default function NewProfile() {
-  const { repos } = getServices();
+  const { repos } = useServices();
   return (
     <Screen>
       <ProfileForm

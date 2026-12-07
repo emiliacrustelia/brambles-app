@@ -3,7 +3,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { Screen } from '@/features/_placeholders/ui';
-import { getServices } from '@/features/_placeholders/services';
+import { useServices } from '@/features/services';
 import { appVersion } from '@/features/appVersion';
 import { saveCard, startCard } from '@/features/setup/saveAndStart';
 import { SetupForm } from '@/features/setup/SetupForm';
@@ -12,7 +12,7 @@ import { parseId, useLoad } from '@/features/useLoad';
 export default function Setup() {
   const { profileId } = useLocalSearchParams<{ profileId: string }>();
   const id = parseId(profileId);
-  const { repos } = getServices();
+  const { repos } = useServices();
   const { data: profile, loading } = useLoad(async () => (id === null ? null : repos.profiles.get(id)));
   const [screenReaderOn, setScreenReaderOn] = useState(false);
 
