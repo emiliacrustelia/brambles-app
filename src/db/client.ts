@@ -22,24 +22,36 @@ export type OpenResult =
 
 const systemWallClock: WallClock = { now: () => Date.now() };
 
-/** Adapts an expo-sqlite connection to the SqlDriver port. */
-export function expoDriver(db: SQLiteDatabase): SqlDriver {
-  const driver: SqlDriver = {
+type Queryable = Pick<SQLiteDatabase, 'runAsync' | 'getAllAsync' | 'getFirstAsync'>;
+
+function queryDriver(q: Queryable, transaction: SqlDriver['transaction']): SqlDriver {
+  return {
     run: async (sql, params: SqlParams = []) => {
-      const r = await db.runAsync(sql, [...params]);
+      const r = await q.runAsync(sql, [...params]);
       return { changes: r.changes, lastInsertRowId: r.lastInsertRowId };
     },
-    all: <T>(sql: string, params: SqlParams = []) => db.getAllAsync<T>(sql, [...params]),
-    get: <T>(sql: string, params: SqlParams = []) => db.getFirstAsync<T>(sql, [...params]),
-    transaction: async <T>(fn: (tx: SqlDriver) => Promise<T>) => {
-      let result: T | undefined;
-      await db.withTransactionAsync(async () => {
-        result = await fn(driver);
-      });
-      return result as T;
-    },
+    all: <T>(sql: string, params: SqlParams = []) => q.getAllAsync<T>(sql, [...params]),
+    get: <T>(sql: string, params: SqlParams = []) => q.getFirstAsync<T>(sql, [...params]),
+    transaction,
   };
-  return driver;
+}
+
+/**
+ * Adapts an expo-sqlite connection to the SqlDriver port. Transactions use
+ * `withExclusiveTransactionAsync`: the task runs on its own connection (`txn`), so an unqueued read
+ * on the main connection can never run inside the open transaction. The write queue guarantees no
+ * other write is in flight (an exclusive transaction makes concurrent writes fail with "database
+ * is locked"); WAL lets reads on the main connection see the last committed state meanwhile.
+ */
+export function expoDriver(db: SQLiteDatabase): SqlDriver {
+  return queryDriver(db, async <T,>(fn: (tx: SqlDriver) => Promise<T>) => {
+    let result: T | undefined;
+    await db.withExclusiveTransactionAsync(async (txn) => {
+      const nested: SqlDriver = queryDriver(txn, () => Promise.reject(new AppError('DB_WRITE_FAILED')));
+      result = await fn(nested);
+    });
+    return result as T;
+  });
 }
 
 function parseVersion(v: string | undefined): { major: number; minor: number } | null {
