@@ -7,6 +7,7 @@
     "@expo-google-fonts/nunito": "Theme font (design/themes.ts), bundled TTF, no network",
     "drizzle-orm": "SQLite ORM (§6.7); >=0.45.2 for CVE-2026-39356",
     "expo": "Expo SDK 58",
+    "expo-asset": "Required peer of expo-audio (expo doctor); already installed via expo, now direct",
     "expo-audio": "Sound effects (§6.10); plugin flags off (A38)",
     "expo-constants": "expo-router peer; app version on About screen",
     "expo-crypto": "Seed generation for the engine RNG (§3.2)",
