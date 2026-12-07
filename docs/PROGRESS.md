@@ -5,8 +5,8 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 ## Current
 
 - Increment: 1 (v0.1)
-- Day: 1
-- Next command: `/inc1-03-streams-launch` (03a–03d in parallel); step 01 still needs the first Android EAS dev build
+- Day: 2
+- Next command: `/inc1-03z-streams-merge` once 03a–03d report done; step 01 still needs the first Android EAS dev build
 
 ## Steps
 
@@ -14,12 +14,12 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 00 | `/inc1-00-preflight-human-checklist` | Inc 1 · day 1 | — | in progress | 2026-12-06 | main @ 7df0bfb | Toolchain: Node v26.14.0, npm 11.21.3 (updated from v25.2.1 / 11.6.2), git 2.54.0, repo OK, EAS CLI not installed (01 picks a version), Xcode 27.2 present, Android Studio absent (optional). Apple enrollment blocked on verification. Pending: MFA on Apple/GitHub/Google, Play Console account, contract approval. |
 | 01 | `/inc1-01-bootstrap-p0` | Inc 1 · day 1 | 00 started | in progress | 2026-12-06 | main @ e49e5bd (PR #2) | PR #2 merged at e49e5bd; branch protection on `main` (9 required CI checks, PRs required, enforce admins). Remaining: first Android EAS development build (needs approval). Local `npm run ci` green (113 tests); `npm ci` clean with ignore-scripts; permission check passes development/preview/production prebuilds. iOS dev build waits on Apple enrollment (Simulator meanwhile). Versions vs §6.2: zustand 5.1.0 (not 5.0.16), drizzle-orm 0.45.4, ESLint 9.39.5 (Expo config doesn't support 10), TypeScript 6.0.3, eas-cli 27.11.0, setup-node v7.1.0. Migrations: scripts/gen-migrations.mjs (no babel-plugin-inline-import). better-sqlite3 13 ships prebuilt binaries: no rebuild needed in CI. Extra blocked Android permissions: READ/WRITE_EXTERNAL_STORAGE (expo-file-system), MODIFY_AUDIO_SETTINGS (expo-audio; verify playback in i3-02), SYSTEM_ALERT_WINDOW outside development. App ID placeholder com.example.mathfacts until §16.2 Q9. |
-| 02 | `/inc1-02-contracts` | Inc 1 · day 1 | 01 | done | 2026-12-07 | main @ 27085ae (PR #5) | C1–C11 v1, migration 0001, test fakes and the shared repository contract suite; local `npm run ci` green. Also fixes `check:contracts` (diff context too small to see changelog rows). Pending: PR, CI, human review (`human-reviewed`: src/platform, src/state, src/engine/game), merge |
-| 03 | `/inc1-03-streams-launch` | Inc 1 · days 2–3 | 02 merged | todo | | | Launches 03a–03d (or run them in four worktree sessions) |
-| 03a | `/inc1-03a-engine` | Inc 1 · days 2–3 | 02 | todo | | | |
-| 03b | `/inc1-03b-persistence` | Inc 1 · days 2–3 | 02 | todo | | | |
-| 03c | `/inc1-03c-ui-keypad-theme` | Inc 1 · days 2–3 | 02 | todo | | | |
-| 03d | `/inc1-03d-gate-profiles-setup` | Inc 1 · days 2–3 | 02 | todo | | | |
+| 02 | `/inc1-02-contracts` | Inc 1 · day 1 | 01 | done | 2026-12-07 | main @ 27085ae (PR #5) | C1–C11 v1, migration 0001, test fakes and the shared repository contract suite; local `npm run ci` green. Also fixes `check:contracts` (diff context too small to see changelog rows). Merged with `human-reviewed`. |
+| 03 | `/inc1-03-streams-launch` | Inc 1 · days 2–3 | 02 merged | done | 2026-12-07 | main @ 2b3d613 | Option A: four background subagents in worktrees under `.claude/worktrees/`, started 09:14 EST; preconditions checked (`npm run ci` green on main) |
+| 03a | `/inc1-03a-engine` | Inc 1 · days 2–3 | 02 | in progress | 2026-12-07 | stream/inc1-03a-engine | engine-dev subagent, started 09:14 EST |
+| 03b | `/inc1-03b-persistence` | Inc 1 · days 2–3 | 02 | in progress | 2026-12-07 | stream/inc1-03b-persistence | persistence-dev subagent, started 09:14 EST |
+| 03c | `/inc1-03c-ui-keypad-theme` | Inc 1 · days 2–3 | 02 | in progress | 2026-12-07 | stream/03c-ui | ui-dev subagent, started 09:14 EST |
+| 03d | `/inc1-03d-gate-profiles-setup` | Inc 1 · days 2–3 | 02 | in progress | 2026-12-07 | stream/03d-gate | ui-dev subagent, started 09:14 EST |
 | 03z | `/inc1-03z-streams-merge` | Inc 1 · end of day 3 | 03a–03d | todo | | | |
 | 04 | `/inc1-04-npc-play-loop` | Inc 1 · day 4 | 03z | todo | | | |
 | 05 | `/inc1-05-results-history-modes` | Inc 1 · day 5 | 04 | todo | | | |
