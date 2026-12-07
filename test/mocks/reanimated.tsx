@@ -7,8 +7,9 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-export const withTiming = jest.fn((to: number) => to);
-export const withSequence = jest.fn((...steps: number[]) => steps[steps.length - 1]);
+// withTiming returns a tagged object so tests can tell an animation assignment from a plain write.
+export const withTiming = jest.fn((to: number, config?: unknown) => ({ __timing: true as const, to, config }));
+export const withSequence = jest.fn((...steps: unknown[]) => steps[steps.length - 1]);
 export const cancelAnimation = jest.fn();
 export const useReducedMotion = jest.fn(() => false);
 

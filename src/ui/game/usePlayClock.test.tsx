@@ -12,15 +12,23 @@ jest.mock('react-native-reanimated', () => jest.requireActual('../../../test/moc
 /** A recording shared value: every set is one UI-thread update. */
 function recorder(initial = 1) {
   const sets: number[] = [];
+  /** Every write in order: a plain number (cancels a running animation) or a withTiming. */
+  const writes: ({ kind: 'plain'; value: number } | { kind: 'timing'; to: number; duration: number })[] = [];
   const sv = {
-    value: initial,
+    value: initial as unknown,
     get: () => sv.value,
-    set: (x: number) => {
+    set: (x: unknown) => {
       sv.value = x;
-      sets.push(x);
+      if (typeof x === 'number') {
+        sets.push(x);
+        writes.push({ kind: 'plain', value: x });
+      } else {
+        const t = x as { to: number; config: { duration: number } };
+        writes.push({ kind: 'timing', to: t.to, duration: t.config.duration });
+      }
     },
   };
-  return { sv: sv as unknown as SharedValue<number>, sets };
+  return { sv: sv as unknown as SharedValue<number>, sets, writes };
 }
 
 /**
@@ -146,16 +154,44 @@ describe('usePlayClock (A31, A33)', () => {
   it('Countdown animates continuously with withTiming and ticks the readout once a second', async () => {
     const timers = trackPlayTimeouts();
     const clock = new FakeClock();
-    const { sv, sets } = recorder();
+    const { sv, writes } = recorder();
     const { result } = await renderHook(() =>
       usePlayClock({ clock, progress: sv, totalMs: 10_000, remainingMs: 10_000, running: true, mode: 'continuous' }),
     );
     expect(withTiming).toHaveBeenCalledWith(0, expect.objectContaining({ duration: 10_000 }));
-    const before = sets.length;
+    const before = writes.length;
     await advance(clock, 3_000);
-    expect(sets.length - before).toBeLessThanOrEqual(4); // one set per second boundary, not per step
+    // Ticks update the readout only: a plain write would cancel the sweep and make the bar jump.
+    expect(writes.length).toBe(before);
     expect(result.current).toBe(7);
     expect(timers.live.size).toBeLessThanOrEqual(1);
+  });
+
+  it('Countdown never writes a plain value while the sweep runs; pause then resume restarts withTiming from the engine fraction', async () => {
+    const clock = new FakeClock();
+    const { sv, writes } = recorder();
+    const { rerender } = await renderHook(
+      (p: { running: boolean; remainingMs: number }) =>
+        usePlayClock({ clock, progress: sv, totalMs: 10_000, remainingMs: p.remainingMs, running: p.running, mode: 'continuous' }),
+      { initialProps: { running: true, remainingMs: 10_000 } },
+    );
+    await advance(clock, 4_000);
+    const lastTiming = writes.map((w) => w.kind).lastIndexOf('timing');
+    expect(lastTiming).toBe(writes.length - 1); // nothing after withTiming started
+    expect(writes[lastTiming]).toEqual({ kind: 'timing', to: 0, duration: 10_000 });
+
+    await rerender({ running: false, remainingMs: 6_000 });
+    expect(cancelAnimation).toHaveBeenCalled();
+    expect(writes[writes.length - 1]).toEqual({ kind: 'plain', value: 0.6 });
+
+    await rerender({ running: true, remainingMs: 6_000 });
+    expect(writes.slice(-2)).toEqual([
+      { kind: 'plain', value: 0.6 }, // start fraction for the new sweep
+      { kind: 'timing', to: 0, duration: 6_000 },
+    ]);
+    const n = writes.length;
+    await advance(clock, 3_000);
+    expect(writes.length).toBe(n);
   });
 
   it('with reduced motion Countdown falls back to stepped updates (no continuous sweep)', async () => {

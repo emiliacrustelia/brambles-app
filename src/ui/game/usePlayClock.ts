@@ -31,8 +31,10 @@ export function usePlayClock({ clock, progress, totalMs, remainingMs, running, m
   useEffect(() => {
     const base = clock.now();
     const left = () => remainingMs - (clock.now() - base);
-    const show = (rem: number) => {
-      progress.set(stepped ? steppedFraction(rem, totalMs, stepMs) : exactFraction(rem, totalMs));
+    // `writeProgress` is false for Countdown ticks: assigning a plain value would cancel the
+    // running withTiming and make the bar jump, so a tick updates the readout only.
+    const show = (rem: number, writeProgress = true) => {
+      if (writeProgress) progress.set(stepped ? steppedFraction(rem, totalMs, stepMs) : exactFraction(rem, totalMs));
       setSeconds(displaySeconds(rem));
     };
 
@@ -52,7 +54,7 @@ export function usePlayClock({ clock, progress, totalMs, remainingMs, running, m
     const tick = () => {
       handle = undefined;
       const rem = left();
-      show(rem);
+      show(rem, stepped);
       schedule(rem);
     };
 
