@@ -59,7 +59,8 @@ export const en = {
   },
   results: {
     title: 'Results',
-    points: (score: string) => `${score} points`,
+    /** `text` is the formatted score (true minus sign); `score` picks singular or plural. */
+    points: (text: string, score: number) => `${text} ${Math.abs(score) === 1 ? 'point' : 'points'}`,
     notScored: 'This game was not scored.',
     done: 'Done',
   },

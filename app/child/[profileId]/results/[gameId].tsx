@@ -32,7 +32,7 @@ export default function Results() {
         </Text>
         {game.status === 'completed' && game.score !== null ? (
           <Text size="resultPoints" testID="result-points">
-            {en.results.points(formatScore(game.score))}
+            {en.results.points(formatScore(game.score), game.score)}
           </Text>
         ) : (
           <Text>{en.results.notScored}</Text>
