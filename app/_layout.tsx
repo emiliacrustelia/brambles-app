@@ -9,7 +9,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <StatusBar style="auto" />
-        <Stack>
+        <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="gate" options={{ presentation: 'modal' }} />
           <Stack.Screen name="play" options={{ headerShown: false, gestureEnabled: false }} />
         </Stack>
