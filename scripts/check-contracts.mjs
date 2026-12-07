@@ -98,7 +98,9 @@ function main() {
     ].filter(Boolean),
   );
   const contractsMd = readFileSync('docs/CONTRACTS.md', 'utf8');
-  const contractsDiff = git(['diff', mergeBase, '--', 'docs/CONTRACTS.md']);
+  // Whole-file context: the "## Changelog" heading must appear in the diff for a new row to be
+  // recognised, and with git's default 3 lines it is out of reach once the table has rows.
+  const contractsDiff = git(['diff', '--unified=100000', mergeBase, '--', 'docs/CONTRACTS.md']);
   const problems = checkContracts({ changedFiles: [...changed], contractsMd, contractsDiff });
   if (problems.length) {
     console.error(`check-contracts FAILED:\n- ${problems.join('\n- ')}\nOnly the integration-owner agent changes contracts (docs/CONTRACTS.md).`);
