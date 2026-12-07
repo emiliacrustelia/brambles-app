@@ -1,0 +1,2272 @@
+{
+  "config": {
+    "mode": "versus",
+    "npc": {
+      "preset": "hard"
+    },
+    "focus": "off",
+    "ops": [
+      "mul",
+      "div"
+    ]
+  },
+  "seed": 31337,
+  "holdMs": 1400,
+  "events": [
+    {
+      "at": 0,
+      "type": "START"
+    },
+    {
+      "at": 3009,
+      "type": "WAKE"
+    },
+    {
+      "at": 4509,
+      "type": "DIGIT",
+      "digit": 8
+    },
+    {
+      "at": 4509,
+      "type": "DIGIT",
+      "digit": 4
+    },
+    {
+      "at": 4509,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 4918,
+      "type": "WAKE"
+    },
+    {
+      "at": 5855,
+      "type": "WAKE"
+    },
+    {
+      "at": 6905,
+      "type": "DIGIT",
+      "digit": 3
+    },
+    {
+      "at": 6905,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 6905,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 7314,
+      "type": "WAKE"
+    },
+    {
+      "at": 8953,
+      "type": "WAKE"
+    },
+    {
+      "at": 9788,
+      "type": "DIGIT",
+      "digit": 6
+    },
+    {
+      "at": 9788,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 11197,
+      "type": "WAKE"
+    },
+    {
+      "at": 13622,
+      "type": "WAKE"
+    },
+    {
+      "at": 14158,
+      "type": "DIGIT",
+      "digit": 3
+    },
+    {
+      "at": 14158,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 14567,
+      "type": "WAKE"
+    },
+    {
+      "at": 16036,
+      "type": "WAKE"
+    },
+    {
+      "at": 17167,
+      "type": "SKIP"
+    },
+    {
+      "at": 18576,
+      "type": "WAKE"
+    },
+    {
+      "at": 18890,
+      "type": "WAKE"
+    },
+    {
+      "at": 20111,
+      "type": "DIGIT",
+      "digit": 3
+    },
+    {
+      "at": 20111,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 20520,
+      "type": "WAKE"
+    },
+    {
+      "at": 21545,
+      "type": "WAKE"
+    },
+    {
+      "at": 22542,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 22542,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 22951,
+      "type": "WAKE"
+    },
+    {
+      "at": 23966,
+      "type": "WAKE"
+    },
+    {
+      "at": 25460,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 25460,
+      "type": "DIGIT",
+      "digit": 3
+    },
+    {
+      "at": 25460,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 26869,
+      "type": "WAKE"
+    },
+    {
+      "at": 28694,
+      "type": "WAKE"
+    },
+    {
+      "at": 29642,
+      "type": "WAKE"
+    },
+    {
+      "at": 29865,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 29865,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 30274,
+      "type": "WAKE"
+    },
+    {
+      "at": 31409,
+      "type": "WAKE"
+    },
+    {
+      "at": 32993,
+      "type": "WAKE"
+    },
+    {
+      "at": 33757,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 33757,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 34166,
+      "type": "WAKE"
+    },
+    {
+      "at": 35262,
+      "type": "WAKE"
+    },
+    {
+      "at": 35736,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 35736,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 36145,
+      "type": "WAKE"
+    },
+    {
+      "at": 38202,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 38202,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 38611,
+      "type": "WAKE"
+    },
+    {
+      "at": 39163,
+      "type": "WAKE"
+    },
+    {
+      "at": 40469,
+      "type": "WAKE"
+    },
+    {
+      "at": 41155,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 41155,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 41355,
+      "type": "PAUSE",
+      "wall": 1041355
+    },
+    {
+      "at": 66355,
+      "type": "RESUME",
+      "wall": 1066355
+    },
+    {
+      "at": 69364,
+      "type": "WAKE"
+    },
+    {
+      "at": 71059,
+      "type": "WAKE"
+    },
+    {
+      "at": 71964,
+      "type": "SKIP"
+    },
+    {
+      "at": 73373,
+      "type": "WAKE"
+    },
+    {
+      "at": 73770,
+      "type": "WAKE"
+    },
+    {
+      "at": 76035,
+      "type": "WAKE"
+    },
+    {
+      "at": 76891,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 76891,
+      "type": "DIGIT",
+      "digit": 8
+    },
+    {
+      "at": 76891,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 77300,
+      "type": "WAKE"
+    },
+    {
+      "at": 77655,
+      "type": "WAKE"
+    },
+    {
+      "at": 78905,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 78905,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 78905,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 79314,
+      "type": "WAKE"
+    },
+    {
+      "at": 80045,
+      "type": "WAKE"
+    },
+    {
+      "at": 81406,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 81406,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 81406,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 81815,
+      "type": "WAKE"
+    },
+    {
+      "at": 81984,
+      "type": "WAKE"
+    },
+    {
+      "at": 83173,
+      "type": "WAKE"
+    },
+    {
+      "at": 84394,
+      "type": "DIGIT",
+      "digit": 7
+    },
+    {
+      "at": 84394,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 85803,
+      "type": "WAKE"
+    },
+    {
+      "at": 87178,
+      "type": "WAKE"
+    },
+    {
+      "at": 88869,
+      "type": "DIGIT",
+      "digit": 7
+    },
+    {
+      "at": 88869,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 89278,
+      "type": "WAKE"
+    },
+    {
+      "at": 90205,
+      "type": "WAKE"
+    },
+    {
+      "at": 92584,
+      "type": "WAKE"
+    },
+    {
+      "at": 92831,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 92831,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 93240,
+      "type": "WAKE"
+    },
+    {
+      "at": 94631,
+      "type": "WAKE"
+    },
+    {
+      "at": 94880,
+      "type": "DIGIT",
+      "digit": 6
+    },
+    {
+      "at": 94880,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 95289,
+      "type": "WAKE"
+    },
+    {
+      "at": 96794,
+      "type": "WAKE"
+    },
+    {
+      "at": 97416,
+      "type": "DIGIT",
+      "digit": 9
+    },
+    {
+      "at": 97416,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 97825,
+      "type": "WAKE"
+    },
+    {
+      "at": 98920,
+      "type": "WAKE"
+    },
+    {
+      "at": 100425,
+      "type": "SKIP"
+    },
+    {
+      "at": 101834,
+      "type": "WAKE"
+    },
+    {
+      "at": 101962,
+      "type": "WAKE"
+    },
+    {
+      "at": 103849,
+      "type": "WAKE"
+    },
+    {
+      "at": 104935,
+      "type": "DIGIT",
+      "digit": 8
+    },
+    {
+      "at": 104935,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 105344,
+      "type": "WAKE"
+    },
+    {
+      "at": 106310,
+      "type": "WAKE"
+    },
+    {
+      "at": 108932,
+      "type": "DIGIT",
+      "digit": 9
+    },
+    {
+      "at": 108932,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 109341,
+      "type": "WAKE"
+    },
+    {
+      "at": 109442,
+      "type": "WAKE"
+    },
+    {
+      "at": 111016,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 111016,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 111016,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 111425,
+      "type": "WAKE"
+    },
+    {
+      "at": 112156,
+      "type": "WAKE"
+    },
+    {
+      "at": 113587,
+      "type": "DIGIT",
+      "digit": 3
+    },
+    {
+      "at": 113587,
+      "type": "DIGIT",
+      "digit": 6
+    },
+    {
+      "at": 113587,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 113996,
+      "type": "WAKE"
+    },
+    {
+      "at": 114142,
+      "type": "WAKE"
+    },
+    {
+      "at": 115127,
+      "type": "WAKE"
+    },
+    {
+      "at": 116635,
+      "type": "WAKE"
+    },
+    {
+      "at": 116645,
+      "type": "DIGIT",
+      "digit": 8
+    },
+    {
+      "at": 116645,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 118054,
+      "type": "WAKE"
+    },
+    {
+      "at": 119165,
+      "type": "WAKE"
+    },
+    {
+      "at": 121190,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 121190,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 121599,
+      "type": "WAKE"
+    },
+    {
+      "at": 124258,
+      "type": "WAKE"
+    },
+    {
+      "at": 125222,
+      "type": "DIGIT",
+      "digit": 3
+    },
+    {
+      "at": 125222,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 125631,
+      "type": "WAKE"
+    },
+    {
+      "at": 127341,
+      "type": "DIGIT",
+      "digit": 4
+    },
+    {
+      "at": 127341,
+      "type": "DIGIT",
+      "digit": 5
+    },
+    {
+      "at": 127341,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 127750,
+      "type": "WAKE"
+    },
+    {
+      "at": 128913,
+      "type": "WAKE"
+    },
+    {
+      "at": 130350,
+      "type": "SKIP"
+    },
+    {
+      "at": 131759,
+      "type": "WAKE"
+    },
+    {
+      "at": 132133,
+      "type": "WAKE"
+    },
+    {
+      "at": 134443,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 134443,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 135852,
+      "type": "WAKE"
+    },
+    {
+      "at": 136420,
+      "type": "WAKE"
+    },
+    {
+      "at": 139023,
+      "type": "DIGIT",
+      "digit": 9
+    },
+    {
+      "at": 139023,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 139432,
+      "type": "WAKE"
+    },
+    {
+      "at": 139846,
+      "type": "WAKE"
+    },
+    {
+      "at": 141578,
+      "type": "WAKE"
+    },
+    {
+      "at": 143090,
+      "type": "DIGIT",
+      "digit": 5
+    },
+    {
+      "at": 143090,
+      "type": "DIGIT",
+      "digit": 4
+    },
+    {
+      "at": 143090,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 143499,
+      "type": "WAKE"
+    },
+    {
+      "at": 145244,
+      "type": "DIGIT",
+      "digit": 9
+    },
+    {
+      "at": 145244,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 145244,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 145653,
+      "type": "WAKE"
+    },
+    {
+      "at": 146152,
+      "type": "WAKE"
+    },
+    {
+      "at": 147855,
+      "type": "WAKE"
+    },
+    {
+      "at": 147885,
+      "type": "DIGIT",
+      "digit": 4
+    },
+    {
+      "at": 147885,
+      "type": "DIGIT",
+      "digit": 8
+    },
+    {
+      "at": 147885,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 148294,
+      "type": "WAKE"
+    },
+    {
+      "at": 150355,
+      "type": "WAKE"
+    },
+    {
+      "at": 151013,
+      "type": "DIGIT",
+      "digit": 7
+    },
+    {
+      "at": 151013,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 151013,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 152422,
+      "type": "WAKE"
+    },
+    {
+      "at": 153805,
+      "type": "WAKE"
+    },
+    {
+      "at": 155430,
+      "type": "WAKE"
+    },
+    {
+      "at": 155628,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 155628,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 155628,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 156037,
+      "type": "WAKE"
+    },
+    {
+      "at": 157869,
+      "type": "WAKE"
+    },
+    {
+      "at": 159730,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 159730,
+      "type": "DIGIT",
+      "digit": 4
+    },
+    {
+      "at": 159730,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 160139,
+      "type": "WAKE"
+    },
+    {
+      "at": 160363,
+      "type": "WAKE"
+    },
+    {
+      "at": 161326,
+      "type": "WAKE"
+    },
+    {
+      "at": 162501,
+      "type": "WAKE"
+    },
+    {
+      "at": 162739,
+      "type": "SKIP"
+    },
+    {
+      "at": 164148,
+      "type": "WAKE"
+    },
+    {
+      "at": 165598,
+      "type": "WAKE"
+    },
+    {
+      "at": 166415,
+      "type": "DIGIT",
+      "digit": 6
+    },
+    {
+      "at": 166415,
+      "type": "DIGIT",
+      "digit": 6
+    },
+    {
+      "at": 166415,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 166824,
+      "type": "WAKE"
+    },
+    {
+      "at": 167869,
+      "type": "WAKE"
+    },
+    {
+      "at": 169578,
+      "type": "DIGIT",
+      "digit": 8
+    },
+    {
+      "at": 169578,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 170987,
+      "type": "WAKE"
+    },
+    {
+      "at": 171863,
+      "type": "WAKE"
+    },
+    {
+      "at": 174026,
+      "type": "WAKE"
+    },
+    {
+      "at": 174228,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 174228,
+      "type": "DIGIT",
+      "digit": 7
+    },
+    {
+      "at": 174228,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 174637,
+      "type": "WAKE"
+    },
+    {
+      "at": 175675,
+      "type": "WAKE"
+    },
+    {
+      "at": 176665,
+      "type": "WAKE"
+    },
+    {
+      "at": 178147,
+      "type": "WAKE"
+    },
+    {
+      "at": 178365,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 178365,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 178774,
+      "type": "WAKE"
+    },
+    {
+      "at": 180100,
+      "type": "WAKE"
+    },
+    {
+      "at": 180589,
+      "type": "DIGIT",
+      "digit": 7
+    },
+    {
+      "at": 180589,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 180589,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 180998,
+      "type": "WAKE"
+    },
+    {
+      "at": 181814,
+      "type": "WAKE"
+    },
+    {
+      "at": 183300,
+      "type": "DIGIT",
+      "digit": 5
+    },
+    {
+      "at": 183300,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 183709,
+      "type": "WAKE"
+    },
+    {
+      "at": 183889,
+      "type": "WAKE"
+    },
+    {
+      "at": 185211,
+      "type": "WAKE"
+    },
+    {
+      "at": 186498,
+      "type": "DIGIT",
+      "digit": 6
+    },
+    {
+      "at": 186498,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 187907,
+      "type": "WAKE"
+    },
+    {
+      "at": 188495,
+      "type": "WAKE"
+    },
+    {
+      "at": 190411,
+      "type": "WAKE"
+    },
+    {
+      "at": 191183,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 191183,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 191183,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 191592,
+      "type": "WAKE"
+    },
+    {
+      "at": 192672,
+      "type": "WAKE"
+    },
+    {
+      "at": 194192,
+      "type": "SKIP"
+    },
+    {
+      "at": 195601,
+      "type": "WAKE"
+    },
+    {
+      "at": 196884,
+      "type": "WAKE"
+    },
+    {
+      "at": 197451,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 197451,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 197451,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 197451,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 197860,
+      "type": "WAKE"
+    },
+    {
+      "at": 199356,
+      "type": "WAKE"
+    },
+    {
+      "at": 200197,
+      "type": "DIGIT",
+      "digit": 6
+    },
+    {
+      "at": 200197,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 200606,
+      "type": "WAKE"
+    },
+    {
+      "at": 202798,
+      "type": "WAKE"
+    },
+    {
+      "at": 203430,
+      "type": "DIGIT",
+      "digit": 5
+    },
+    {
+      "at": 203430,
+      "type": "DIGIT",
+      "digit": 5
+    },
+    {
+      "at": 203430,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 204839,
+      "type": "WAKE"
+    },
+    {
+      "at": 206164,
+      "type": "WAKE"
+    },
+    {
+      "at": 207138,
+      "type": "WAKE"
+    },
+    {
+      "at": 208150,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 208150,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 208150,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 208559,
+      "type": "WAKE"
+    },
+    {
+      "at": 209588,
+      "type": "WAKE"
+    },
+    {
+      "at": 212357,
+      "type": "DIGIT",
+      "digit": 3
+    },
+    {
+      "at": 212357,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 212766,
+      "type": "WAKE"
+    },
+    {
+      "at": 212790,
+      "type": "WAKE"
+    },
+    {
+      "at": 214651,
+      "type": "DIGIT",
+      "digit": 9
+    },
+    {
+      "at": 214651,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 215060,
+      "type": "WAKE"
+    },
+    {
+      "at": 215941,
+      "type": "WAKE"
+    },
+    {
+      "at": 217432,
+      "type": "DIGIT",
+      "digit": 6
+    },
+    {
+      "at": 217432,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 217841,
+      "type": "WAKE"
+    },
+    {
+      "at": 218646,
+      "type": "WAKE"
+    },
+    {
+      "at": 220374,
+      "type": "WAKE"
+    },
+    {
+      "at": 220700,
+      "type": "DIGIT",
+      "digit": 9
+    },
+    {
+      "at": 220700,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 222109,
+      "type": "WAKE"
+    },
+    {
+      "at": 223277,
+      "type": "WAKE"
+    },
+    {
+      "at": 224709,
+      "type": "SKIP"
+    },
+    {
+      "at": 226118,
+      "type": "WAKE"
+    },
+    {
+      "at": 226167,
+      "type": "WAKE"
+    },
+    {
+      "at": 228596,
+      "type": "WAKE"
+    },
+    {
+      "at": 229951,
+      "type": "DIGIT",
+      "digit": 3
+    },
+    {
+      "at": 229951,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 229951,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 230360,
+      "type": "WAKE"
+    },
+    {
+      "at": 230713,
+      "type": "WAKE"
+    },
+    {
+      "at": 232280,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 232280,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 232689,
+      "type": "WAKE"
+    },
+    {
+      "at": 233421,
+      "type": "WAKE"
+    },
+    {
+      "at": 234920,
+      "type": "WAKE"
+    },
+    {
+      "at": 235096,
+      "type": "DIGIT",
+      "digit": 9
+    },
+    {
+      "at": 235096,
+      "type": "DIGIT",
+      "digit": 9
+    },
+    {
+      "at": 235096,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 235505,
+      "type": "WAKE"
+    },
+    {
+      "at": 237068,
+      "type": "WAKE"
+    },
+    {
+      "at": 238399,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 238399,
+      "type": "DIGIT",
+      "digit": 9
+    },
+    {
+      "at": 238399,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 239808,
+      "type": "WAKE"
+    },
+    {
+      "at": 240737,
+      "type": "WAKE"
+    },
+    {
+      "at": 242678,
+      "type": "WAKE"
+    },
+    {
+      "at": 243189,
+      "type": "DIGIT",
+      "digit": 8
+    },
+    {
+      "at": 243189,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 243598,
+      "type": "WAKE"
+    },
+    {
+      "at": 246133,
+      "type": "WAKE"
+    },
+    {
+      "at": 247466,
+      "type": "DIGIT",
+      "digit": 9
+    },
+    {
+      "at": 247466,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 247875,
+      "type": "WAKE"
+    },
+    {
+      "at": 249830,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 249830,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 250239,
+      "type": "WAKE"
+    },
+    {
+      "at": 250896,
+      "type": "WAKE"
+    },
+    {
+      "at": 252681,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 252681,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 253090,
+      "type": "WAKE"
+    },
+    {
+      "at": 254939,
+      "type": "WAKE"
+    },
+    {
+      "at": 255690,
+      "type": "SKIP"
+    },
+    {
+      "at": 257099,
+      "type": "WAKE"
+    },
+    {
+      "at": 257817,
+      "type": "WAKE"
+    },
+    {
+      "at": 260407,
+      "type": "WAKE"
+    },
+    {
+      "at": 260515,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 260515,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 260924,
+      "type": "WAKE"
+    },
+    {
+      "at": 262427,
+      "type": "DIGIT",
+      "digit": 3
+    },
+    {
+      "at": 262427,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 262836,
+      "type": "WAKE"
+    },
+    {
+      "at": 262950,
+      "type": "WAKE"
+    },
+    {
+      "at": 264826,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 264826,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 264826,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 265235,
+      "type": "WAKE"
+    },
+    {
+      "at": 265400,
+      "type": "WAKE"
+    },
+    {
+      "at": 266518,
+      "type": "WAKE"
+    },
+    {
+      "at": 267712,
+      "type": "DIGIT",
+      "digit": 4
+    },
+    {
+      "at": 267712,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 268121,
+      "type": "WAKE"
+    },
+    {
+      "at": 268828,
+      "type": "WAKE"
+    },
+    {
+      "at": 270193,
+      "type": "WAKE"
+    },
+    {
+      "at": 271085,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 271085,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 272494,
+      "type": "WAKE"
+    },
+    {
+      "at": 273686,
+      "type": "WAKE"
+    },
+    {
+      "at": 275945,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 275945,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 275945,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 276354,
+      "type": "WAKE"
+    },
+    {
+      "at": 276370,
+      "type": "WAKE"
+    },
+    {
+      "at": 277892,
+      "type": "DIGIT",
+      "digit": 4
+    },
+    {
+      "at": 277892,
+      "type": "DIGIT",
+      "digit": 8
+    },
+    {
+      "at": 277892,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 278301,
+      "type": "WAKE"
+    },
+    {
+      "at": 279060,
+      "type": "WAKE"
+    },
+    {
+      "at": 280326,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 280326,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 280326,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 280735,
+      "type": "WAKE"
+    },
+    {
+      "at": 281927,
+      "type": "WAKE"
+    },
+    {
+      "at": 283335,
+      "type": "SKIP"
+    },
+    {
+      "at": 284744,
+      "type": "WAKE"
+    },
+    {
+      "at": 285634,
+      "type": "WAKE"
+    },
+    {
+      "at": 287327,
+      "type": "WAKE"
+    },
+    {
+      "at": 287743,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 287743,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 289152,
+      "type": "WAKE"
+    },
+    {
+      "at": 290370,
+      "type": "WAKE"
+    },
+    {
+      "at": 291422,
+      "type": "WAKE"
+    },
+    {
+      "at": 292638,
+      "type": "DIGIT",
+      "digit": 4
+    },
+    {
+      "at": 292638,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 292638,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 293047,
+      "type": "WAKE"
+    },
+    {
+      "at": 293355,
+      "type": "WAKE"
+    },
+    {
+      "at": 294282,
+      "type": "WAKE"
+    },
+    {
+      "at": 294620,
+      "type": "DIGIT",
+      "digit": 4
+    },
+    {
+      "at": 294620,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 294620,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 295029,
+      "type": "WAKE"
+    },
+    {
+      "at": 297047,
+      "type": "WAKE"
+    },
+    {
+      "at": 297089,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 297089,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 297089,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 297498,
+      "type": "WAKE"
+    },
+    {
+      "at": 299941,
+      "type": "WAKE"
+    },
+    {
+      "at": 300045,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 300045,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 300045,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 300454,
+      "type": "WAKE"
+    },
+    {
+      "at": 301222,
+      "type": "WAKE"
+    },
+    {
+      "at": 302285,
+      "type": "WAKE"
+    },
+    {
+      "at": 303488,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 303488,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 304897,
+      "type": "WAKE"
+    },
+    {
+      "at": 305065,
+      "type": "WAKE"
+    },
+    {
+      "at": 306325,
+      "type": "WAKE"
+    },
+    {
+      "at": 308418,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 308418,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 308827,
+      "type": "WAKE"
+    },
+    {
+      "at": 308919,
+      "type": "WAKE"
+    },
+    {
+      "at": 310435,
+      "type": "DIGIT",
+      "digit": 8
+    },
+    {
+      "at": 310435,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 310435,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 310844,
+      "type": "WAKE"
+    },
+    {
+      "at": 310868,
+      "type": "WAKE"
+    },
+    {
+      "at": 313133,
+      "type": "WAKE"
+    },
+    {
+      "at": 313444,
+      "type": "SKIP"
+    },
+    {
+      "at": 314853,
+      "type": "WAKE"
+    },
+    {
+      "at": 316893,
+      "type": "WAKE"
+    },
+    {
+      "at": 317435,
+      "type": "DIGIT",
+      "digit": 5
+    },
+    {
+      "at": 317435,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 317844,
+      "type": "WAKE"
+    },
+    {
+      "at": 320075,
+      "type": "WAKE"
+    },
+    {
+      "at": 320913,
+      "type": "DIGIT",
+      "digit": 9
+    },
+    {
+      "at": 320913,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 322322,
+      "type": "WAKE"
+    },
+    {
+      "at": 322644,
+      "type": "WAKE"
+    },
+    {
+      "at": 323548,
+      "type": "WAKE"
+    },
+    {
+      "at": 325288,
+      "type": "WAKE"
+    },
+    {
+      "at": 325878,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 325878,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 325878,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 326287,
+      "type": "WAKE"
+    },
+    {
+      "at": 327695,
+      "type": "WAKE"
+    },
+    {
+      "at": 327930,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 327930,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 328339,
+      "type": "WAKE"
+    },
+    {
+      "at": 330005,
+      "type": "WAKE"
+    },
+    {
+      "at": 330469,
+      "type": "DIGIT",
+      "digit": 4
+    },
+    {
+      "at": 330469,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 330878,
+      "type": "WAKE"
+    },
+    {
+      "at": 331911,
+      "type": "WAKE"
+    },
+    {
+      "at": 333495,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 333495,
+      "type": "DIGIT",
+      "digit": 4
+    },
+    {
+      "at": 333495,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 333904,
+      "type": "WAKE"
+    },
+    {
+      "at": 334910,
+      "type": "WAKE"
+    },
+    {
+      "at": 336479,
+      "type": "WAKE"
+    },
+    {
+      "at": 337008,
+      "type": "DIGIT",
+      "digit": 6
+    },
+    {
+      "at": 337008,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 338417,
+      "type": "WAKE"
+    },
+    {
+      "at": 339772,
+      "type": "WAKE"
+    },
+    {
+      "at": 342008,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 342008,
+      "type": "DIGIT",
+      "digit": 4
+    },
+    {
+      "at": 342008,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 342417,
+      "type": "WAKE"
+    },
+    {
+      "at": 343982,
+      "type": "WAKE"
+    },
+    {
+      "at": 345017,
+      "type": "SKIP"
+    },
+    {
+      "at": 346426,
+      "type": "WAKE"
+    },
+    {
+      "at": 347167,
+      "type": "WAKE"
+    },
+    {
+      "at": 348591,
+      "type": "DIGIT",
+      "digit": 6
+    },
+    {
+      "at": 348591,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 349000,
+      "type": "WAKE"
+    },
+    {
+      "at": 349875,
+      "type": "WAKE"
+    },
+    {
+      "at": 351317,
+      "type": "WAKE"
+    },
+    {
+      "at": 351652,
+      "type": "DIGIT",
+      "digit": 5
+    },
+    {
+      "at": 351652,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 352061,
+      "type": "WAKE"
+    },
+    {
+      "at": 353497,
+      "type": "WAKE"
+    },
+    {
+      "at": 355200,
+      "type": "DIGIT",
+      "digit": 5
+    },
+    {
+      "at": 355200,
+      "type": "DIGIT",
+      "digit": 4
+    },
+    {
+      "at": 355200,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 356609,
+      "type": "WAKE"
+    },
+    {
+      "at": 356796,
+      "type": "WAKE"
+    },
+    {
+      "at": 359962,
+      "type": "WAKE"
+    },
+    {
+      "at": 360235,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 360235,
+      "type": "DIGIT",
+      "digit": 8
+    },
+    {
+      "at": 360235,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 360644,
+      "type": "WAKE"
+    },
+    {
+      "at": 362357,
+      "type": "DIGIT",
+      "digit": 4
+    },
+    {
+      "at": 362357,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 362766,
+      "type": "WAKE"
+    },
+    {
+      "at": 362778,
+      "type": "WAKE"
+    },
+    {
+      "at": 364966,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 364966,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 364966,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 365375,
+      "type": "WAKE"
+    },
+    {
+      "at": 366898,
+      "type": "WAKE"
+    },
+    {
+      "at": 368062,
+      "type": "DIGIT",
+      "digit": 5
+    },
+    {
+      "at": 368062,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 368062,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 368471,
+      "type": "WAKE"
+    },
+    {
+      "at": 369205,
+      "type": "WAKE"
+    },
+    {
+      "at": 371343,
+      "type": "WAKE"
+    },
+    {
+      "at": 371645,
+      "type": "DIGIT",
+      "digit": 8
+    },
+    {
+      "at": 371645,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 373054,
+      "type": "WAKE"
+    },
+    {
+      "at": 374870,
+      "type": "WAKE"
+    },
+    {
+      "at": 375654,
+      "type": "SKIP"
+    },
+    {
+      "at": 377063,
+      "type": "WAKE"
+    },
+    {
+      "at": 378742,
+      "type": "WAKE"
+    },
+    {
+      "at": 378811,
+      "type": "DIGIT",
+      "digit": 6
+    },
+    {
+      "at": 378811,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 379220,
+      "type": "WAKE"
+    },
+    {
+      "at": 381246,
+      "type": "WAKE"
+    },
+    {
+      "at": 381455,
+      "type": "DIGIT",
+      "digit": 4
+    },
+    {
+      "at": 381455,
+      "type": "DIGIT",
+      "digit": 8
+    },
+    {
+      "at": 381455,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 381864,
+      "type": "WAKE"
+    },
+    {
+      "at": 384230,
+      "type": "WAKE"
+    },
+    {
+      "at": 384586,
+      "type": "DIGIT",
+      "digit": 9
+    },
+    {
+      "at": 384586,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 384586,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 384995,
+      "type": "WAKE"
+    },
+    {
+      "at": 386306,
+      "type": "WAKE"
+    },
+    {
+      "at": 387595,
+      "type": "WAKE"
+    },
+    {
+      "at": 388204,
+      "type": "DIGIT",
+      "digit": 5
+    },
+    {
+      "at": 388204,
+      "type": "DIGIT",
+      "digit": 9
+    },
+    {
+      "at": 388204,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 389613,
+      "type": "WAKE"
+    },
+    {
+      "at": 391810,
+      "type": "WAKE"
+    },
+    {
+      "at": 392994,
+      "type": "WAKE"
+    },
+    {
+      "at": 393309,
+      "type": "DIGIT",
+      "digit": 5
+    },
+    {
+      "at": 393309,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 393718,
+      "type": "WAKE"
+    },
+    {
+      "at": 395120,
+      "type": "WAKE"
+    },
+    {
+      "at": 395501,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 395501,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 395501,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 395501,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 395910,
+      "type": "WAKE"
+    },
+    {
+      "at": 397895,
+      "type": "WAKE"
+    },
+    {
+      "at": 398180,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 398180,
+      "type": "DIGIT",
+      "digit": 8
+    },
+    {
+      "at": 398180,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 398589,
+      "type": "WAKE"
+    },
+    {
+      "at": 399303,
+      "type": "WAKE"
+    },
+    {
+      "at": 401329,
+      "type": "WAKE"
+    },
+    {
+      "at": 401346,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 401346,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 401346,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 401755,
+      "type": "WAKE"
+    },
+    {
+      "at": 405242,
+      "type": "WAKE"
+    },
+    {
+      "at": 406609,
+      "type": "WAKE"
+    }
+  ]
+}

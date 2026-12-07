@@ -4,6 +4,7 @@ import { AppError } from '@/errors/codes';
 import { Driver, STATS, newGame, runScript } from '../../../test/engine/driver';
 import { bagSelector } from '../bag';
 import { factId } from '../facts';
+import { lognormalNpc, npcParams, sampleNpcProblem } from '../npc/npc';
 import { seedStream } from '../rng';
 import { createGame, defaultDeps, step } from './step';
 import type { GameConfig } from './types';
@@ -108,10 +109,13 @@ describe('lifecycle (§2.7)', () => {
     }
   });
 
-  it('Versus without injected deps fails loudly until the real NPC lands (step 04)', () => {
+  it('Versus without injected deps plays the real log-normal NPC (§5.3), calibrated at START', () => {
     const s = newGame({ mode: 'versus', npc: { preset: 'easy' }, focus: 'off', ops: ['add'] });
-    expect(() => step(s, { type: 'START', now: 0 })).toThrow(AppError);
-    expect(() => defaultDeps.npc.sample(null as never, 0, seedStream(1, 'npc'))).toThrow(AppError);
+    expect(defaultDeps.npc).toBe(lognormalNpc);
+    const started = step(s, { type: 'START', now: 0 }).state;
+    expect(started.npc?.params).toEqual(npcParams({ preset: 'easy' }));
+    expect(started.npc?.k).toBe(1);
+    expect(started.npc?.nextAt).toBe(sampleNpcProblem(npcParams({ preset: 'easy' }), seedStream(1, 'npc')).sample.timeMs);
   });
 });
 

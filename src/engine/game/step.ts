@@ -8,6 +8,7 @@ import { AppError } from '@/errors/codes';
 
 import { validateConfig } from '../config';
 import { factId } from '../facts';
+import { lognormalNpc } from '../npc/npc';
 import type { NpcModel } from '../ports';
 import { seedStream } from '../rng';
 import type { FactStatsSnapshot } from '../selector';
@@ -27,21 +28,8 @@ import {
   type Step,
 } from './types';
 
-/**
- * Placeholder until step 04 lands the lognormal NPC (§5.3) in src/engine/npc/ and makes it the
- * default here. Until then a Versus game must be stepped with injected deps (tests pass
- * ScriptedNpcModel); without them it fails loudly rather than play an uncalibrated opponent.
- */
-const npcNotYetAvailable: NpcModel = {
-  calibrate() {
-    throw new AppError('ASSERTION_FAILED');
-  },
-  sample() {
-    throw new AppError('ASSERTION_FAILED');
-  },
-};
-
-export const defaultDeps: EngineDeps = { npc: npcNotYetAvailable };
+/** The real collaborators: the truncated log-normal NPC (§5.2, §5.3). Tests may inject fakes. */
+export const defaultDeps: EngineDeps = { npc: lognormalNpc };
 
 /**
  * A new game in Ready (§6.5). The config is re-validated (a bad config is a programming error

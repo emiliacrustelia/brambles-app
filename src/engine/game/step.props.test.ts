@@ -6,7 +6,7 @@ import { type GameScript, type ScriptEvent, attemptsOf, newGame, runScript, toEv
 import { ScriptedNpcModel } from '../../../test/fakes/npc';
 import { ALL_SUBSETS } from '../../../test/engine/subsets';
 import { COUNTDOWN_PROBLEMS, PAUSE_CAP_MS, gameTotalMs, problemLimitMs } from './rules';
-import { step } from './step';
+import { defaultDeps, step } from './step';
 import type { Digit, Effect, GameConfig, GameState } from './types';
 
 const configArb: fc.Arbitrary<GameConfig> = fc.oneof(
@@ -24,7 +24,15 @@ const configArb: fc.Arbitrary<GameConfig> = fc.oneof(
   }),
   fc.record({
     mode: fc.constant('versus' as const),
-    npc: fc.constant({ preset: 'medium' as const }),
+    npc: fc.oneof(
+      fc.constantFrom({ preset: 'easy' as const }, { preset: 'medium' as const }, { preset: 'hard' as const }),
+      fc.record({
+        preset: fc.constant('custom' as const),
+        accuracyPct: fc.integer({ min: 0, max: 20 }).map((n) => n * 5),
+        skipPct: fc.integer({ min: 0, max: 20 }).map((n) => n * 5),
+        avgSec: fc.integer({ min: 2, max: 20 }).map((n) => n / 2),
+      }),
+    ),
     focus: fc.constant('off' as const),
     ops: fc.constantFrom(...ALL_SUBSETS),
   }),
@@ -40,9 +48,13 @@ const scriptArb: fc.Arbitrary<GameScript> = fc
     config: configArb,
     seed: fc.integer({ min: 0, max: 2 ** 32 - 1 }),
     holdMs: fc.integer({ min: 1200, max: 1500 }),
-    npc: fc.array(
-      fc.record({ timeMs: fc.integer({ min: 500, max: 15_000 }), outcome: fc.constantFrom('right' as const, 'wrong' as const, 'skipped' as const) }),
-      { minLength: 1, maxLength: 8 },
+    // Half the Versus scripts play a scripted NPC, half the real log-normal one (no samples).
+    npc: fc.option(
+      fc.array(
+        fc.record({ timeMs: fc.integer({ min: 500, max: 15_000 }), outcome: fc.constantFrom('right' as const, 'wrong' as const, 'skipped' as const) }),
+        { minLength: 1, maxLength: 8 },
+      ),
+      { nil: undefined, freq: 2 },
     ),
     steps: fc.array(
       fc.record({ dt: fc.oneof(fc.integer({ min: 0, max: 3000 }), fc.integer({ min: 0, max: 200_000 })), kind: kindArb, digit: fc.integer({ min: 0, max: 9 }), wallDt: fc.integer({ min: -5000, max: 400_000 }) }),
@@ -138,7 +150,7 @@ describe('step over random scripts', () => {
     fc.assert(
       fc.property(scriptArb, (script) => {
         let state = newGame(script.config, script.seed, script.holdMs);
-        const deps = { npc: new ScriptedNpcModel(script.npc ?? []) };
+        const deps = script.npc ? { npc: new ScriptedNpcModel(script.npc) } : defaultDeps;
         for (const e of script.events) {
           const r = step(state, toEvent(e), deps);
           const wakes = r.effects.filter((x) => x.type === 'scheduleWake');
