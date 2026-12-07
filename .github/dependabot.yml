@@ -31,9 +31,11 @@ updates:
           - '*'
     # Versions Dependabot can't judge (2026-12-07, after PRs #3 and #4):
     # - Expo modules move to a new major only with an Expo SDK upgrade.
-    # - Third-party native packages are pinned by Expo SDK 58's bundledNativeModules.json;
-    #   their minor and major updates come with `npx expo install` during an SDK upgrade.
-    #   Patch updates still arrive.
+    # - React and the third-party native packages are pinned exactly by Expo SDK 58's
+    #   bundledNativeModules.json (react must also match react-dom and the React Native
+    #   renderer), so Dependabot proposes no version of them at all, patches included (#15).
+    #   They move only with `npx expo install`. Security alerts and the CI audit still
+    #   report advisories for them.
     # - ESLint 10 breaks eslint-config-expo and eslint-plugin-react; TypeScript 7 is not
     #   supported by Expo SDK 58 or the lint tooling yet. Revisit at each SDK upgrade.
     ignore:
@@ -48,13 +50,9 @@ updates:
       - dependency-name: 'eslint-config-expo'
         update-types: ['version-update:semver-major']
       - dependency-name: 'react'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'react-dom'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'react-native'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'react-native-*'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'eslint'
         update-types: ['version-update:semver-major']
       - dependency-name: 'typescript'
