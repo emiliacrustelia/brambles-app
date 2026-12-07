@@ -7,7 +7,13 @@ import { useEffect, useState } from 'react';
 import { Easing, cancelAnimation, withTiming, type SharedValue } from 'react-native-reanimated';
 import type { Clock } from '@/platform/types';
 import { useReduceMotion } from '@/ui/motion/useReduceMotion';
-import { STEP_MS, displaySeconds, exactFraction, msToNextBoundary, steppedFraction } from './displayTiming';
+import { TIMER_STEP_MS, delayToBoundary, displaySeconds, steppedFraction } from '@/engine/game/display';
+
+/** Countdown's continuous bar: the exact fraction of time left, clamped to [0, 1]. */
+function exactFraction(remainingMs: number, totalMs: number): number {
+  if (totalMs <= 0) return 0;
+  return Math.max(0, Math.min(1, remainingMs / totalMs));
+}
 
 export interface PlayClockOptions {
   clock: Clock;
@@ -18,11 +24,12 @@ export interface PlayClockOptions {
   running: boolean;
   /** 'stepped' for Sprint and Versus; 'continuous' for Countdown's per-problem bar. */
   mode: 'stepped' | 'continuous';
-  stepMs?: number;
 }
 
+// Timing comes from the engine's display helpers (src/engine/game/display.ts): one step grid
+// (TIMER_STEPS_PER_SECOND = 5, so 200 ms) for the bar, whole seconds for the readout.
 /** Returns the whole seconds left, for the readout; it changes only at second boundaries. */
-export function usePlayClock({ clock, progress, totalMs, remainingMs, running, mode, stepMs = STEP_MS }: PlayClockOptions): number {
+export function usePlayClock({ clock, progress, totalMs, remainingMs, running, mode }: PlayClockOptions): number {
   const reduceMotion = useReduceMotion();
   const [seconds, setSeconds] = useState(() => displaySeconds(remainingMs));
   // Reduced motion: no continuous sweep, use the stepped bar.
@@ -34,7 +41,7 @@ export function usePlayClock({ clock, progress, totalMs, remainingMs, running, m
     // `writeProgress` is false for Countdown ticks: assigning a plain value would cancel the
     // running withTiming and make the bar jump, so a tick updates the readout only.
     const show = (rem: number, writeProgress = true) => {
-      if (writeProgress) progress.set(stepped ? steppedFraction(rem, totalMs, stepMs) : exactFraction(rem, totalMs));
+      if (writeProgress) progress.set(stepped ? steppedFraction(rem, totalMs) : exactFraction(rem, totalMs));
       setSeconds(displaySeconds(rem));
     };
 
@@ -45,11 +52,11 @@ export function usePlayClock({ clock, progress, totalMs, remainingMs, running, m
     }
 
     let handle: ReturnType<typeof setTimeout> | undefined;
-    const grid = stepped ? stepMs : 1000;
+    const grid = stepped ? TIMER_STEP_MS : 1000;
     const schedule = (rem: number) => {
-      const delay = msToNextBoundary(rem, grid);
-      if (delay <= 0) return;
-      handle = setTimeout(tick, Math.max(1, delay));
+      const delay = delayToBoundary(rem, grid);
+      if (delay === null) return;
+      handle = setTimeout(tick, delay);
     };
     const tick = () => {
       handle = undefined;
@@ -68,7 +75,7 @@ export function usePlayClock({ clock, progress, totalMs, remainingMs, running, m
       if (handle !== undefined) clearTimeout(handle);
       cancelAnimation(progress);
     };
-  }, [clock, progress, totalMs, remainingMs, running, stepped, stepMs]);
+  }, [clock, progress, totalMs, remainingMs, running, stepped]);
 
   return seconds;
 }
