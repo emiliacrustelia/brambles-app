@@ -173,9 +173,12 @@ export interface ProfilesRepo {
   /** Ordered by sort_order, then id. */
   list(): Promise<Profile[]>;
   get(id: number): Promise<Profile | null>;
-  /** Validates the nickname (C10); 'duplicate' on the NOCASE unique index; 'limit' at 8. */
+  /**
+   * Checks in this order: the nickname (C10), the limit of 8 ('limit'), then the NOCASE unique
+   * index ('duplicate'; SQLite folds ASCII case only). Stores the validator's normalised value.
+   */
   create(input: NewProfile): Promise<ProfileWriteResult>;
-  /** Same validation as create when the nickname changes. Rejects with an AppError if no such id. */
+  /** Same nickname checks as create when the nickname changes. `DB_INTEGRITY` if no such id. */
   update(id: number, patch: ProfilePatch): Promise<ProfileWriteResult>;
   /** Cascades to cards, games and attempts (§7.2). */
   remove(id: number): Promise<void>;
@@ -186,15 +189,18 @@ export interface CardsRepo {
   /** Recent first: last_played_at DESC (never played last), then created_at DESC, id DESC. */
   listForProfile(profileId: number): Promise<GameCard[]>;
   get(id: number): Promise<GameCard | null>;
-  /** A setup identical to an existing card (same profile and config key) reuses that card (§8.2). */
+  /**
+   * A setup identical to an existing card (same profile and config key) reuses that card (§8.2).
+   * Rejects with `DB_INTEGRITY` for an unknown profile.
+   */
   upsert(input: CardInput): Promise<GameCard>;
-  /** Sets last_played_at to the wall clock. */
+  /** Sets last_played_at to the wall clock; an unknown id is a no-op. */
   touch(id: number): Promise<void>;
 }
 
 /** Games (§2.5, §2.6, §6.7, §6.11). */
 export interface GamesRepo {
-  /** Inserts an `in_progress` row; stamps `started_at`. */
+  /** Inserts an `in_progress` row; stamps `started_at`. `DB_INTEGRITY` for an unknown profile or card. */
   start(input: StartGameInput): Promise<StartedGame>;
   get(id: number): Promise<Game | null>;
   /**
@@ -212,7 +218,11 @@ export interface GamesRepo {
 
 /** Attempts (§6.7 "Writes"). */
 export interface AttemptsRepo {
-  /** Enqueued on the WriteQueue the moment the attempt is scored; resolves once written. */
+  /**
+   * Enqueued on the WriteQueue the moment the attempt is scored; resolves once written. Rejects
+   * with `DB_INTEGRITY` for an unknown game or profile, a duplicate (game, seq) or a value a CHECK
+   * refuses; with `DB_WRITE_FULL` / `DB_WRITE_FAILED` for storage failures.
+   */
   insert(gameId: number, profileId: number, attempt: AttemptRecord): Promise<void>;
   /** Ordered by seq. */
   listForGame(gameId: number): Promise<StoredAttempt[]>;
