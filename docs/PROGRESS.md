@@ -53,7 +53,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 | --- | --- | --- | --- | --- |
 | Day 1 | Apple Developer Program enrollment submitted (approval can take a day or two) | blocked | 2026-12-06 | Individual account submitted; identity verification issue to resolve with Apple. Mitigation: Android and iOS-simulator builds don't need it |
 | Day 1 | Phishing-resistant MFA (passkeys or security keys) on Expo, GitHub, Apple and Google accounts | in progress | 2026-12-06 | Expo done; Apple and GitHub today; Google when the Play account is created |
-| Day 1 | Contract approved | todo | 2026-12-06 | Pending with the client |
+| Day 1 | Contract approved | skipped | 2026-12-07 | Not needed: no client contract is required (decided 2026-12-07) |
 | Day 1 | Private GitHub repository created; branch protection on `main` requiring the CI checks (after 01) | done | 2026-12-06 | Repo created; branch protection on `main`: 9 required CI checks, PRs required, enforce admins |
 | Day 1 | Review `.npmrc`, CI workflow and `app.config.ts` permissions (after 01); approve contracts (after 02) | done | 2026-12-07 | Developer read the step-01 config and the contracts; `human-reviewed` on PRs #2 and #5 |
 | Days 2–3 | Register test iPhones (UDIDs) for development builds, or set up TestFlight internal testing | todo | | iPhone and Android phone available (models/OS not recorded yet); UDID registration needs Apple enrollment approved |
@@ -88,6 +88,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 
 ## Log (newest first)
 
+- 2026-12-07 Day-1 checkpoint "Contract approved" skipped: no client contract is necessary for this project.
 - 2026-12-07 Step 03z done: contracts v2 (#9) and v3; streams merged as #10, #11, #12 and #14 (03d + integration) at f00fcee. Dependabot PRs #3 and #4 closed (versions past Expo SDK 58 / unsupported majors); ignore rules added in #13 (92762a6). Fresh-clone CI green; emulator walkthrough of the parent flow done.
 - 2026-12-07 Step 02 done: contracts C1–C11 v1 merged as PR #5 (27085ae). Developer reviewed the step-01 config and the contracts. Nickname case folding stays ASCII-only for v1 (developer decision).
 - 2026-12-06 Step 02 contracts (in progress) on `contracts/day1`: C1–C11 v1, migration 0001 (drizzle file 0000_init.sql), fakes, repository contract suite, SQL schema test; `check:contracts` diff-context fix. Local CI green; waiting on PR and human review.
