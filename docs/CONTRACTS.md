@@ -8,7 +8,7 @@ CI enforces this: `npm run check:contracts` fails a PR that touches a contract f
 
 | # | Contract | File(s) | Plan source | Status |
 | --- | --- | --- | --- | --- |
-| C1 | Engine types: `Op`, `Fact`, `FactId`, `Digit`, `Outcome`, `PickReason`, `GameConfig`, `NpcConfig`, `EngineEvent`, `Effect`, `AttemptRecord`, `GameSummary`, `GameState` (+ read-only selectors), `createGame`/`step` signatures, `RULES_VERSION`, `configKey`/`validateConfig` signatures | `src/engine/game/types.ts` | §2.6, §2.7, §3.1, §4.8, §6.4 | v1 |
+| C1 | Engine types: `Op`, `Fact`, `FactId`, `Digit`, `Outcome`, `PickReason`, `GameConfig`, `NpcConfig`, `EngineEvent`, `Effect`, `AttemptRecord`, `GameSummary`, `GameState` (+ read-only selectors), `createGame`/`step` signatures, `RULES_VERSION`, `configKey`/`validateConfig` signatures | `src/engine/game/types.ts` | §2.6, §2.7, §3.1, §4.8, §6.4 | v2 |
 | C2 | `Selector` interface (`pick`, `record`, `void`) and `FactStatsSnapshot` | `src/engine/selector.ts` | §3.2, §4.3, §4.8 | v1 |
 | C3 | `Rng`, `Clock`, `WallClock`, `NpcModel` interfaces | `src/engine/ports.ts` | §3.2, §5.2, §6.4 | v1 |
 | C4 | Database schema: migration 0001 (every table, column, CHECK and index in §7.1, §7.2 and §4.8) and the Drizzle schema. drizzle-kit numbers its first file `0000_*.sql`; the plan calls it migration 0001. Any later migration is a contract change | `src/db/migrations/**`, `src/db/schema.ts` | §4.8, §7.1, §7.2 | v1 |
@@ -40,3 +40,4 @@ Every contract file starts with this header so agents recognise it:
 | --- | --- | --- | --- | --- |
 | 0 | (kit) | all | Planned list only | Filled in by `/02-contracts` |
 | 1 | 2026-12-06 | all | Initial contracts | /inc1-02-contracts |
+| 2 | 2026-12-07 | C1 | `View` gains optional `wallNow`: `view(state, now, wallNow?)`. `GameView.pause` becomes the new `PauseView`: `pausedWallMs` now includes the running pause when `wallNow` is given and the phase is 'paused' (negative delta counts as 0), plus new `overCap: boolean` (`pausedWallMs > 600000`, so 10:00 is not over). Without `wallNow`, both reflect ended pauses only. Doc only: Versus `GameState.npc` is null until START, and before START `view` shows NPC score 0 and a tie | CR1: §2.5 wants the pause screen to show "paused for a long time" before Resume, but WAKE has no `wallNow` and `view` took none (smallest compatible change, human-approved). CR2: documents the engine's NPC setup at START (§2.7, §5.4) so UI streams don't expect NPC state in 'ready' |

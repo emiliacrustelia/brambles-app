@@ -4,7 +4,8 @@
 // RULES_VERSION. The functions declared here as types (CreateGame, Step, View, ConfigKey,
 // ValidateConfig) are implemented in step 03a: `src/engine/config.ts` (configKey,
 // validateConfig; it re-exports RULES_VERSION from here), `src/engine/game/step.ts` (createGame,
-// step) and `src/engine/game/selectors.ts` (view).
+// step) and `src/engine/game/selectors.ts` (view). Version v2 (2026-12-07): optional `wallNow` on
+// `view` and `PauseView.overCap` (CR1); NPC set up at START documented (CR2).
 import type { NpcModel, NpcOutcome, NpcParams, RngState } from '../ports';
 import type { FactStatsSnapshot, SelectorKind, SelectorPick } from '../selector';
 
@@ -308,7 +309,12 @@ export interface GameState {
   readonly abandonReason: EngineAbandonReason | null;
   readonly childRng: RngState;
   readonly selector: { readonly kind: SelectorKind; readonly state: unknown };
-  /** Versus only. */
+  /**
+   * Versus only, and set up at START (§2.7, §5.4): null in every mode while the phase is
+   * 'ready', so the NPC's first event is sampled on the game clock that START begins. Always
+   * null outside Versus. Before START, `view` reports Versus as `npc: { score: 0, leader: 'tie' }`
+   * (the child's score is also 0 in 'ready').
+   */
   readonly npc: NpcState | null;
 }
 
@@ -316,8 +322,32 @@ export interface GameState {
 export type Leader = 'you' | 'npc' | 'tie';
 
 /**
- * What the play screen reads (§8.2 Play, §6.9). A pure function of (state, now): remaining
- * times are computed from timestamps, never counted down.
+ * Pause-cap read model (§2.5, §2.7 "Paused → Abandoned: pause cap exceeded"). Lets the pause
+ * screen show "This game was paused for a long time, so it won't be scored" before the child
+ * taps Resume. Display only: the engine still decides the cap on RESUME (abandon with
+ * 'pause_cap'), using the same arithmetic.
+ */
+export interface PauseView {
+  /**
+   * Total wall-clock pause in ms. With `wallNow` passed to `view` and phase 'paused', this is
+   * `GameState.pausedWallMs + max(0, wallNow − pauseStartedWall)`: the pause still running is
+   * included and a negative delta (clock change) counts as 0. Otherwise (no `wallNow`, or not
+   * paused) it is `GameState.pausedWallMs`, the total of pauses already ended.
+   */
+  readonly pausedWallMs: number;
+  /** The 10-minute cap (§2.5). */
+  readonly capMs: 600_000;
+  /**
+   * `pausedWallMs > capMs`, strictly: exactly 600 000 ms (10:00) is not over the cap, 600 001 is
+   * (§2.5 "passes 10 min"). Always defined; without `wallNow` it reflects ended pauses only, so
+   * it is false during a pause and can be true only once the game is abandoned.
+   */
+  readonly overCap: boolean;
+}
+
+/**
+ * What the play screen reads (§8.2 Play, §6.9). A pure function of (state, now, wallNow?):
+ * remaining times are computed from timestamps, never counted down.
  */
 export interface GameView {
   readonly phase: Phase;
@@ -342,7 +372,10 @@ export interface GameView {
   readonly wrong: number;
   readonly skipped: number;
   readonly timedOut: number;
-  /** Versus only (§2.4). */
+  /**
+   * Versus only (§2.4); null in other modes. Before START the NPC is not set up yet
+   * (`GameState.npc` is null), so this reads `{ score: 0, leader: 'tie' }`.
+   */
   readonly npc: { readonly score: number; readonly leader: Leader } | null;
   /** 3-2-1 remaining (monotonic ms); null outside Countdown. */
   readonly countdownRemainingMs: number | null;
@@ -354,8 +387,8 @@ export interface GameView {
   readonly problemTotalMs: number | null;
   /** Mode 2: "Problem k of 20" (§2.3); null otherwise. */
   readonly progress: { readonly current: number; readonly total: 20 } | null;
-  /** Pause cap (§2.5): wall-clock pause used so far and the 10-minute cap. */
-  readonly pause: { readonly pausedWallMs: number; readonly capMs: 600_000 };
+  /** Pause cap (§2.5). See `PauseView`. */
+  readonly pause: PauseView;
   /** Set when the game is abandoned; 'pause_cap' shows "paused for a long time" (§8.2). */
   readonly abandonReason: EngineAbandonReason | null;
 }
@@ -391,8 +424,13 @@ export type CreateGame = (
  */
 export type Step = (state: GameState, ev: EngineEvent, deps?: EngineDeps) => StepResult;
 
-/** UI read model at monotonic `now`. */
-export type View = (state: GameState, now: number) => GameView;
+/**
+ * UI read model at monotonic `now`. `wallNow` (wall clock, `Date.now()`, as on PAUSE/RESUME/END)
+ * is optional and only affects `pause` while the phase is 'paused': it adds the running pause
+ * to `pause.pausedWallMs` so the pause screen can show the over-cap state before RESUME (§2.5,
+ * CR1, contracts v2). Every other field is a function of (state, now) alone.
+ */
+export type View = (state: GameState, now: number, wallNow?: number) => GameView;
 
 /** §2.6 configKey. */
 export type ConfigKey = (c: GameConfig) => string;
