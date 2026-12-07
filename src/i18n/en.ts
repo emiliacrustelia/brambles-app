@@ -18,6 +18,7 @@ export const gate = {
   entryLabel: 'Number you typed',
   entryEmpty: 'Nothing typed yet',
   cancel: 'Cancel',
+  loading: 'Loading',
   wrong: 'Not quite. Here is a new number.',
   cooldown: (time: string) => `Please wait ${time} before trying again.`,
   cooldownLabel: (time: string) => `Locked. Try again in ${time}.`,

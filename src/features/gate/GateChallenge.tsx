@@ -37,8 +37,18 @@ export function GateChallenge({ kind, store, onSuccess, onCancel, random }: Gate
   const busy = useRef(false);
 
   // Read the persisted cooldown on mount (survives a restart).
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
-    void store.getState().loadCooldown();
+    let live = true;
+    void store
+      .getState()
+      .loadCooldown()
+      .then(() => {
+        if (live) setLoaded(true);
+      });
+    return () => {
+      live = false;
+    };
   }, [store]);
 
   // Visible countdown: one timeout per second, never an interval.
@@ -49,10 +59,11 @@ export function GateChallenge({ kind, store, onSuccess, onCancel, random }: Gate
   }, [remaining, tick]);
 
   const locked = remaining > 0;
+  const keypadOff = locked || !loaded;
   const maxLen = String(challenge.value).length;
 
   const submit = useCallback(async () => {
-    if (busy.current || locked || entry.length === 0) return;
+    if (busy.current || keypadOff || entry.length === 0) return;
     busy.current = true;
     try {
       if (isCorrect(challenge, entry)) {
@@ -66,7 +77,7 @@ export function GateChallenge({ kind, store, onSuccess, onCancel, random }: Gate
     } finally {
       busy.current = false;
     }
-  }, [challenge, entry, kind, locked, onSuccess, random, store]);
+  }, [challenge, entry, kind, keypadOff, onSuccess, random, store]);
 
   const time = formatCountdown(remaining);
   return (
@@ -101,13 +112,19 @@ export function GateChallenge({ kind, store, onSuccess, onCancel, random }: Gate
         <View accessibilityRole="alert" accessibilityLiveRegion="polite">
           <Body testID="gate-cooldown">{gate.cooldown(time)}</Body>
         </View>
+      ) : !loaded ? (
+        <View accessibilityLiveRegion="polite">
+          <Body muted testID="gate-loading">
+            {gate.loading}
+          </Body>
+        </View>
       ) : wrong ? (
         <View accessibilityLiveRegion="polite">
           <Body muted>{gate.wrong}</Body>
         </View>
       ) : null}
       <NumberPad
-        disabled={locked}
+        disabled={keypadOff}
         canSubmit={entry.length > 0}
         onDigit={(d) => {
           setWrong(false);

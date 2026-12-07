@@ -81,6 +81,35 @@ describe('Gate screen behaviour (A15, A39)', () => {
     expect(screen.getByTestId('gate-cooldown').props.children).toContain('0:25');
   });
 
+  it('the keypad stays off, labelled Loading, until the saved cooldown is read', async () => {
+    const { store, repos, wallClock, random } = setup();
+    for (let i = 0; i < 3; i++) await store.getState().recordGateFailure();
+    let release: () => void = () => {};
+    const gateOpen = new Promise<void>((r) => (release = r));
+    const slow = {
+      ...repos.settings,
+      get: async (k: never) => {
+        await gateOpen;
+        return repos.settings.get(k);
+      },
+    } as typeof repos.settings;
+    const restarted = createAppStore({ wallClock, settings: slow });
+    await render(
+      <GateChallenge kind="gate" store={restarted} random={random} onSuccess={jest.fn()} onCancel={jest.fn()} />,
+    );
+    expect(screen.getByTestId('gate-loading')).toBeTruthy();
+    expect(screen.getByLabelText('5').props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(screen.getByLabelText('5'));
+    expect(screen.getByTestId('gate-entry').props.children).toBe('');
+    await act(async () => {
+      release();
+    });
+    expect(screen.queryByTestId('gate-loading')).toBeNull();
+    // The saved escalation survived: still inside the first lockout.
+    expect(screen.getByTestId('gate-cooldown').props.children).toContain('0:30');
+    expect((await repos.settings.get('gate_failures'))?.lockouts).toBe(1);
+  });
+
   it('Cancel calls onCancel', async () => {
     const { store } = setup();
     const onCancel = jest.fn();

@@ -22,6 +22,7 @@ export type AppStoreApi = StoreApi<AppStore>;
 export function createAppStore(deps: AppStoreDeps): AppStoreApi {
   const { wallClock, settings } = deps;
   let noticeId = 0;
+  let loadPromise: Promise<void> | null = null;
 
   return createStore<AppStore>()((set, get) => ({
     activeProfileId: null,
@@ -66,13 +67,18 @@ export function createAppStore(deps: AppStoreDeps): AppStoreApi {
       return now < until;
     },
 
-    async loadCooldown() {
-      const failures = (await settings.get('gate_failures')) ?? NO_FAILURES;
-      const lockedUntil = (await settings.get('gate_locked_until')) ?? null;
-      set({ cooldown: { failures, lockedUntil } });
+    loadCooldown() {
+      loadPromise = (async () => {
+        const failures = (await settings.get('gate_failures')) ?? NO_FAILURES;
+        const lockedUntil = (await settings.get('gate_locked_until')) ?? null;
+        set({ cooldown: { failures, lockedUntil } });
+      })();
+      return loadPromise;
     },
 
     async recordGateFailure() {
+      // Never start from the empty state before the saved escalation has been read (A39).
+      await (loadPromise ?? get().loadCooldown());
       const { failures } = get().cooldown;
       let next: GateFailures = { misses: failures.misses + 1, lockouts: failures.lockouts };
       let lockedUntil = get().cooldown.lockedUntil;
@@ -88,10 +94,20 @@ export function createAppStore(deps: AppStoreDeps): AppStoreApi {
     cooldownRemainingMs() {
       const { lockedUntil, failures } = get().cooldown;
       if (lockedUntil === null) return 0;
-      const remaining = lockedUntil - wallClock.now();
+      const now = wallClock.now();
+      const remaining = lockedUntil - now;
       if (remaining <= 0) return 0;
-      // A clock set back never shows more than this lockout's full duration, and never less.
-      return Math.min(remaining, cooldownDurationMs(failures.lockouts) || remaining);
+      const full = cooldownDurationMs(failures.lockouts);
+      if (full > 0 && remaining > full) {
+        // The clock was set back: restart the count from now so it ends within one full
+        // duration, and save the corrected end time (A39). Mutated in place: this getter is
+        // called while rendering, so it must not notify subscribers.
+        const corrected = now + full;
+        (get() as { cooldown: GateCooldown }).cooldown = { failures, lockedUntil: corrected };
+        void settings.set('gate_locked_until', corrected);
+        return full;
+      }
+      return remaining;
     },
 
     grantStepUp(action: StepUpAction) {

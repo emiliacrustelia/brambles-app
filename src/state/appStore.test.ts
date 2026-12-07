@@ -66,11 +66,28 @@ describe('gate cooldown (A39)', () => {
     expect(restarted.getState().cooldownRemainingMs()).toBe(600_000);
   });
 
-  it('a clock set back still shows the full cooldown, never more', async () => {
-    const { store, wallClock } = setup();
+  it('a clock set back shows the full cooldown, then counts down within that duration', async () => {
+    const { store, wallClock, repos } = setup();
     await miss(store, 3);
     wallClock.advance(-3_600_000);
+    const backNow = wallClock.now();
     expect(store.getState().cooldownRemainingMs()).toBe(30_000);
+    // The corrected end time is saved, so a restart agrees.
+    await Promise.resolve();
+    expect(await repos.settings.get('gate_locked_until')).toBe(backNow + 30_000);
+    wallClock.advance(10_000);
+    expect(store.getState().cooldownRemainingMs()).toBe(20_000);
+    wallClock.advance(20_000);
+    expect(store.getState().cooldownRemainingMs()).toBe(0);
+  });
+
+  it('a miss before the saved cooldown has loaded keeps the saved escalation', async () => {
+    const { wallClock, repos } = setup();
+    await repos.settings.set('gate_failures', { misses: 2, lockouts: 1 });
+    const fresh = createAppStore({ wallClock, settings: repos.settings });
+    await fresh.getState().recordGateFailure(); // no loadCooldown() call first
+    expect(fresh.getState().cooldown.failures).toEqual({ misses: 0, lockouts: 2 });
+    expect(fresh.getState().cooldownRemainingMs()).toBe(120_000);
   });
 
   it('a correct entry clears failures and the cooldown, in memory and in settings', async () => {

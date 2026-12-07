@@ -1,7 +1,15 @@
-import { generateChallenge, freshChallenge, isCorrect } from './challenge';
+import { webcrypto } from 'node:crypto';
+import { cryptoInt, generateChallenge, freshChallenge, isCorrect } from './challenge';
 import { numberToWords } from './numberWords';
 import { RETURN_TO_FALLBACK, validateReturnTo } from './returnTo';
 import { parseStepUp } from './StepUpChallenge';
+
+const nodeRandom = (a: Uint32Array): Uint32Array => {
+  webcrypto.getRandomValues(a as Uint32Array<ArrayBuffer>);
+  return a;
+};
+const mockRandomValues = jest.fn(nodeRandom);
+jest.mock('expo-crypto', () => ({ getRandomValues: (a: Uint32Array) => mockRandomValues(a) }));
 
 describe('numberToWords', () => {
   it.each([
@@ -63,6 +71,30 @@ describe('returnTo allowlist (A40)', () => {
     42,
   ])('rejects %p', (p) => {
     expect(validateReturnTo(p)).toBe(RETURN_TO_FALLBACK);
+  });
+});
+
+describe('cryptoInt (expo-crypto, rejection sampling)', () => {
+  afterEach(() => mockRandomValues.mockImplementation(nodeRandom));
+
+  it('discards draws from the biased tail and uses the next uniform one', () => {
+    const n = 9000; // gate range 1000-9999
+    const limit = Math.floor(2 ** 32 / n) * n;
+    const draws = [limit, 2 ** 32 - 1, 4500];
+    mockRandomValues.mockImplementation((a: Uint32Array) => {
+      a[0] = draws.shift() as number;
+      return a;
+    });
+    expect(cryptoInt(1000, 9999)).toBe(1000 + (4500 % n));
+    expect(draws).toHaveLength(0);
+  });
+
+  it('defaults to the crypto source and stays in range', () => {
+    for (let i = 0; i < 200; i++) {
+      const v = generateChallenge('gate').value;
+      expect(v).toBeGreaterThanOrEqual(1000);
+      expect(v).toBeLessThanOrEqual(9999);
+    }
   });
 });
 
