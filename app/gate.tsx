@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Screen } from '@/features/_placeholders/ui';
+import { Screen } from '@/ui/primitives/Screen';
 import { useServices } from '@/features/services';
 import { GateChallenge } from '@/features/gate/GateChallenge';
 import { validateReturnTo } from '@/features/gate/returnTo';
@@ -16,7 +16,7 @@ export default function Gate() {
   const stepUp = parseStepUp(params.stepUp);
 
   return (
-    <Screen>
+    <Screen plain scroll>
       {stepUp ? (
         <StepUpChallenge action={stepUp} store={appStore} onPassed={close} onCancel={close} />
       ) : (

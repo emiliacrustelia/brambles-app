@@ -2,11 +2,14 @@
 // the repository result (empty, too long, unusable characters, duplicate, limit), after the shared
 // nickname validator has run here too so the message shows before saving.
 import { useState } from 'react';
-import { Switch, Text, TextInput, View } from 'react-native';
-import { useTheme } from '@/features/_placeholders/theme';
-import { Body, Button, Chip, Heading } from '@/features/_placeholders/ui';
+import { TextInput, View } from 'react-native';
 import type { Profile, ProfileWriteError, ProfileWriteResult } from '@/db/types';
 import { en } from '@/i18n/en';
+import { useTheme } from '@/theme/useTheme';
+import { Button } from '@/ui/primitives/Button';
+import { Chip } from '@/ui/primitives/Chip';
+import { Text } from '@/ui/primitives/Text';
+import { Toggle } from '@/ui/primitives/Toggle';
 import { validateNickname } from './nickname';
 import {
   COLOUR_KEYS,
@@ -60,10 +63,12 @@ export function ProfileForm({ initial, onSubmit, onDone, onCancel }: ProfileForm
 
   return (
     <View style={{ gap: t.spacing.lg }}>
-      <Heading>{initial ? en.profileForm.titleEdit : en.profileForm.titleNew}</Heading>
+      <Text variant="title" accessibilityRole="header">
+        {initial ? en.profileForm.titleEdit : en.profileForm.titleNew}
+      </Text>
 
       <View style={{ gap: t.spacing.xs }}>
-        <Body>{en.profileForm.nickname}</Body>
+        <Text>{en.profileForm.nickname}</Text>
         <TextInput
           testID="nickname-input"
           accessibilityLabel={en.profileForm.nickname}
@@ -82,13 +87,14 @@ export function ProfileForm({ initial, onSubmit, onDone, onCancel }: ProfileForm
             paddingHorizontal: t.spacing.md,
             color: t.colors.text,
             backgroundColor: t.colors.surface,
+            fontFamily: t.typography.fonts.body,
             fontSize: t.typography.sizes.body,
           }}
         />
-        <Body muted>{en.profileForm.nicknameHint}</Body>
+        <Text tone="textMuted">{en.profileForm.nicknameHint}</Text>
         {error ? (
           <View accessibilityRole="alert" accessibilityLiveRegion="polite">
-            <Text testID="nickname-error" style={{ color: t.colors.text, fontSize: t.typography.sizes.body }}>
+            <Text testID="nickname-error">
               {`⚠ ${en.profileForm.errors[error]}`}
             </Text>
           </View>
@@ -96,7 +102,7 @@ export function ProfileForm({ initial, onSubmit, onDone, onCancel }: ProfileForm
       </View>
 
       <View style={{ gap: t.spacing.xs }}>
-        <Body>{en.profileForm.colour}</Body>
+        <Text>{en.profileForm.colour}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm }}>
           {COLOUR_KEYS.map((key) => (
             <Swatch
@@ -111,7 +117,7 @@ export function ProfileForm({ initial, onSubmit, onDone, onCancel }: ProfileForm
       </View>
 
       <View style={{ gap: t.spacing.xs }}>
-        <Body>{en.profileForm.shape}</Body>
+        <Text>{en.profileForm.shape}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm }}>
           {GLYPH_KEYS.map((key) => (
             <Chip
@@ -125,17 +131,10 @@ export function ProfileForm({ initial, onSubmit, onDone, onCancel }: ProfileForm
         </View>
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Body>{en.profileForm.haptics}</Body>
-        <Switch
-          accessibilityLabel={en.profileForm.haptics}
-          value={hapticsOn}
-          onValueChange={setHapticsOn}
-        />
-      </View>
+      <Toggle label={en.profileForm.haptics} value={hapticsOn} onValueChange={setHapticsOn} />
 
-      <Button label={en.profileForm.save} onPress={() => void save()} disabled={saving} />
-      <Button label={en.profileForm.cancel} secondary onPress={onCancel} />
+      <Button label={en.profileForm.save} variant="primary" onPress={() => void save()} disabled={saving} />
+      <Button label={en.profileForm.cancel} variant="quiet" onPress={onCancel} />
     </View>
   );
 }
@@ -157,7 +156,6 @@ function Swatch({
       label={selected ? '✓' : ''}
       accessibilityLabel={selected ? `${label}, selected` : label}
       onPress={onPress}
-      secondary
       style={{
         backgroundColor: fill,
         width: t.layout.minTapTarget,

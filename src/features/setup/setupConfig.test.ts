@@ -1,5 +1,6 @@
 import { FakeWallClock } from '../../../test/fakes/clock';
 import { createInMemoryRepos } from '../../../test/fakes/repos';
+import type { GameConfig } from '@/engine/game/types';
 import { saveCard, startCard } from './saveAndStart';
 import {
   COUNTDOWN_MAX,
@@ -91,6 +92,15 @@ describe('saving and starting cards', () => {
     expect(b.id).toBe(a.id);
     await saveCard(repos, profileId, toConfig(stepSprint(DEFAULT_SETUP, 1)));
     expect(await repos.cards.listForProfile(profileId)).toHaveLength(2);
+  });
+
+  it('an invalid config is refused before anything is written', async () => {
+    const { repos, profileId } = await fixture();
+    const bad = { ...toConfig(DEFAULT_SETUP), durationSec: 150 } as GameConfig;
+    await expect(saveCard(repos, profileId, bad)).rejects.toMatchObject({ code: 'ASSERTION_FAILED' });
+    const noOps = { ...toConfig(DEFAULT_SETUP), ops: [] } as GameConfig;
+    await expect(saveCard(repos, profileId, noOps)).rejects.toMatchObject({ code: 'ASSERTION_FAILED' });
+    expect(await repos.cards.listForProfile(profileId)).toHaveLength(0);
   });
 
   it('starting a card opens an in_progress game and marks the card played', async () => {

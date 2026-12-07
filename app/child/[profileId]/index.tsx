@@ -1,6 +1,6 @@
 // Child home (§8.2). Progress, Fact maps and Themes buttons arrive with their screens.
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { Screen } from '@/features/_placeholders/ui';
+import { Screen } from '@/ui/primitives/Screen';
 import { useServices } from '@/features/services';
 import { appVersion } from '@/features/appVersion';
 import { startCard } from '@/features/setup/saveAndStart';
@@ -30,7 +30,7 @@ export default function ChildHomeScreen() {
   if (data === null) return <Redirect href="/" />;
 
   return (
-    <Screen>
+    <Screen scroll>
       <ChildHome
         profile={data.profile}
         cards={data.cards}

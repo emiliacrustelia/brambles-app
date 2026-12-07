@@ -1,12 +1,15 @@
 // Parent dashboard (§8.2). Progress and Data rows arrive in later increments.
 import { router } from 'expo-router';
-import { Text, View } from 'react-native';
-import { useTheme } from '@/features/_placeholders/theme';
-import { Body, Button, Heading, Screen } from '@/features/_placeholders/ui';
+import { View } from 'react-native';
 import { useServices } from '@/features/services';
 import { glyphChar, colourHex } from '@/features/profiles/palette';
 import { useLoad } from '@/features/useLoad';
 import { en } from '@/i18n/en';
+import { useTheme } from '@/theme/useTheme';
+import { Button } from '@/ui/primitives/Button';
+import { Card } from '@/ui/primitives/Card';
+import { Screen } from '@/ui/primitives/Screen';
+import { Text } from '@/ui/primitives/Text';
 
 const MAX_PROFILES = 8;
 
@@ -14,30 +17,25 @@ export default function ParentDashboard() {
   const t = useTheme();
   const { repos, appStore } = useServices();
   const { data: profiles } = useLoad(() => repos.profiles.list());
-  if (profiles === null) return <Screen>{null}</Screen>;
+  if (profiles === null) return <Screen plain>{null}</Screen>;
   const atLimit = profiles.length >= MAX_PROFILES;
 
   return (
-    <Screen>
-      <Heading>{en.parent.title}</Heading>
+    <Screen plain scroll>
+      <Text variant="title" accessibilityRole="header">
+        {en.parent.title}
+      </Text>
       {profiles.length === 0 ? (
-        <Button label={en.parent.addFirst} onPress={() => router.push('/parent/profiles/new')} />
+        <Button label={en.parent.addFirst} variant="primary" onPress={() => router.push('/parent/profiles/new')} />
       ) : (
         <View style={{ gap: t.spacing.md }}>
           {profiles.map((p) => (
-            <View
-              key={p.id}
-              style={{
-                gap: t.spacing.sm,
-                padding: t.spacing.md,
-                borderRadius: t.radii.card,
-                borderWidth: t.borderWidths.hairline,
-                borderColor: t.colors.border,
-                backgroundColor: t.colors.surface,
-              }}
-            >
-              <Text style={{ fontSize: t.typography.sizes.title, color: t.colors.text }}>
-                <Text style={{ color: colourHex(p.colour) }}>{glyphChar(p.glyph)}</Text> {p.nickname}
+            <Card key={p.id}>
+              <Text variant="title">
+                <Text variant="title" style={{ color: colourHex(p.colour) }}>
+                  {glyphChar(p.glyph)}
+                </Text>{' '}
+                {p.nickname}
               </Text>
               <View style={{ flexDirection: 'row', gap: t.spacing.sm }}>
                 <Button
@@ -50,13 +48,12 @@ export default function ParentDashboard() {
                 <Button
                   label={en.parent.edit}
                   accessibilityLabel={`${en.parent.edit}, ${p.nickname}`}
-                  secondary
                   onPress={() =>
                     router.push({ pathname: '/parent/profiles/[profileId]', params: { profileId: String(p.id) } })
                   }
                 />
               </View>
-            </View>
+            </Card>
           ))}
         </View>
       )}
@@ -64,17 +61,16 @@ export default function ParentDashboard() {
         <>
           <Button
             label={en.parent.addChild}
-            secondary
             disabled={atLimit}
             onPress={() => router.push('/parent/profiles/new')}
           />
-          {atLimit ? <Body muted>{en.parent.limitReached}</Body> : null}
+          {atLimit ? <Text tone="textMuted">{en.parent.limitReached}</Text> : null}
         </>
       ) : null}
-      <Button label={en.parent.settings} secondary onPress={() => router.push('/parent/settings')} />
+      <Button label={en.parent.settings} onPress={() => router.push('/parent/settings')} />
       <Button
         label={en.parent.lock}
-        secondary
+        variant="quiet"
         onPress={() => {
           appStore.getState().lock();
           router.replace('/');

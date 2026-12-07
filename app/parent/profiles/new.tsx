@@ -1,13 +1,13 @@
 // Add a child (A22: at most 8). The first child ends onboarding and goes straight to setup.
 import { router } from 'expo-router';
-import { Screen } from '@/features/_placeholders/ui';
+import { Screen } from '@/ui/primitives/Screen';
 import { useServices } from '@/features/services';
 import { ProfileForm } from '@/features/profiles/ProfileForm';
 
 export default function NewProfile() {
   const { repos } = useServices();
   return (
-    <Screen>
+    <Screen plain scroll>
       <ProfileForm
         onCancel={() => router.back()}
         onSubmit={async (v) => {

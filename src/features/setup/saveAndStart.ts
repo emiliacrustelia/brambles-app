@@ -2,12 +2,19 @@
 // child can open /play/[gameId] without the gate. Step 04 owns the full session start.
 import * as Crypto from 'expo-crypto';
 import type { GameCard, Repos } from '@/db/types';
-import { configKey } from '@/features/_placeholders/config';
+import { configKey, validateConfig } from '@/engine/config';
 import { RULES_VERSION, type GameConfig } from '@/engine/game/types';
+import { AppError } from '@/errors/codes';
 import { defaultThemeId } from '@/theme/themes';
 
+/**
+ * Validates the config with the engine's strict validator before anything is written (§2.6, A41).
+ * The setup form only produces valid configs, so a failure is a programming error.
+ */
 export async function saveCard(repos: Repos, profileId: number, config: GameConfig): Promise<GameCard> {
-  return repos.cards.upsert({ profileId, config, configKey: configKey(config) });
+  const checked = validateConfig(config);
+  if (!checked.ok) throw new AppError('ASSERTION_FAILED');
+  return repos.cards.upsert({ profileId, config: checked.config, configKey: configKey(checked.config) });
 }
 
 export async function startCard(

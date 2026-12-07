@@ -2,7 +2,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { Screen } from '@/features/_placeholders/ui';
+import { Screen } from '@/ui/primitives/Screen';
 import { useServices } from '@/features/services';
 import { appVersion } from '@/features/appVersion';
 import { saveCard, startCard } from '@/features/setup/saveAndStart';
@@ -32,11 +32,11 @@ export default function Setup() {
   );
 
   if (id === null) return <Redirect href="/" />;
-  if (loading) return <Screen>{null}</Screen>;
+  if (loading) return <Screen plain>{null}</Screen>;
   if (profile === null) return <Redirect href="/" />;
 
   return (
-    <Screen>
+    <Screen plain scroll>
       <SetupForm
         nickname={profile.nickname}
         screenReaderOn={screenReaderOn}

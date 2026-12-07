@@ -1,10 +1,11 @@
 // Child home contents (§8.2): greeting, Play again, the card list with bests, Switch player,
 // Grown-ups. Cards start without the gate (A2).
-import { Pressable, Text, View } from 'react-native';
-import { useTheme } from '@/features/_placeholders/theme';
-import { Body, Button, Heading } from '@/features/_placeholders/ui';
+import { Pressable, View } from 'react-native';
 import type { GameCard, Profile } from '@/db/types';
 import { en } from '@/i18n/en';
+import { useTheme } from '@/theme/useTheme';
+import { Button } from '@/ui/primitives/Button';
+import { Text } from '@/ui/primitives/Text';
 import { cardTitle } from './setupConfig';
 
 export interface CardWithBest {
@@ -28,9 +29,11 @@ export function ChildHome({ profile, cards, canSwitch, onPlay, onSwitch, onGrown
 
   return (
     <View style={{ gap: t.spacing.lg }}>
-      <Heading>{en.childHome.hi(profile.nickname)}</Heading>
+      <Text variant="title" accessibilityRole="header">
+        {en.childHome.hi(profile.nickname)}
+      </Text>
       {cards.length === 0 ? (
-        <Body>{en.childHome.empty}</Body>
+        <Text>{en.childHome.empty}</Text>
       ) : (
         <>
           {last ? (
@@ -48,15 +51,13 @@ export function ChildHome({ profile, cards, canSwitch, onPlay, onSwitch, onGrown
                 justifyContent: 'center',
               }}
             >
-              <Text style={{ fontSize: t.typography.sizes.title, color: t.colors.textOnAccent }}>
+              <Text variant="title" tone="textOnAccent">
                 {en.childHome.playAgain}
               </Text>
-              <Text style={{ fontSize: t.typography.sizes.body, color: t.colors.textOnAccent }}>
-                {cardTitle(last.card.config)}
-              </Text>
+              <Text tone="textOnAccent">{cardTitle(last.card.config)}</Text>
             </Pressable>
           ) : null}
-          <Body>{en.childHome.games}</Body>
+          <Text>{en.childHome.games}</Text>
           {cards.map(({ card, best }) => {
             const text = `${cardTitle(card.config)} · ${en.childHome.best(best)}`;
             return (
@@ -75,14 +76,14 @@ export function ChildHome({ profile, cards, canSwitch, onPlay, onSwitch, onGrown
                   backgroundColor: t.colors.surface,
                 }}
               >
-                <Text style={{ fontSize: t.typography.sizes.body, color: t.colors.text }}>{text}</Text>
+                <Text>{text}</Text>
               </Pressable>
             );
           })}
         </>
       )}
-      {canSwitch ? <Button label={en.childHome.switchPlayer} secondary onPress={onSwitch} /> : null}
-      <Button label={en.childHome.grownUps} secondary onPress={onGrownUps} />
+      {canSwitch ? <Button label={en.childHome.switchPlayer} onPress={onSwitch} /> : null}
+      <Button label={en.childHome.grownUps} variant="quiet" onPress={onGrownUps} />
     </View>
   );
 }

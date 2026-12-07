@@ -1,11 +1,15 @@
 // Game setup form (§8.2). Controls only; the screen supplies persistence and navigation.
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { useTheme } from '@/features/_placeholders/theme';
-import { Body, Button, Chip, Heading, Segmented, Stepper } from '@/features/_placeholders/ui';
 import type { GameConfig, Mode, NpcPreset } from '@/engine/game/types';
-import { OP_SYMBOL } from '@/ui/game/problemText';
 import { en } from '@/i18n/en';
+import { useTheme } from '@/theme/useTheme';
+import { OP_SYMBOL } from '@/ui/game/problemText';
+import { Button } from '@/ui/primitives/Button';
+import { Chip } from '@/ui/primitives/Chip';
+import { Segmented } from '@/ui/primitives/Segmented';
+import { Stepper } from '@/ui/primitives/Stepper';
+import { Text } from '@/ui/primitives/Text';
 import {
   COUNTDOWN_MAX,
   COUNTDOWN_MIN,
@@ -15,8 +19,6 @@ import {
   SPRINT_MAX,
   SPRINT_MIN,
   setupConfigKey,
-  stepCountdown,
-  stepSprint,
   toConfig,
   toggleOp,
   wouldRemoveLastOp,
@@ -57,59 +59,65 @@ export function SetupForm({ nickname, screenReaderOn, loadBest, onStart, onSave 
 
   return (
     <View style={{ gap: t.spacing.lg }}>
-      <Heading>{en.setup.title(nickname)}</Heading>
+      <Text variant="title" accessibilityRole="header">
+        {en.setup.title(nickname)}
+      </Text>
 
       <View style={{ gap: t.spacing.sm }}>
-        <Body>{en.setup.mode}</Body>
-        <Segmented options={MODE_OPTIONS} value={s.mode} onChange={(mode) => setS({ ...s, mode })} />
-        <Body muted>{en.setup.modeLines[s.mode]}</Body>
+        <Text>{en.setup.mode}</Text>
+        <Segmented label={en.setup.mode} options={MODE_OPTIONS} value={s.mode} onChange={(mode) => setS({ ...s, mode })} />
+        <Text tone="textMuted">{en.setup.modeLines[s.mode]}</Text>
       </View>
 
       {s.mode === 'sprint' ? (
-        <Stepper
-          label={en.setup.sprintLength}
-          valueLabel={en.setup.minutes(s.sprintMinutes)}
-          canDecrease={s.sprintMinutes > SPRINT_MIN}
-          canIncrease={s.sprintMinutes < SPRINT_MAX}
-          onDecrease={() => setS(stepSprint(s, -1))}
-          onIncrease={() => setS(stepSprint(s, 1))}
-          decreaseLabel={en.setup.fewer('minutes')}
-          increaseLabel={en.setup.more('minutes')}
-        />
+        <View style={{ gap: t.spacing.sm }}>
+          <Text>{en.setup.sprintLength}</Text>
+          <Stepper
+            label={en.setup.sprintLength}
+            value={s.sprintMinutes}
+            min={SPRINT_MIN}
+            max={SPRINT_MAX}
+            onChange={(sprintMinutes) => setS({ ...s, sprintMinutes })}
+            valueLabel={en.setup.minutes(s.sprintMinutes)}
+            decreaseLabel={en.setup.fewer('minutes')}
+            increaseLabel={en.setup.more('minutes')}
+          />
+        </View>
       ) : null}
 
       {s.mode === 'countdown' ? (
         <View style={{ gap: t.spacing.sm }}>
-          <Body>{en.setup.countdownSeconds}</Body>
+          <Text>{en.setup.countdownSeconds}</Text>
           <Stepper
             label={en.setup.countdownSeconds}
+            value={s.countdownSec}
+            min={COUNTDOWN_MIN}
+            max={COUNTDOWN_MAX}
+            onChange={(countdownSec) => setS({ ...s, countdownSec })}
             valueLabel={en.setup.seconds(s.countdownSec)}
-            canDecrease={s.countdownSec > COUNTDOWN_MIN}
-            canIncrease={s.countdownSec < COUNTDOWN_MAX}
-            onDecrease={() => setS(stepCountdown(s, -1))}
-            onIncrease={() => setS(stepCountdown(s, 1))}
             decreaseLabel={en.setup.fewer('seconds')}
             increaseLabel={en.setup.more('seconds')}
           />
-          <Body muted>{en.setup.twentyProblems}</Body>
-          {screenReaderOn ? <Body muted>{en.setup.screenReaderHint}</Body> : null}
+          <Text tone="textMuted">{en.setup.twentyProblems}</Text>
+          {screenReaderOn ? <Text tone="textMuted">{en.setup.screenReaderHint}</Text> : null}
         </View>
       ) : null}
 
       {s.mode === 'versus' ? (
         <View style={{ gap: t.spacing.sm }}>
-          <Body>{en.setup.opponent}</Body>
+          <Text>{en.setup.opponent}</Text>
           <Segmented
+            label={en.setup.opponent}
             options={NPC_PRESETS.map((p) => ({ value: p, label: en.setup.opponentNames[p] }))}
             value={s.npc}
             onChange={(npc: NpcPreset) => setS({ ...s, npc })}
           />
-          <Body muted>{en.setup.opponentLines[s.npc]}</Body>
+          <Text tone="textMuted">{en.setup.opponentLines[s.npc]}</Text>
         </View>
       ) : null}
 
       <View style={{ gap: t.spacing.sm }}>
-        <Body>{en.setup.operations}</Body>
+        <Text>{en.setup.operations}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm }}>
           {OPS.map((op) => (
             <Chip
@@ -126,18 +134,18 @@ export function SetupForm({ nickname, screenReaderOn, loadBest, onStart, onSave 
         </View>
         {lastOpHint ? (
           <View accessibilityLiveRegion="polite">
-            <Body muted>{en.setup.pickAtLeastOne}</Body>
+            <Text tone="textMuted">{en.setup.pickAtLeastOne}</Text>
           </View>
         ) : null}
       </View>
 
       <View style={{ gap: t.spacing.xs }}>
-        <Body>{en.setup.summary}</Body>
-        <Body muted>{en.setup.bestForSetup(best)}</Body>
+        <Text>{en.setup.summary}</Text>
+        <Text tone="textMuted">{en.setup.bestForSetup(best)}</Text>
       </View>
 
-      <Button label={en.setup.startNow} onPress={() => onStart(toConfig(s))} />
-      <Button label={en.setup.saveForLater} secondary onPress={() => onSave(toConfig(s))} />
+      <Button label={en.setup.startNow} variant="primary" onPress={() => onStart(toConfig(s))} />
+      <Button label={en.setup.saveForLater} onPress={() => onSave(toConfig(s))} />
     </View>
   );
 }

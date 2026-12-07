@@ -1,6 +1,6 @@
 // Game setup state and validation (§8.2 Game setup, S8, S15, A24). Pure functions.
 // Increment 1 saves cards with focus 'off': the adaptive selector ships in Increment 2.
-import { configKey } from '@/features/_placeholders/config';
+import { configKey } from '@/engine/config';
 import type { GameConfig, Mode, NpcPreset, Op } from '@/engine/game/types';
 import { OP_SYMBOL } from '@/ui/game/problemText';
 import { en } from '@/i18n/en';

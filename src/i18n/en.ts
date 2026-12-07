@@ -82,8 +82,6 @@ export const en = {
     wrong: 'Not quite. Here is a new number.',
     cooldown: (time: string) => `Please wait ${time} before trying again.`,
     cooldownLabel: (time: string) => `Locked. Try again in ${time}.`,
-    keyDelete: 'Delete last digit',
-    keySubmit: 'Check number',
   },
   welcome: {
     title: 'Math Facts',

@@ -18,7 +18,7 @@ function setup() {
 
 async function typeAndCheck(digits: string) {
   for (const d of digits) await fireEvent.press(screen.getByLabelText(d));
-  await fireEvent.press(screen.getByLabelText('Check number'));
+  await fireEvent.press(screen.getByLabelText('Check answer'));
 }
 
 function currentWords() {

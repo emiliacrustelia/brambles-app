@@ -1,11 +1,13 @@
 // The challenge panel shared by the gate (4 digits) and the step-up (6 digits): number in words,
 // digit entry on the app keypad, fresh challenge after a wrong entry, persisted cooldown (A39).
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useStore } from 'zustand';
-import { Body, Button, Heading, NumberPad } from '@/features/_placeholders/ui';
-import { useTheme } from '@/features/_placeholders/theme';
 import { en } from '@/i18n/en';
+import { useTheme } from '@/theme/useTheme';
+import { Button } from '@/ui/primitives/Button';
+import { Text } from '@/ui/primitives/Text';
+import { Keypad } from '@/ui/variants';
 import type { AppStoreApi } from '@/state/appStore';
 import { freshChallenge, isCorrect, type Challenge, type ChallengeKind } from './challenge';
 
@@ -82,12 +84,10 @@ export function GateChallenge({ kind, store, onSuccess, onCancel, random }: Gate
   const time = formatCountdown(remaining);
   return (
     <View style={{ gap: t.spacing.lg }}>
-      <Heading>{kind === 'gate' ? en.gate.prompt : en.gate.stepUpPrompt}</Heading>
-      <Text
-        testID="challenge-words"
-        accessibilityLabel={challenge.words}
-        style={{ color: t.colors.text, fontSize: t.typography.sizes.title }}
-      >
+      <Text variant="title" accessibilityRole="header">
+        {kind === 'gate' ? en.gate.prompt : en.gate.stepUpPrompt}
+      </Text>
+      <Text testID="challenge-words" variant="title" accessibilityLabel={challenge.words}>
         {challenge.words}
       </Text>
       <View
@@ -104,36 +104,36 @@ export function GateChallenge({ kind, store, onSuccess, onCancel, random }: Gate
           paddingHorizontal: t.spacing.md,
         }}
       >
-        <Text testID="gate-entry" style={{ color: t.colors.text, fontSize: t.typography.sizes.key }}>
+        <Text testID="gate-entry" variant="numeral">
           {entry}
         </Text>
       </View>
       {locked ? (
         <View accessibilityRole="alert" accessibilityLiveRegion="polite">
-          <Body testID="gate-cooldown">{en.gate.cooldown(time)}</Body>
+          <Text testID="gate-cooldown">{en.gate.cooldown(time)}</Text>
         </View>
       ) : !loaded ? (
         <View accessibilityLiveRegion="polite">
-          <Body muted testID="gate-loading">
+          <Text tone="textMuted" testID="gate-loading">
             {en.gate.loading}
-          </Body>
+          </Text>
         </View>
       ) : wrong ? (
         <View accessibilityLiveRegion="polite">
-          <Body muted>{en.gate.wrong}</Body>
+          <Text tone="textMuted">{en.gate.wrong}</Text>
         </View>
       ) : null}
-      <NumberPad
+      <Keypad
         disabled={keypadOff}
-        canSubmit={entry.length > 0}
+        submitDisabled={entry.length === 0}
         onDigit={(d) => {
           setWrong(false);
-          setEntry((e) => (e.length < maxLen ? e + d : e));
+          setEntry((e) => (e.length < maxLen ? e + String(d) : e));
         }}
-        onDelete={() => setEntry((e) => e.slice(0, -1))}
+        onBackspace={() => setEntry((e) => e.slice(0, -1))}
         onSubmit={() => void submit()}
       />
-      <Button label={en.gate.cancel} secondary onPress={onCancel} />
+      <Button label={en.gate.cancel} variant="quiet" onPress={onCancel} />
     </View>
   );
 }

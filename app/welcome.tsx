@@ -1,16 +1,21 @@
 import { router } from 'expo-router';
-import { Body, Button, Heading, Screen } from '@/features/_placeholders/ui';
+import { Button } from '@/ui/primitives/Button';
+import { Screen } from '@/ui/primitives/Screen';
+import { Text } from '@/ui/primitives/Text';
 import { en } from '@/i18n/en';
 
 export default function Welcome() {
   return (
-    <Screen>
-      <Heading>{en.welcome.title}</Heading>
-      <Body>{en.welcome.line1}</Body>
-      <Body>{en.welcome.line2}</Body>
-      <Body>{en.welcome.line3}</Body>
+    <Screen plain scroll>
+      <Text variant="title" accessibilityRole="header">
+        {en.welcome.title}
+      </Text>
+      <Text>{en.welcome.line1}</Text>
+      <Text>{en.welcome.line2}</Text>
+      <Text>{en.welcome.line3}</Text>
       <Button
         label={en.welcome.setUp}
+        variant="primary"
         onPress={() => router.push({ pathname: '/gate', params: { returnTo: '/parent' } })}
       />
     </Screen>
