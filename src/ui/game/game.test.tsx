@@ -144,7 +144,7 @@ describe('PlayLayout', () => {
     phase: 'answering', mode: 'sprint', entry: '5', canSubmit: true,
     problem: { seq: 1, op: 'div', left: 56, right: 8 }, feedback: null, score: 24, right: 8, wrong: 0, skipped: 0, timedOut: 0,
     npc: null, countdownRemainingMs: null, gameRemainingMs: 134_000, gameTotalMs: 300_000, problemRemainingMs: null, problemTotalMs: null,
-    progress: null, pause: { pausedWallMs: 0, capMs: 600_000 }, abandonReason: null,
+    progress: null, pause: { pausedWallMs: 0, capMs: 600_000, overCap: false }, abandonReason: null,
   };
   const handlers = { onDigit: jest.fn(), onBackspace: jest.fn(), onSubmit: jest.fn(), onSkip: jest.fn(), onPause: jest.fn(), onResume: jest.fn(), onEndGame: jest.fn() };
 

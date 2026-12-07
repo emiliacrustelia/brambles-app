@@ -27,7 +27,7 @@ const FIXTURE: GameView = {
   problemRemainingMs: null,
   problemTotalMs: null,
   progress: null,
-  pause: { pausedWallMs: 0, capMs: 600_000 },
+  pause: { pausedWallMs: 0, capMs: 600_000, overCap: false },
   abandonReason: null,
 };
 
