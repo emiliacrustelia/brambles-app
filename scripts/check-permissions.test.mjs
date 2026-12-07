@@ -1,0 +1,140 @@
+// Fixture tests for the permission allowlist (PLAN §14.3 "Security", A38). The base fixtures
+// are the real production prebuild output and real library manifests from 2026-12-06; each
+// failing case adds one thing a dependency or plugin could sneak in.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+import { checkAndroid, checkIos, DEV_LAUNCHER_STRIP_PHASE } from './check-permissions.mjs';
+
+const F = join(import.meta.dirname, '__fixtures__', 'permissions');
+const read = (f) => readFileSync(join(F, f), 'utf8');
+
+const manifest = read('AndroidManifest.production.xml');
+const libraryManifests = ['expo-haptics', 'expo-file-system', 'expo-audio'].map((name) => ({
+  name,
+  xml: read(`lib-${name}.xml`),
+}));
+const infoPlist = read('Info.production.plist');
+const entitlements = read('production.entitlements');
+const xcodeProject = `/* fixture */ name = "${DEV_LAUNCHER_STRIP_PHASE}";`;
+
+const addPermission = (xml, perm, extra = '') =>
+  xml.replace('<application', `<uses-permission android:name="${perm}"${extra}/>\n  <application`);
+const addPlistKey = (xml, keyAndValue) => xml.replace('<dict>', `<dict>\n    ${keyAndValue}`);
+
+describe('check-permissions: Android', () => {
+  it('passes the real production prebuild with library manifests', () => {
+    assert.deepEqual(checkAndroid({ manifest, libraryManifests, profile: 'production' }), []);
+  });
+
+  for (const [label, perm] of [
+    ['RECORD_AUDIO', 'android.permission.RECORD_AUDIO'],
+    ['FOREGROUND_SERVICE_MEDIA_PLAYBACK', 'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'],
+    ['POST_NOTIFICATIONS', 'android.permission.POST_NOTIFICATIONS'],
+  ]) {
+    it(`fails when the manifest adds ${label}`, () => {
+      const problems = checkAndroid({ manifest: addPermission(manifest, perm), libraryManifests, profile: 'production' });
+      assert.ok(problems.some((p) => p.includes(perm)), problems.join('\n'));
+    });
+  }
+
+  it('fails when INTERNET is requested in a non-development profile', () => {
+    const noBlock = manifest.replace(/<uses-permission android:name="android\.permission\.INTERNET" tools:node="remove"\/>/, '');
+    for (const profile of ['preview', 'production']) {
+      const problems = checkAndroid({ manifest: noBlock, libraryManifests, profile });
+      assert.ok(problems.some((p) => p.includes('android.permission.INTERNET')), `${profile}: ${problems.join('\n')}`);
+    }
+  });
+
+  it('allows INTERNET in the development profile', () => {
+    const dev = addPermission(manifest.replace(/<uses-permission android:name="android\.permission\.INTERNET" tools:node="remove"\/>/, ''), 'android.permission.INTERNET');
+    assert.deepEqual(checkAndroid({ manifest: dev, libraryManifests, profile: 'development' }), []);
+  });
+
+  it('fails when a new library manifest requests a permission that is not blocked', () => {
+    const lib = { name: 'evil', xml: '<manifest><uses-permission android:name="android.permission.CAMERA"/></manifest>' };
+    const problems = checkAndroid({ manifest, libraryManifests: [...libraryManifests, lib], profile: 'production' });
+    assert.ok(problems.some((p) => p.includes('CAMERA')), problems.join('\n'));
+  });
+
+  it('fails when AD_ID is not blocked', () => {
+    const noAdIdBlock = manifest.replace(/<uses-permission android:name="com\.google\.android\.gms\.permission\.AD_ID" tools:node="remove"\/>/, '');
+    const problems = checkAndroid({ manifest: noAdIdBlock, libraryManifests, profile: 'production' });
+    assert.ok(problems.some((p) => p.includes('AD_ID')), problems.join('\n'));
+  });
+
+  it('fails on debuggable, cleartext and extra exported components', () => {
+    const bad = manifest
+      .replace('<application', '<application android:debuggable="true" android:usesCleartextTraffic="true"')
+      .replace('</application>', '<service android:name=".Leak" android:exported="true"/>\n</application>');
+    const problems = checkAndroid({ manifest: bad, libraryManifests, profile: 'production' });
+    assert.ok(problems.some((p) => p.includes('debuggable')));
+    assert.ok(problems.some((p) => p.includes('usesCleartextTraffic')));
+    assert.ok(problems.some((p) => p.includes('.Leak')));
+  });
+
+  it('fails on an exported FileProvider', () => {
+    const bad = manifest.replace(
+      '</application>',
+      '<provider android:name="androidx.core.content.FileProvider" android:authorities="x" android:exported="true"/>\n</application>',
+    );
+    const problems = checkAndroid({ manifest: bad, libraryManifests, profile: 'production' });
+    assert.ok(problems.some((p) => p.includes('FileProvider')), problems.join('\n'));
+  });
+
+  it('fails on an exp+ development scheme outside development', () => {
+    const bad = manifest.replace('</intent-filter>', '<data android:scheme="exp+mathfacts"/></intent-filter>');
+    const problems = checkAndroid({ manifest: bad, libraryManifests, profile: 'production' });
+    assert.ok(problems.some((p) => p.includes('exp+mathfacts')), problems.join('\n'));
+  });
+});
+
+describe('check-permissions: iOS', () => {
+  it('passes the real production prebuild', () => {
+    assert.deepEqual(checkIos({ infoPlist, entitlements, profile: 'production', xcodeProject }), []);
+  });
+
+  it('fails on the dev launcher keys when the release strip phase is missing', () => {
+    const problems = checkIos({ infoPlist, entitlements, profile: 'production', xcodeProject: '' });
+    assert.ok(problems.some((p) => p.includes('NSLocalNetworkUsageDescription')), problems.join('\n'));
+    assert.ok(problems.some((p) => p.includes('NSBonjourServices')), problems.join('\n'));
+  });
+
+  for (const [label, kv] of [
+    ['NSMicrophoneUsageDescription', '<key>NSMicrophoneUsageDescription</key><string>x</string>'],
+    ['UIBackgroundModes', '<key>UIBackgroundModes</key><array><string>audio</string></array>'],
+    ['CADisableMinimumFrameDuration', '<key>CADisableMinimumFrameDuration</key><true/>'],
+    ['UIFileSharingEnabled', '<key>UIFileSharingEnabled</key><true/>'],
+    ['LSSupportsOpeningDocumentsInPlace', '<key>LSSupportsOpeningDocumentsInPlace</key><true/>'],
+  ]) {
+    it(`fails when Info.plist adds ${label}`, () => {
+      const problems = checkIos({ infoPlist: addPlistKey(infoPlist, kv), entitlements, profile: 'production', xcodeProject });
+      assert.ok(problems.some((p) => p.includes(label)), problems.join('\n'));
+    });
+  }
+
+  it('fails when arbitrary loads are allowed', () => {
+    const bad = infoPlist.replace(
+      /<key>NSAllowsArbitraryLoads<\/key>\s*<false\/>/,
+      '<key>NSAllowsArbitraryLoads</key><true/>',
+    );
+    assert.notEqual(bad, infoPlist, 'fixture should contain NSAllowsArbitraryLoads=false');
+    const problems = checkIos({ infoPlist: bad, entitlements, profile: 'production', xcodeProject });
+    assert.ok(problems.some((p) => p.includes('NSAllowsArbitraryLoads')), problems.join('\n'));
+  });
+
+  it('fails on iCloud, app groups, push and associated-domains entitlements', () => {
+    const bad = entitlements.replace(
+      '<dict/>',
+      `<dict>
+        <key>aps-environment</key><string>production</string>
+        <key>com.apple.security.application-groups</key><array><string>group.x</string></array>
+        <key>com.apple.developer.icloud-container-identifiers</key><array/>
+        <key>com.apple.developer.associated-domains</key><array/>
+      </dict>`,
+    );
+    const problems = checkIos({ infoPlist, entitlements: bad, profile: 'production', xcodeProject });
+    assert.equal(problems.filter((p) => p.startsWith('entitlement')).length, 4, problems.join('\n'));
+  });
+});

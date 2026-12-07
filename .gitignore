@@ -27,3 +27,15 @@ CLAUDE.local.md
 # OS and editor
 .DS_Store
 *.log
+
+# Expo / Metro / native (merged from the SDK 58 template)
+expo-env.d.ts
+.kotlin/
+*.orig.*
+*.key
+*.pem
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.tsbuildinfo

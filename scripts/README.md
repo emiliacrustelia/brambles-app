@@ -1,0 +1,15 @@
+# scripts
+
+CI checks, each tested with Node's test runner (`npm run test:scripts`):
+
+| Script | Checks |
+| --- | --- |
+| `check-permissions.mjs` | Android permissions, exported components, cleartext; iOS Info.plist keys and entitlements (A38). Run after `npx expo prebuild --clean --no-install` with `--profile`. |
+| `check-deps.mjs` | Direct-dependency and native-module allowlists (`allowlists/`), banned SDKs, known-bad transitive packages (A36). |
+| `check-lockfile.mjs` | Registry URLs and sha512 integrity for every lockfile entry. |
+| `check-contracts.mjs` | Contract files change only with a `docs/CONTRACTS.md` changelog row. |
+| `check-engine-tests.mjs` | Every engine module with runtime code has a sibling test. |
+| `check-human-review.mjs` | PRs touching timers, state, platform or native code carry the `human-reviewed` label. |
+| `osv-gate.mjs` | Fails on High or Critical osv-scanner findings in runtime dependencies. |
+| `gen-migrations.mjs` | Bundles drizzle-kit SQL into `src/db/migrations/migrations.ts` (`--check` in CI). |
+| `eslint-rules.test.mjs` | The ESLint bans fire where they apply, and only there. |

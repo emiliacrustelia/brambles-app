@@ -4,7 +4,7 @@ Whoever controls these accounts controls the code on children's devices. Set up 
 
 ## Day 1
 
-- [ ] Apple Developer Program enrolled (individual or organisation; organisation needs a D-U-N-S number and takes longer). *2026-12-06: not submitted yet; submit today.*
+- [ ] Apple Developer Program enrolled (individual or organisation; organisation needs a D-U-N-S number and takes longer). *2026-12-06: individual enrollment submitted; blocked on identity verification.*
 - [x] Expo account (or organisation) for EAS Build and Submit. *2026-12-06: account and organisation ready.*
 - [ ] Google Play Console developer account. Note whether it is a new personal account: those must run a closed test (12 testers for 14 days at last check; verify the current rule) before production access (§11.3). *2026-12-06: not created yet; account type undecided. Needed before day 8 (closed test).*
 - [x] GitHub account and a private repository for this project. *2026-12-06.*
