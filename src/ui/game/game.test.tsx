@@ -5,7 +5,6 @@ import type { GameView } from '@/engine/game/types';
 import { themes } from '@/theme/themes';
 import { feedbackMotionPlan, countdownMotionPlan } from '@/ui/motion/motionPlan';
 import { FakeClock } from '../../../test/fakes/clock';
-import { FakeHaptics } from '../../../test/fakes/platform';
 import { AnswerFeedback } from '../variants';
 import { CountdownOverlay, countdownNumber } from './CountdownOverlay';
 import { FeedbackLine, feedbackText } from './FeedbackLine';
@@ -13,7 +12,6 @@ import { PauseOverlay } from './PauseOverlay';
 import { PlayLayout } from './PlayLayout';
 import { ProblemLine } from './ProblemLine';
 import { Scoreboard } from './Scoreboard';
-import { createPlayHaptics } from './playHaptics';
 import { spokenProblem } from './problemText';
 
 jest.mock('react-native-reanimated', () => jest.requireActual('../../../test/mocks/reanimated'));
@@ -111,33 +109,8 @@ describe('PauseOverlay', () => {
   });
 });
 
-describe('haptics (A34)', () => {
-  it('plays only the correct and time-up hints, gated by the setting; never keys or wrong answers', async () => {
-    const adapter = new FakeHaptics();
-    const h = createPlayHaptics(adapter, theme, true);
-    h.onOutcome('wrong');
-    h.onOutcome('skipped');
-    h.onOutcome('timed_out');
-    expect(adapter.played).toEqual([]);
-    h.onOutcome('right');
-    h.onTimeUp();
-    expect(adapter.played).toEqual(['impactLight', 'impactSoft']);
-
-    const off = new FakeHaptics();
-    const hOff = createPlayHaptics(off, theme, false);
-    hOff.onOutcome('right');
-    hOff.onTimeUp();
-    expect(off.played).toEqual([]);
-  });
-
-  it('pressing keys plays no haptic', async () => {
-    const adapter = new FakeHaptics();
-    const { Keypad } = jest.requireActual('../variants');
-    await render(<Keypad onDigit={jest.fn()} onBackspace={jest.fn()} onSubmit={jest.fn()} submitDisabled={false} />);
-    await fireEvent.press(screen.getByLabelText('7'));
-    expect(adapter.played).toEqual([]);
-  });
-});
+// Haptics (A34) are the session effect runner's job: src/state/effects.test.ts and
+// src/features/play/PlayScreen.test.tsx (keys and wrong answers never play one).
 
 describe('PlayLayout', () => {
   const view: GameView = {

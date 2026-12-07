@@ -53,8 +53,15 @@ export const en = {
     endConfirmBody: 'Your answers so far are kept.',
     endConfirm: 'End game',
     keepPlaying: 'Keep playing',
-    pauseCapMessage: 'The game was paused for a long time, so it ended.',
+    pauseCapMessage: "This game was paused for a long time, so it won't be scored.",
     pauseCapOk: 'OK',
+    continue: 'Continue',
+  },
+  results: {
+    title: 'Results',
+    points: (score: string) => `${score} points`,
+    notScored: 'This game was not scored.',
+    done: 'Done',
   },
   startup: {
     safeModeTitle: 'Something went wrong opening saved games',

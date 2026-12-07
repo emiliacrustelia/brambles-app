@@ -106,9 +106,10 @@ describe('saving and starting cards', () => {
   it('starting a card opens an in_progress game and marks the card played', async () => {
     const { repos, profileId } = await fixture();
     const card = await saveCard(repos, profileId, toConfig(DEFAULT_SETUP));
-    const gameId = await startCard(repos, card, '0.1.0', 7);
+    const { gameId, seed } = await startCard(repos, card, '0.1.0', 'sunnySquares', 7);
+    expect(seed).toBe(7);
     const game = await repos.games.get(gameId);
-    expect(game).toMatchObject({ status: 'in_progress', cardId: card.id, seed: 7, configKey: card.configKey });
+    expect(game).toMatchObject({ status: 'in_progress', cardId: card.id, seed: 7, configKey: card.configKey, themeId: 'sunnySquares' });
     expect((await repos.cards.get(card.id))?.lastPlayedAt).not.toBeNull();
   });
 });

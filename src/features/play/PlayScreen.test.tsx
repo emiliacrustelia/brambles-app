@@ -1,0 +1,260 @@
+// Play screen (PLAN §2.5, §6.6, §6.9–§6.11, §8.2, A33, A34) over the real repositories: START on
+// mount, pause on AppState change and on Android Back, at most one wake-up timer and one display
+// timeout, haptics for correct and time-up only (and never with haptics off), keep-awake during
+// countdown and play only, results after the last write, End game and the pause cap.
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { BackHandler } from 'react-native';
+import { trackAppTimers, type AppTimerTracker } from '../../../test/play/appTimers';
+import { createPlayHarness, type PlayHarness } from '../../../test/play/harness';
+import { getTheme } from '@/theme/themes';
+import { ServicesProvider } from '../services';
+import { PlayScreen } from './PlayScreen';
+
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
+  Redirect: ({ href }: { href: string }) => {
+    const { Text } = jest.requireActual('react-native');
+    return <Text testID="redirect">{href}</Text>;
+  },
+}));
+const mockRouter = (jest.requireMock('expo-router') as { router: Record<'push' | 'replace' | 'back', jest.Mock> }).router;
+
+const theme = getTheme('sunnySquares');
+let h: PlayHarness;
+type BackListener = Parameters<typeof BackHandler.addEventListener>[1];
+let backHandlers: BackListener[];
+let timers: AppTimerTracker;
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  timers = trackAppTimers();
+  jest.clearAllMocks();
+  backHandlers = [];
+  jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
+    backHandlers.push(handler);
+    return { remove: () => backHandlers.splice(backHandlers.indexOf(handler), 1) };
+  });
+});
+
+afterEach(() => {
+  h.close();
+  timers.restore();
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+async function mount(opts: Parameters<typeof createPlayHarness>[0] = {}): Promise<number> {
+  h = await createPlayHarness(opts);
+  const gameId = await h.start();
+  await render(
+    <ServicesProvider services={h.services}>
+      <PlayScreen gameId={gameId} />
+    </ServicesProvider>,
+  );
+  return gameId;
+}
+
+const phase = () => h.state().phase;
+
+/** Timers the app itself holds (the Worklets mock's animation frames are not counted). */
+const appTimerCount = () => timers.count();
+const advance = (ms: number) => act(() => h.advance(ms));
+
+async function type(value: number) {
+  for (const ch of String(value)) await fireEvent.press(screen.getByTestId(`key-${ch}`));
+  await fireEvent.press(screen.getByTestId('key-submit'));
+}
+
+function problemAnswer(): number {
+  const p = h.state().problem;
+  if (!p) throw new Error('no problem on screen');
+  return p.fact.answer;
+}
+
+describe('PlayScreen', () => {
+  it('sends START on mount and runs the 3-2-1 into the first problem', async () => {
+    await mount();
+    expect(phase()).toBe('countdown');
+    expect(h.platform.keepAwake.active).toBe(true);
+    expect(h.platform.frameRate.calls).toEqual(['request']);
+    await advance(3000);
+    expect(phase()).toBe('answering');
+    expect(h.state().problem).not.toBeNull();
+  });
+
+  it('keeps at most one wake-up timer and one display timeout alive', async () => {
+    await mount();
+    // The 3-2-1: the wake-up timer (countdown end) and the next-second display tick.
+    expect(appTimerCount()).toBe(2);
+    await advance(1000);
+    expect(appTimerCount()).toBeLessThanOrEqual(2);
+    await advance(2000);
+    // Answering: the wake-up timer (game end) and usePlayClock's next timer step.
+    expect(appTimerCount()).toBe(2);
+    await type(problemAnswer());
+    expect(appTimerCount()).toBeLessThanOrEqual(2);
+    await advance(400);
+    expect(appTimerCount()).toBeLessThanOrEqual(2);
+    await advance(5_000);
+    expect(appTimerCount()).toBeLessThanOrEqual(2);
+  });
+
+  it('leaving the active AppState pauses; coming back does not resume; Resume runs a new 3-2-1', async () => {
+    await mount();
+    await advance(3000);
+    const first = h.state().problem?.shownAtNow;
+    await act(() => h.platform.appState.emit('background'));
+    expect(phase()).toBe('paused');
+    expect(screen.getByTestId('pause-overlay')).toBeTruthy();
+    expect(h.platform.keepAwake.active).toBe(false);
+    expect(h.platform.frameRate.calls).toEqual(['request', 'release']);
+
+    await act(() => h.platform.appState.emit('active'));
+    expect(phase()).toBe('paused');
+
+    await fireEvent.press(screen.getByText('Resume'));
+    expect(phase()).toBe('countdown');
+    expect(h.platform.keepAwake.active).toBe(true);
+    await advance(3000);
+    expect(phase()).toBe('answering');
+    // The problem on screen at the pause was voided (A6): a new one is shown after the 3-2-1.
+    expect(h.state().problem?.shownAtNow).not.toBe(first);
+  });
+
+  it('"inactive" (calls, Control Centre) pauses too', async () => {
+    await mount();
+    await advance(3000);
+    await act(() => h.platform.appState.emit('inactive'));
+    expect(phase()).toBe('paused');
+  });
+
+  it('Android Back pauses instead of leaving', async () => {
+    await mount();
+    await advance(3000);
+    expect(backHandlers).toHaveLength(1);
+    let handled: boolean | null | undefined;
+    await act(() => {
+      handled = backHandlers[0]({} as Parameters<BackListener>[0]);
+    });
+    expect(handled).toBe(true);
+    expect(phase()).toBe('paused');
+    expect(mockRouter.back).not.toHaveBeenCalled();
+  });
+
+  it('haptics play for a correct answer and time-up only', async () => {
+    await mount({ config: { mode: 'sprint', durationSec: 180, focus: 'off', ops: ['add'] } });
+    await advance(3000);
+    await type(problemAnswer());
+    expect(h.platform.haptics.played).toEqual([theme.feedback.haptics.correct]);
+    await advance(400);
+    await type(problemAnswer() + 1);
+    await advance(theme.motion.wrongAnswerHoldMs);
+    await fireEvent.press(screen.getByTestId('skip-button'));
+    await advance(theme.motion.wrongAnswerHoldMs);
+    expect(h.platform.haptics.played).toEqual([theme.feedback.haptics.correct]);
+    await advance(180_000);
+    expect(phase()).toBe('finished');
+    expect(h.platform.haptics.played).toEqual([theme.feedback.haptics.correct, theme.feedback.haptics.timeUp]);
+  });
+
+  it('never plays haptics when the profile has them off', async () => {
+    await mount({ hapticsOn: false });
+    await advance(3000);
+    await type(problemAnswer());
+    await advance(180_400);
+    expect(phase()).toBe('finished');
+    expect(h.platform.haptics.played).toEqual([]);
+  });
+
+  it('a tap during feedback continues after 0.5 s', async () => {
+    await mount();
+    await advance(3000);
+    await type(problemAnswer() + 1);
+    expect(phase()).toBe('feedback');
+    await fireEvent.press(screen.getByTestId('feedback-continue'));
+    expect(phase()).toBe('feedback'); // too early
+    await act(() => {
+      h.platform.clock.advance(500);
+    });
+    await fireEvent.press(screen.getByTestId('feedback-continue'));
+    expect(phase()).toBe('answering');
+  });
+
+  it('finishing releases keep-awake and replaces play with results after the writes settle', async () => {
+    const gameId = await mount();
+    await advance(3000);
+    await type(problemAnswer());
+    await advance(180_400);
+    expect(phase()).toBe('finished');
+    expect(h.platform.keepAwake.active).toBe(false);
+    await act(async () => {
+      await h.services.session.getState().settled();
+    });
+    expect(mockRouter.replace).toHaveBeenCalledWith({
+      pathname: '/child/[profileId]/results/[gameId]',
+      params: { profileId: String(h.profile.id), gameId: String(gameId) },
+    });
+    const row = h.db.prepare('SELECT status, score FROM game WHERE id = ?').get(gameId);
+    expect(row).toEqual({ status: 'completed', score: 3 });
+  });
+
+  it('End game (with its confirm) abandons the game and goes home', async () => {
+    const gameId = await mount();
+    await advance(3000);
+    await fireEvent.press(screen.getByTestId('pause-button'));
+    await fireEvent.press(screen.getByText('End game'));
+    await fireEvent.press(screen.getByText('End game'));
+    expect(phase()).toBe('abandoned');
+    expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: '/child/[profileId]', params: { profileId: String(h.profile.id) } });
+    await act(async () => {
+      await h.services.session.getState().settled();
+    });
+    expect(h.db.prepare('SELECT status, abandon_reason FROM game WHERE id = ?').get(gameId)).toEqual({
+      status: 'abandoned',
+      abandon_reason: 'user',
+    });
+  });
+
+  it('a pause past 10 minutes shows the cap message before Resume; OK abandons it as pause_cap', async () => {
+    const gameId = await mount();
+    await advance(3000);
+    await act(() => h.platform.appState.emit('background'));
+    await act(() => {
+      h.platform.wallClock.advance(600_001);
+      h.platform.appState.emit('active');
+    });
+    expect(screen.getByText("This game was paused for a long time, so it won't be scored.")).toBeTruthy();
+    expect(screen.queryByText('Resume')).toBeNull();
+    await fireEvent.press(screen.getByText('OK'));
+    expect(phase()).toBe('abandoned');
+    await act(async () => {
+      await h.services.session.getState().settled();
+    });
+    expect(h.db.prepare('SELECT status, abandon_reason FROM game WHERE id = ?').get(gameId)).toEqual({
+      status: 'abandoned',
+      abandon_reason: 'pause_cap',
+    });
+    expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: '/child/[profileId]', params: { profileId: String(h.profile.id) } });
+  });
+
+  it('without a live session for this game it goes to the start screen', async () => {
+    h = await createPlayHarness();
+    await render(
+      <ServicesProvider services={h.services}>
+        <PlayScreen gameId={999} />
+      </ServicesProvider>,
+    );
+    expect(screen.getByTestId('redirect')).toBeTruthy();
+  });
+
+  it('unmounting mid-game ends it and clears the session', async () => {
+    const gameId = await mount();
+    await advance(3000);
+    await act(() => screen.unmount());
+    expect(h.services.session.getState().state).toBeNull();
+    expect(h.platform.keepAwake.active).toBe(false);
+    await h.services.session.getState().settled();
+    expect(h.db.prepare('SELECT status FROM game WHERE id = ?').get(gameId)).toEqual({ status: 'abandoned' });
+    expect(appTimerCount()).toBe(0);
+  });
+});
