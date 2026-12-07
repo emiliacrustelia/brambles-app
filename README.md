@@ -58,7 +58,7 @@ PLAN.md and the papers mention their original locations (`/home/claude/plan/…`
    ```bash
    claude
    ```
-3. Type `/00-preflight-human-checklist`. After that, `/next` always tells you the next command.
+3. Type `/inc1-00-preflight-human-checklist`. After that, `/next` always tells you the next command.
 
 ## The command sequence
 
@@ -66,19 +66,19 @@ Run the commands in this order. "Parallel with" means the steps can run at the s
 
 | # | Command | Increment / day | Can run in parallel with | Human checkpoint after |
 | --- | --- | --- | --- | --- |
-| 00 | `/00-preflight-human-checklist` | Inc 1 · day 1 | 01 (humans keep working on accounts) | Apple enrollment submitted; MFA on all accounts; contract approved |
-| 01 | `/01-bootstrap-p0` | Inc 1 · day 1 | 00's human tasks | Review `.npmrc`, CI, permissions; merge; set branch protection; install the dev build |
-| 02 | `/02-contracts` | Inc 1 · day 1 | the first EAS dev build | Read and approve `docs/CONTRACTS.md`; merge |
-| 03 | `/03-streams-launch` | Inc 1 · days 2–3 | — (starts 03a–03d) | — |
-| 03a | `/03a-engine` | Inc 1 · days 2–3 | 03b, 03c, 03d | Human review of deadline, timer and pause code |
-| 03b | `/03b-persistence` | Inc 1 · days 2–3 | 03a, 03c, 03d | — |
-| 03c | `/03c-ui-keypad-theme` | Inc 1 · days 2–3 | 03a, 03b, 03d | Glance at the keypad and play preview on a phone |
-| 03d | `/03d-gate-profiles-setup` | Inc 1 · days 2–3 | 03a, 03b, 03c | Register iPhone UDIDs or set up TestFlight internal |
-| 03z | `/03z-streams-merge` | Inc 1 · end of day 3 | — | Approve pushes and merges; CI green on `main` |
-| 04 | `/04-npc-play-loop` | Inc 1 · day 4 | NPC subagent ∥ play loop (inside the step) | 10-minute smoke test (Sprint); review session and timer code |
-| 05 | `/05-results-history-modes` | Inc 1 · day 5 | results ∥ Countdown/Versus wiring (inside the step) | Smoke test all modes; apply the slip rule if needed |
-| 06 | `/06-device-hardening` | Inc 1 · day 6 | — | Smoke test; **the child plays** (playtest round 1) |
-| 07 | `/07-release-v0.1` | Inc 1 · day 7 | — | Smoke test; **parent sign-off of v0.1** |
+| 00 | `/inc1-00-preflight-human-checklist` | Inc 1 · day 1 | 01 (humans keep working on accounts) | Apple enrollment submitted; MFA on all accounts; contract approved |
+| 01 | `/inc1-01-bootstrap-p0` | Inc 1 · day 1 | 00's human tasks | Review `.npmrc`, CI, permissions; merge; set branch protection; install the dev build |
+| 02 | `/inc1-02-contracts` | Inc 1 · day 1 | the first EAS dev build | Read and approve `docs/CONTRACTS.md`; merge |
+| 03 | `/inc1-03-streams-launch` | Inc 1 · days 2–3 | — (starts 03a–03d) | — |
+| 03a | `/inc1-03a-engine` | Inc 1 · days 2–3 | 03b, 03c, 03d | Human review of deadline, timer and pause code |
+| 03b | `/inc1-03b-persistence` | Inc 1 · days 2–3 | 03a, 03c, 03d | — |
+| 03c | `/inc1-03c-ui-keypad-theme` | Inc 1 · days 2–3 | 03a, 03b, 03d | Glance at the keypad and play preview on a phone |
+| 03d | `/inc1-03d-gate-profiles-setup` | Inc 1 · days 2–3 | 03a, 03b, 03c | Register iPhone UDIDs or set up TestFlight internal |
+| 03z | `/inc1-03z-streams-merge` | Inc 1 · end of day 3 | — | Approve pushes and merges; CI green on `main` |
+| 04 | `/inc1-04-npc-play-loop` | Inc 1 · day 4 | NPC subagent ∥ play loop (inside the step) | 10-minute smoke test (Sprint); review session and timer code |
+| 05 | `/inc1-05-results-history-modes` | Inc 1 · day 5 | results ∥ Countdown/Versus wiring (inside the step) | Smoke test all modes; apply the slip rule if needed |
+| 06 | `/inc1-06-device-hardening` | Inc 1 · day 6 | — | Smoke test; **the child plays** (playtest round 1) |
+| 07 | `/inc1-07-release-v0.1` | Inc 1 · day 7 | — | Smoke test; **parent sign-off of v0.1** |
 | i2-00 | `/inc2-00-kickoff` | Inc 2 · day 8 | — (starts the streams) | **Start the Google Play closed test** |
 | i2-01 | `/inc2-01-adaptive-practice` | Inc 2 · days 8–12 | i2-02, i2-03, i2-04, i2-05 | Review the simulated-learner results |
 | i2-02 | `/inc2-02-fact-maps` | Inc 2 · days 8–11 | i2-01, i2-03, i2-04, i2-05 | — |
@@ -139,20 +139,20 @@ Kit choices the plan leaves open (each is stated in the step that makes it): eve
 
 Streams always run in separate **git worktrees**, so their edits cannot collide. Commit the contracts to `main` first.
 
-**Option A: subagents from one session.** Run the launch command (`/03-streams-launch subagents`, or an increment's kickoff). It passes each stream's skill text to the matching subagent (`engine-dev`, `persistence-dev`, `ui-dev`). These agents have `isolation: worktree`, so each works in its own temporary worktree, runs `npm ci`, commits on `stream/<id>` and reports its branch. The `integration-owner` then merges each branch through a pull request.
+**Option A: subagents from one session.** Run the launch command (`/inc1-03-streams-launch subagents`, or an increment's kickoff). It passes each stream's skill text to the matching subagent (`engine-dev`, `persistence-dev`, `ui-dev`). These agents have `isolation: worktree`, so each works in its own temporary worktree, runs `npm ci`, commits on `stream/<id>` and reports its branch. The `integration-owner` then merges each branch through a pull request.
 
 **Option B: one terminal per stream.**
 
 ```bash
-claude --worktree 03a-engine        # then type /03a-engine
-claude --worktree 03b-persistence   # then type /03b-persistence
-claude --worktree 03c-ui            # then type /03c-ui-keypad-theme
-claude --worktree 03d-gate          # then type /03d-gate-profiles-setup
+claude --worktree 03a-engine        # then type /inc1-03a-engine
+claude --worktree 03b-persistence   # then type /inc1-03b-persistence
+claude --worktree 03c-ui            # then type /inc1-03c-ui-keypad-theme
+claude --worktree 03d-gate          # then type /inc1-03d-gate-profiles-setup
 ```
 
-Each session works in `.claude/worktrees/<name>/` on branch `worktree-<name>`. Choose "keep" when you exit so the branch survives until `/03z-streams-merge`. The same pattern works for every increment's streams.
+Each session works in `.claude/worktrees/<name>/` on branch `worktree-<name>`. Choose "keep" when you exit so the branch survives until `/inc1-03z-streams-merge`. The same pattern works for every increment's streams.
 
-**Option C: headless.** `claude -p --worktree 03a-engine --permission-mode acceptEdits "/03a-engine"`. Nothing can be approved interactively in `-p` mode, so anything outside the pre-approved list (installing packages, editing configs, pushing) is denied, which is what a stream should never do anyway. Headless runs do not clean up their worktrees; remove them after merging (`git worktree remove`).
+**Option C: headless.** `claude -p --worktree 03a-engine --permission-mode acceptEdits "/inc1-03a-engine"`. Nothing can be approved interactively in `-p` mode, so anything outside the pre-approved list (installing packages, editing configs, pushing) is denied, which is what a stream should never do anyway. Headless runs do not clean up their worktrees; remove them after merging (`git worktree remove`).
 
 Tips: each worktree needs its own `npm ci`; `.claude/worktrees/` is gitignored; `.claude/settings.json` sets `worktree.baseRef` to `"head"`, so new worktrees start from your current local `HEAD` (be on an up-to-date `main` before launching).
 

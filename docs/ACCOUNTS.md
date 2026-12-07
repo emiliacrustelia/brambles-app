@@ -4,12 +4,12 @@ Whoever controls these accounts controls the code on children's devices. Set up 
 
 ## Day 1
 
-- [ ] Apple Developer Program enrolled (individual or organisation; organisation needs a D-U-N-S number and takes longer).
-- [ ] Expo account (or organisation) for EAS Build and Submit.
-- [ ] Google Play Console developer account. Note whether it is a new personal account: those must run a closed test (12 testers for 14 days at last check; verify the current rule) before production access (§11.3).
-- [ ] GitHub account and a private repository for this project.
-- [ ] Phishing-resistant MFA (passkeys or hardware security keys; no SMS codes) on Expo, Apple, Google Play, GitHub and the domain registrar.
-- [ ] No long-lived tokens on developer machines. Log in to EAS interactively (`eas login`) on the dev machine; the CI token is separate (below).
+- [ ] Apple Developer Program enrolled (individual or organisation; organisation needs a D-U-N-S number and takes longer). *2026-12-06: not submitted yet; submit today.*
+- [x] Expo account (or organisation) for EAS Build and Submit. *2026-12-06: account and organisation ready.*
+- [ ] Google Play Console developer account. Note whether it is a new personal account: those must run a closed test (12 testers for 14 days at last check; verify the current rule) before production access (§11.3). *2026-12-06: not created yet; account type undecided. Needed before day 8 (closed test).*
+- [x] GitHub account and a private repository for this project. *2026-12-06.*
+- [ ] Phishing-resistant MFA (passkeys or hardware security keys; no SMS codes) on Expo, Apple, Google Play, GitHub and the domain registrar. *2026-12-06: Expo done. Still to do: Apple, GitHub, Google (when created), registrar (when there is a domain).*
+- [x] No long-lived tokens on developer machines. Log in to EAS interactively (`eas login`) on the dev machine; the CI token is separate (below). *2026-12-06: confirmed none stored.*
 
 ## Before the first CI build (Increment 1)
 

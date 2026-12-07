@@ -16,7 +16,7 @@ The approved plan is `docs/PLAN.md` (the source of truth; decisions S1–S20 and
 
 As in PLAN §6.3: `app/` (routes, thin), `src/engine/` (pure TS), `src/db/` (schema, migrations, repos, queries), `src/state/` (Zustand stores, effects), `src/platform/` (clock, AppState, haptics, keep-awake…), `src/theme/`, `src/ui/` (primitives, variants, game, charts), `src/features/`, `src/i18n/en.ts`, `scripts/` (CI checks), `test/`, `e2e/`, `modules/` (local native modules), `plugins/` (config plugins). Kit material: `docs/`, `design/`, `.claude/`.
 
-## Commands (defined by /01-bootstrap-p0)
+## Commands (defined by /inc1-01-bootstrap-p0)
 
 - `npm ci` (never plain `npm install` for restoring deps), `npx expo start --dev-client`
 - `npm run typecheck` · `npm run lint` · `npm test` (engine + components) · `npm run test:sql` · `npm run ci` (everything CI runs locally)
