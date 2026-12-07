@@ -1,0 +1,73 @@
+{
+  "config": {
+    "mode": "sprint",
+    "durationSec": 300,
+    "focus": "off",
+    "ops": [
+      "div"
+    ]
+  },
+  "seed": 7,
+  "holdMs": 1500,
+  "events": [
+    {
+      "at": 0,
+      "type": "START"
+    },
+    {
+      "at": 3000,
+      "type": "WAKE"
+    },
+    {
+      "at": 5000,
+      "type": "DIGIT",
+      "digit": 4
+    },
+    {
+      "at": 5000,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 5400,
+      "type": "WAKE"
+    },
+    {
+      "at": 5400,
+      "type": "PAUSE",
+      "wall": 1005400
+    },
+    {
+      "at": 405400,
+      "type": "RESUME",
+      "wall": 1405400
+    },
+    {
+      "at": 408400,
+      "type": "WAKE"
+    },
+    {
+      "at": 411400,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 411400,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 411400,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 411400,
+      "type": "PAUSE",
+      "wall": 1411400
+    },
+    {
+      "at": 611401,
+      "type": "RESUME",
+      "wall": 1611401
+    }
+  ]
+}
