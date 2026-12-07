@@ -1,0 +1,52 @@
+# EAS builds (A36, A37): manual dispatch or a protected release tag only. The Expo robot token
+# lives in the GitHub environment "release", which has a required reviewer; no other workflow
+# can read it. Store submission is not automated here.
+name: EAS build
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: EAS build profile
+        required: true
+        type: choice
+        options: [development, development-simulator, preview, production]
+      platform:
+        description: Platform
+        required: true
+        type: choice
+        options: [android, ios, all]
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26.14.0'
+          cache: npm
+      - run: npm ci
+      - name: Permission allowlist on the profile being built
+        env:
+          EAS_BUILD_PROFILE: ${{ inputs.profile || 'production' }}
+          PROFILE: ${{ inputs.profile || 'production' }}
+        run: |
+          npx expo prebuild --clean --no-install
+          node scripts/check-permissions.mjs --profile "$PROFILE"
+      - name: Install EAS CLI (pinned, no install scripts)
+        run: npm install --global --ignore-scripts eas-cli@27.11.0
+      - name: Start the build
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          PROFILE: ${{ inputs.profile || 'production' }}
+          PLATFORM: ${{ inputs.platform || 'all' }}
+        run: eas build --profile "$PROFILE" --platform "$PLATFORM" --non-interactive --no-wait

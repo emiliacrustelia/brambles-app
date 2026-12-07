@@ -1,0 +1,167 @@
+# CI (PLAN §6.12, §13.8; A36, A38). Every job is required on main (branch protection).
+# Actions are pinned to full commit SHAs; no pull_request_target; read-only token; npm ci only.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '26.14.0'
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --ci
+      - run: npm run test:scripts
+
+  sql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      # better-sqlite3 13 ships prebuilt N-API binaries inside its (integrity-checked) tarball, so
+      # no rebuild runs. If a future version drops them, the only allowed rebuild is:
+      #   npm rebuild better-sqlite3
+      - run: npm run test:sql -- --ci
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Lockfile lint (registry URLs, sha512)
+        run: npm run check:lockfile
+      - name: Dependency and native-module allowlists, known-bad packages
+        run: npm run check:deps
+      - name: npm audit (runtime, high and above)
+        run: npm audit --omit=dev --audit-level=high
+      - name: npm audit (full, for information)
+        run: npm audit || true
+      - name: Registry signatures and provenance
+        run: npm audit signatures
+      - name: osv-scanner
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        continue-on-error: true
+        with:
+          scan-args: |-
+            --lockfile=./package-lock.json
+            --format=json
+            --output=osv.json
+      - name: osv-scanner gate (High or Critical in runtime dependencies fails)
+        run: node scripts/osv-gate.mjs osv.json package-lock.json
+
+  native-config:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [development, preview, production]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Prebuild native projects
+        env:
+          EAS_BUILD_PROFILE: ${{ matrix.profile }}
+          EXPO_NO_TELEMETRY: '1'
+        run: npx expo prebuild --clean --no-install
+      - name: Permission and native-config allowlist
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: node scripts/check-permissions.mjs --profile "$PROFILE"
+      - name: No updates or runtimeVersion in the resolved config (A17)
+        env:
+          EAS_BUILD_PROFILE: ${{ matrix.profile }}
+        run: |
+          npx expo config --type public --json > config.json
+          node -e 'const c=require("./config.json"); if ("updates" in c || "runtimeVersion" in c) { console.error("updates/runtimeVersion present"); process.exit(1) }'
+
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Contracts change only with a changelog row
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ -n "$BASE_REF" ]; then node scripts/check-contracts.mjs --base "origin/$BASE_REF"; else node scripts/check-contracts.mjs --base HEAD~1; fi
+      - name: Every engine module has tests
+        run: npm run check:engine-tests
+      - name: Generated migrations are up to date
+        run: npm run check:migrations
+      - name: Human-review label for timers, state, platform, native code
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: node scripts/check-human-review.mjs --base "origin/$BASE_REF" --labels "$LABELS"
