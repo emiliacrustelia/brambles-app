@@ -6,13 +6,13 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 
 - Increment: 1 (v0.1)
 - Day: 1
-- Next command: `/inc1-01-bootstrap-p0` (blocked until Node and npm are updated; see step 00 notes)
+- Next command: `/inc1-01-bootstrap-p0` (toolchain ready: Node v26.14.0, npm 11.21.3)
 
 ## Steps
 
 | Step | Command | Increment / day | Depends on | Status | Date | Branch / commit | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 00 | `/inc1-00-preflight-human-checklist` | Inc 1 · day 1 | — | in progress | 2026-12-06 | main @ 7df0bfb | Toolchain: Node v25.2.1 (odd, unsupported; switch to 24.3+ LTS or 26+), npm 11.6.2 (needs 11.10+), git 2.54.0, repo OK, EAS CLI not installed (01 picks a version), Xcode 27.2 present, Android Studio absent (optional). Pending: Apple enrollment, MFA on Apple/GitHub/Google, Play Console account, contract approval. |
+| 00 | `/inc1-00-preflight-human-checklist` | Inc 1 · day 1 | — | in progress | 2026-12-06 | main @ 7df0bfb | Toolchain: Node v25.2.1 (odd, unsupported; switch to 24.3+ LTS or 26+), npm 11.6.2 (needs 11.10+), git 2.54.0, repo OK, EAS CLI not installed (01 picks a version), Xcode 27.2 present, Android Studio absent (optional). Apple enrollment blocked on verification. Pending: MFA on Apple/GitHub/Google, Play Console account, contract approval. |
 | 01 | `/inc1-01-bootstrap-p0` | Inc 1 · day 1 | 00 started | todo | | | |
 | 02 | `/inc1-02-contracts` | Inc 1 · day 1 | 01 | todo | | | |
 | 03 | `/inc1-03-streams-launch` | Inc 1 · days 2–3 | 02 merged | todo | | | Launches 03a–03d (or run them in four worktree sessions) |
@@ -51,7 +51,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 
 | When | Task | Status | Date | Notes |
 | --- | --- | --- | --- | --- |
-| Day 1 | Apple Developer Program enrollment submitted (approval can take a day or two) | todo | 2026-12-06 | Not submitted yet; developer to submit today |
+| Day 1 | Apple Developer Program enrollment submitted (approval can take a day or two) | blocked | 2026-12-06 | Individual account submitted; identity verification issue to resolve with Apple. Mitigation: Android and iOS-simulator builds don't need it |
 | Day 1 | Phishing-resistant MFA (passkeys or security keys) on Expo, GitHub, Apple and Google accounts | in progress | 2026-12-06 | Expo done; Apple and GitHub today; Google when the Play account is created |
 | Day 1 | Contract approved | todo | 2026-12-06 | Pending with the client |
 | Day 1 | Private GitHub repository created; branch protection on `main` requiring the CI checks (after 01) | in progress | 2026-12-06 | Repo created; branch protection after 01 |
@@ -76,6 +76,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 
 | Date | Item | From | To | Reason |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | Apple Developer and Google Play account setup | Day 1 | Before real-iPhone testing / day 8 closed test (latest Increment 4) | Developer's decision: Apple blocked on identity verification; not needed for steps 01–03. Interim: iOS Simulator and Android dev builds |
 
 ## Open contract change requests
 
@@ -84,5 +85,6 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 
 ## Log (newest first)
 
+- 2026-12-06 Apple Developer Program: individual enrollment submitted; blocked on identity verification.
 - 2026-12-06 Step 00 preflight (in progress). Client confirmed the §1.2 assumptions (A2, A4, A7, A13, A15), the running score (A3) and the NPC presets as specified (§16.2 Q1, Q3, Q4). Expo account and org ready with MFA; GitHub private repo created; no long-lived tokens on the dev machine. Open: Node 25 → 24.3+/26+, npm → 11.10+ (before 01's first install), Apple enrollment, MFA on Apple/GitHub/Google, Play Console account and type, contract approval.
 - (kit) Kit unpacked. Start with `/inc1-00-preflight-human-checklist`.
