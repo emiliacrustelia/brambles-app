@@ -1,0 +1,88 @@
+# Progress
+
+Every step command updates this file when it finishes; `/next` reads it to tell you what to run. Statuses: `todo`, `in progress`, `done`, `blocked`, `skipped`. Keep entries short.
+
+## Current
+
+- Increment: 1 (v0.1)
+- Day: 1
+- Next command: `/inc1-01-bootstrap-p0` (blocked until Node and npm are updated; see step 00 notes)
+
+## Steps
+
+| Step | Command | Increment / day | Depends on | Status | Date | Branch / commit | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 00 | `/inc1-00-preflight-human-checklist` | Inc 1 · day 1 | — | in progress | 2026-12-06 | main @ 7df0bfb | Toolchain: Node v25.2.1 (odd, unsupported; switch to 24.3+ LTS or 26+), npm 11.6.2 (needs 11.10+), git 2.54.0, repo OK, EAS CLI not installed (01 picks a version), Xcode 27.2 present, Android Studio absent (optional). Pending: Apple enrollment, MFA on Apple/GitHub/Google, Play Console account, contract approval. |
+| 01 | `/inc1-01-bootstrap-p0` | Inc 1 · day 1 | 00 started | todo | | | |
+| 02 | `/inc1-02-contracts` | Inc 1 · day 1 | 01 | todo | | | |
+| 03 | `/inc1-03-streams-launch` | Inc 1 · days 2–3 | 02 merged | todo | | | Launches 03a–03d (or run them in four worktree sessions) |
+| 03a | `/inc1-03a-engine` | Inc 1 · days 2–3 | 02 | todo | | | |
+| 03b | `/inc1-03b-persistence` | Inc 1 · days 2–3 | 02 | todo | | | |
+| 03c | `/inc1-03c-ui-keypad-theme` | Inc 1 · days 2–3 | 02 | todo | | | |
+| 03d | `/inc1-03d-gate-profiles-setup` | Inc 1 · days 2–3 | 02 | todo | | | |
+| 03z | `/inc1-03z-streams-merge` | Inc 1 · end of day 3 | 03a–03d | todo | | | |
+| 04 | `/inc1-04-npc-play-loop` | Inc 1 · day 4 | 03z | todo | | | |
+| 05 | `/inc1-05-results-history-modes` | Inc 1 · day 5 | 04 | todo | | | |
+| 06 | `/inc1-06-device-hardening` | Inc 1 · day 6 | 05 | todo | | | |
+| 07 | `/inc1-07-release-v0.1` | Inc 1 · day 7 | 06 | todo | | | |
+| i2-00 | `/inc2-00-kickoff` | Inc 2 · day 8 | 07 | todo | | | |
+| i2-01 | `/inc2-01-adaptive-practice` | Inc 2 · days 8–12 | i2-00 | todo | | | |
+| i2-02 | `/inc2-02-fact-maps` | Inc 2 · days 8–11 | i2-00 | todo | | | |
+| i2-03 | `/inc2-03-charts` | Inc 2 · days 8–11 | i2-00 | todo | | | |
+| i2-04 | `/inc2-04-custom-npc` | Inc 2 · days 8–9 | i2-00 | todo | | | |
+| i2-05 | `/inc2-05-json-export` | Inc 2 · days 9–11 | i2-00 | todo | | | |
+| i2-06 | `/inc2-06-release-v0.2` | Inc 2 · days 12–14 | i2-01…05 | todo | | | |
+| i3-00 | `/inc3-00-kickoff` | Inc 3 · day 15 | i2-06 | todo | | | |
+| i3-01 | `/inc3-01-themes-and-picker` | Inc 3 · days 15–20 | i3-00 | todo | | | |
+| i3-02 | `/inc3-02-sound` | Inc 3 · days 15–17 | i3-00 | todo | | | |
+| i3-03 | `/inc3-03-accessibility` | Inc 3 · days 18–22 | i3-01 merged | todo | | | |
+| i3-04 | `/inc3-04-diagnostics` | Inc 3 · days 15–20 | i3-00 | todo | | | |
+| i3-05 | `/inc3-05-native-modules` | Inc 3 · days 18–22 | i3-04 schema merged | todo | | | |
+| i3-06 | `/inc3-06-release-v0.3` | Inc 3 · days 23–25 | i3-01…05 | todo | | | |
+| i4-00 | `/inc4-00-kickoff` | Inc 4 · day 26 | i3-06 | todo | | | |
+| i4-01 | `/inc4-01-restore-undo-delete` | Inc 4 · days 26–31 | i4-00 | todo | | | |
+| i4-02 | `/inc4-02-csv-backup-privacy` | Inc 4 · days 26–29 | i4-00 | todo | | | |
+| i4-03 | `/inc4-03-maestro-e2e` | Inc 4 · days 26–32 | i4-00 | todo | | | |
+| i4-04 | `/inc4-04-device-matrix-power-playtest` | Inc 4 · days 31–35 | i4-01…03 | todo | | | |
+| i4-05 | `/inc4-05-release-verification` | Inc 4 · days 33–36 | i4-01…03 | todo | | | |
+| i4-06 | `/inc4-06-store-submission` | Inc 4 · days 37–40 | i4-04, i4-05 | todo | | | |
+
+## Human checkpoints
+
+| When | Task | Status | Date | Notes |
+| --- | --- | --- | --- | --- |
+| Day 1 | Apple Developer Program enrollment submitted (approval can take a day or two) | todo | 2026-12-06 | Not submitted yet; developer to submit today |
+| Day 1 | Phishing-resistant MFA (passkeys or security keys) on Expo, GitHub, Apple and Google accounts | in progress | 2026-12-06 | Expo done; Apple and GitHub today; Google when the Play account is created |
+| Day 1 | Contract approved | todo | 2026-12-06 | Pending with the client |
+| Day 1 | Private GitHub repository created; branch protection on `main` requiring the CI checks (after 01) | in progress | 2026-12-06 | Repo created; branch protection after 01 |
+| Day 1 | Review `.npmrc`, CI workflow and `app.config.ts` permissions (after 01); approve contracts (after 02) | todo | | |
+| Days 2–3 | Register test iPhones (UDIDs) for development builds, or set up TestFlight internal testing | todo | | iPhone and Android phone available (models/OS not recorded yet); UDID registration needs Apple enrollment approved |
+| Days 2–3 | Human review of engine deadline, timer and pause code (03a) | todo | | |
+| Day 4 | 10-minute on-device smoke test (Sprint on a phone); review session store and timer code | todo | | |
+| Day 5 | 10-minute smoke test (all three modes) | todo | | |
+| Day 6 | 10-minute smoke test; the child plays (playtest round 1, §14.4) | todo | | |
+| Day 7 | 10-minute smoke test; parent sign-off of v0.1 | todo | | |
+| Day 8 | Start the Google Play closed test (12 testers for 14 days at last check; verify the current rule) | todo | | |
+| Days 8–14 | Daily smoke test; parent sign-off of v0.2 | todo | | |
+| Days 15–25 | Daily smoke test; review native modules (diagnostics, frame rate); dim-room review of Lantern Hour; sign-off of v0.3 | todo | | |
+| Days 26–40 | Daily smoke test; playtest round 2; device matrix; drain test; store accounts, listings and submission | todo | | |
+
+## Smoke-test log
+
+| Date | Build (profile, version) | Device | Result | Issues |
+| --- | --- | --- | --- | --- |
+
+## Scope slips and deferrals
+
+| Date | Item | From | To | Reason |
+| --- | --- | --- | --- | --- |
+
+## Open contract change requests
+
+| Date | Requested by | Contract | Change | Status |
+| --- | --- | --- | --- | --- |
+
+## Log (newest first)
+
+- 2026-12-06 Step 00 preflight (in progress). Client confirmed the §1.2 assumptions (A2, A4, A7, A13, A15), the running score (A3) and the NPC presets as specified (§16.2 Q1, Q3, Q4). Expo account and org ready with MFA; GitHub private repo created; no long-lived tokens on the dev machine. Open: Node 25 → 24.3+/26+, npm → 11.10+ (before 01's first install), Apple enrollment, MFA on Apple/GitHub/Google, Play Console account and type, contract approval.
+- (kit) Kit unpacked. Start with `/inc1-00-preflight-human-checklist`.

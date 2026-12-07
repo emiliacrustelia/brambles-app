@@ -1,0 +1,29 @@
+# Dependencies and build output
+node_modules/
+.expo/
+dist/
+web-build/
+coverage/
+
+# Generated native projects (Expo Continuous Native Generation; recreated by prebuild)
+/ios/
+/android/
+
+# Secrets and signing material: never commit
+.env
+.env.*
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+credentials.json
+
+# Claude Code: personal files and worktrees
+.claude/worktrees/
+.claude/settings.local.json
+CLAUDE.local.md
+
+# OS and editor
+.DS_Store
+*.log

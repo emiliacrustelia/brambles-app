@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math facts game: four calm themes</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/nunito@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/lexend@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/instrument-sans@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/fredoka@5/index.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:#E8E9E6;color:#22272A;font-family:"Instrument Sans Variable","Instrument Sans","DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;line-height:1.45}
+.wrap{max-width:1720px;margin:0 auto;padding:0 52px}
+.board-head{padding:64px 0 48px}
+.board-head h1{font-size:44px;line-height:1.08;font-weight:600;letter-spacing:-.015em;max-width:20ch}
+.board-head .intro{margin-top:18px;font-size:18px;max-width:72ch;color:#3C4347}
+.board-head .facts{display:flex;gap:40px;margin-top:28px;flex-wrap:wrap}
+.board-head .facts div{max-width:34ch;font-size:15px;color:#3C4347;border-top:2px solid #C9CCC8;padding-top:10px}
+.board-head .facts b{display:block;color:#22272A;font-weight:600;margin-bottom:2px}
+.dir{padding:56px 0 64px}
+.bandA{background:#DEE3E1}
+.bandB{background:#D0CDC5}
+.bandC{background:#1E2230;color:#E3E0D6}
+.dir-head{display:grid;grid-template-columns:auto 1fr;column-gap:20px;align-items:baseline;margin-bottom:32px}
+.tag{grid-row:1;font-size:14px;font-weight:600;padding:4px 12px;border-radius:999px;border:1.5px solid currentColor;opacity:.8;align-self:center}
+.dname{grid-row:1;font-size:48px;line-height:1.05;letter-spacing:-.01em}
+.mood{grid-column:1/-1;margin-top:10px;font-size:19px;opacity:.85;max-width:60ch}
+.nA{font-family:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",Verdana,"Segoe UI",system-ui,sans-serif;font-weight:700}
+.nB{font-family:"Nunito Variable","Nunito",ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;font-weight:900}
+.nC{font-family:"Lexend Variable","Lexend","Poppins","Avenir Next","Century Gothic","Segoe UI",system-ui,sans-serif;font-weight:400;letter-spacing:.01em}
+.phones{display:flex;gap:28px;flex-wrap:wrap}
+.shot{display:flex;flex-direction:column;align-items:center;gap:12px}
+.shot figcaption{font-size:14px;font-weight:500;opacity:.8}
+.phone{width:300px;height:620px;border-radius:50px;padding:8px;background:#2B2D30;box-shadow:inset 0 0 0 1.5px #4A4D52,0 1px 0 rgba(255,255,255,.4),0 28px 50px -30px rgba(25,28,32,.55);flex:none}
+.bandC .phone{box-shadow:inset 0 0 0 1.5px #555A63,0 28px 50px -30px rgba(0,0,0,.7)}
+.screen{position:relative;width:284px;height:604px;border-radius:42px;overflow:hidden;display:flex;flex-direction:column;font-variant-numeric:tabular-nums lining-nums}
+.island{position:absolute;top:10px;left:50%;width:84px;height:24px;margin-left:-42px;border-radius:12px;background:#000;z-index:3}
+.sb{height:42px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:4px 22px 0 30px;font-size:14px;font-weight:600;position:relative;z-index:2}
+.sb-ic{display:flex;gap:5px;align-items:center}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 16px 22px;position:relative}
+.homebar{position:absolute;bottom:7px;left:50%;width:104px;margin-left:-52px;height:4px;border-radius:2px;background:currentColor;opacity:.4}
+.ic{display:inline-block;flex:none;vertical-align:middle}
+.chart{display:block;overflow:visible}
+.fade{-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+/* heat map shared geometry */
+.hm{display:grid;grid-template-columns:14px repeat(13,17px);grid-auto-rows:17px;gap:2px;justify-content:center;margin:10px auto 0}
+.hm b{font-size:9.5px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.hm .hk{font-size:12px}
+.hc{display:block;width:17px;height:17px}
+.hc.sel{outline:2px solid currentColor;outline-offset:1px;position:relative;z-index:1}
+.hl-sw{display:flex;gap:2px}
+.hl-sw .hc{width:20px;height:14px}
+
+/* ================= A: Squared Paper ================= */
+.A{--bg:#EDF0EE;--surface:#F7F8F7;--grid:#DCE2E0;--line:#B4BDC2;--text:#2B3135;--muted:#59636A;--accent:#3D5D78;--accent-soft:#DDE6ED;--on-accent:#F7F8F7;--correct:#46704F;--wrong:#9A5559;--skip:#6F787E;--skip-soft:#758188;
+ background:var(--bg);color:var(--text);font-family:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",Verdana,"Segoe UI",system-ui,sans-serif}
+.A.paper{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:14px 14px;background-position:3px 0}
+.A .ok{color:var(--correct)} .A .no{color:var(--wrong)} .A .sk{color:var(--skip)}
+.a-top{display:flex;gap:10px;align-items:center;margin:2px 0 10px}
+.a-iconbtn{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:6px;background:var(--surface)}
+.a-title{font-size:22px;font-weight:700;line-height:1.1}
+.a-sub{font-size:13px;color:var(--muted)}
+.a-label{font-size:13px;font-weight:700;color:var(--muted);margin:6px 0 6px}
+.a-modes{display:flex;flex-direction:column;gap:6px}
+.a-mode{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:50px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface)}
+.a-mode div{display:flex;flex-direction:column;line-height:1.2}
+.a-mode b{font-size:15px}
+.a-mode span:not(.a-radio){font-size:12px;color:var(--muted)}
+.a-mode .ic{color:var(--muted)}
+.a-mode.on{border:2px solid var(--accent);background:var(--accent-soft);padding:7.5px 9.5px}
+.a-mode.on .ic{color:var(--accent)}
+.a-radio{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);flex:none;background:var(--surface)}
+.a-mode.on .a-radio{border:5px solid var(--accent)}
+.a-row{display:flex;justify-content:space-between;font-size:15px;margin-top:2px}
+.a-row b{font-size:17px}
+.a-slider{position:relative;height:30px;margin:2px 0 0}
+.a-track{position:absolute;left:0;right:0;top:13px;height:4px;background:var(--line);border-radius:2px}
+.a-track i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.a-thumb{position:absolute;top:3px;width:24px;height:24px;margin-left:-12px;border-radius:5px;background:var(--surface);border:2px solid var(--accent)}
+.a-ticks{position:absolute;left:0;right:0;top:21px;display:flex;justify-content:space-between}
+.a-ticks s{width:1.5px;height:5px;background:var(--line)}
+.a-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.a-kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--grid);font-size:13px}
+.a-kv span{color:var(--muted)}
+.a-kv b{font-weight:700;font-size:13px;text-align:right}
+.a-primary{margin-top:auto;height:52px;border-radius:6px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:17px;font-weight:700}
+.a-hud{display:flex;align-items:center;gap:12px;margin-top:2px}
+.a-timer{flex:1;display:flex;flex-direction:column;gap:5px}
+.a-timer b{font-size:20px;line-height:1}
+.a-tbar{height:4px;background:var(--line);border-radius:2px}
+.a-tbar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.a-score{height:44px;min-width:60px;padding:0 8px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.a-score b{font-size:20px}
+.a-score span{font-size:10.5px;color:var(--muted);margin-top:2px}
+.a-prev{margin-top:14px;text-align:center;font-size:16px;color:var(--muted);display:flex;justify-content:center;align-items:center;gap:4px;height:22px}
+.a-problem{text-align:center;font-size:68px;font-weight:700;line-height:1;margin-top:4px;letter-spacing:.01em}
+.a-answer{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:10px}
+.a-eq{font-size:36px;font-weight:700;color:var(--muted);width:30px;text-align:center}
+.a-cell{width:52px;height:60px;border:1.5px solid var(--text);border-radius:4px;background:var(--surface);display:grid;place-items:center;font-size:44px;font-weight:700;line-height:1}
+.a-cell.cur{border:2px solid var(--accent)}
+.a-cell.cur i{width:2px;height:34px;background:var(--accent)}
+.a-skiprow{display:flex;justify-content:flex-end;margin:10px 0 10px}
+.a-skip{height:48px;padding:0 14px 0 16px;display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);font-size:16px;font-weight:700;color:var(--muted)}
+.a-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;margin-top:auto}
+.a-key{height:50px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);display:grid;place-items:center;font-size:26px;font-weight:700}
+.a-key.fn{color:var(--muted)}
+.a-key.enter{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.a-kicker{font-size:15px;color:var(--muted);font-weight:700;margin-top:4px}
+.a-res{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.a-points{display:flex;flex-direction:column;align-items:flex-start;line-height:1}
+.a-points b{font-size:68px;line-height:1;font-weight:700}
+.a-points span{font-size:15px;color:var(--muted);font-weight:700;margin-top:2px}
+.a-record{display:flex;gap:6px;align-items:flex-start;padding:7px 9px;border:1.5px solid var(--accent);border-radius:6px;background:var(--surface);color:var(--accent)}
+.a-record div{display:flex;flex-direction:column;line-height:1.15}
+.a-record b{font-size:14px;color:var(--text);white-space:nowrap}
+.a-record span{font-size:11.5px;color:var(--muted)}
+.a-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 4px}
+.a-counts div{border:1.5px solid var(--line);border-radius:6px;background:var(--surface);display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:4px;align-items:center;padding:6px 8px}
+.a-counts span{grid-row:1/3}
+.a-counts b{font-size:22px;line-height:1}
+.a-counts em{font-style:normal;font-size:11.5px;color:var(--muted);line-height:1.1}
+.a-h{font-size:13px;font-weight:700;margin:12px 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+.a-h span{font-weight:400;color:var(--muted);font-size:12px}
+.A .tick{font-size:10px;fill:var(--muted)} .A .vlab{font-size:12px;font-weight:700;fill:var(--text)} .A .vlab.sm{font-size:11px}
+.a-slow{list-style:none;counter-reset:s;display:flex;flex-direction:column}
+.a-slow li{counter-increment:s;display:grid;grid-template-columns:16px 52px 1fr 40px 18px;gap:6px;align-items:center;height:32px;border-top:1px solid var(--grid);font-size:15px}
+.a-slow li::before{content:counter(s);font-size:11px;color:var(--muted)}
+.a-slow .p{font-weight:700}
+.a-slow .bar{height:6px;background:var(--grid);border-radius:3px}
+.a-slow .bar i{display:block;height:100%;background:var(--skip-soft);border-radius:3px}
+.a-slow .tt{text-align:right;font-size:13px;color:var(--muted)}
+.A.form{background:var(--surface)}
+.a-seg{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--line);border-radius:6px;margin:10px 0 2px;overflow:hidden}
+.a-seg span{height:42px;display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+.a-seg span+span{border-left:1.5px solid var(--line)}
+.a-seg .on{background:var(--accent);color:var(--on-accent)}
+.a-legend,.b-legend,.c-legend{display:flex;gap:12px;font-size:12px;margin-top:8px;white-space:nowrap}
+.a-legend span,.b-legend span,.c-legend span{display:flex;align-items:center;gap:3px}
+.lg{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:2px}
+.A .lg.ok{background:var(--correct)} .A .lg.sk{background:var(--skip-soft)}
+.A .lg.no,.B .lg.no,.C .lg.no{background:var(--wrong) repeating-linear-gradient(45deg,transparent 0 2px,rgba(255,255,255,.55) 2px 3px)}
+.a-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.a-tabs span{height:46px;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:6px;font-size:24px;font-weight:700;color:var(--muted);background:var(--surface)}
+.a-tabs .on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.A.form.hmA{background:var(--bg)}
+.hmA .body{padding-left:10px;padding-right:10px}
+.hmA .hm b{color:var(--muted)}
+.hmA .hc.n,.a-hleg2 .hc.n{background:transparent;box-shadow:none;outline:1.5px dashed #7E8B93;outline-offset:-1.5px}
+.a-hleg,.b-hleg,.c-hleg{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;margin-top:12px}
+.a-hleg2,.b-hleg2,.c-hleg2{display:flex;justify-content:center;gap:14px;font-size:12px;margin-top:8px}
+.a-hleg2 span,.b-hleg2 span,.c-hleg2 span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.a-hleg2 .hc,.b-hleg2 .hc,.c-hleg2 .hc{width:16px;height:16px}
+.a-callout{margin-top:16px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px}
+.a-callout b{font-size:16px;white-space:nowrap}
+.a-callout span{color:var(--muted)}
+
+/* ================= B: Cairn ================= */
+.B{--bg:#DCDAD3;--surface:#EEECE7;--raised:#F5F3EF;--hollow:#D2CFC7;--text:#33322E;--muted:#5E5B54;--accent:#7D6A3F;--accent-soft:#DDD2B2;--on-accent:#F5F3EF;--correct:#4E6A49;--wrong:#8A5A64;--skip:#6E6A62;--skip-soft:#797368;--grid:#CFCBC2;
+ --lift:inset 0 1px 0 rgba(255,255,255,.85),0 2px 0 #C2BDB2,0 7px 12px -6px rgba(64,55,38,.35);
+ --sink:inset 0 2px 4px rgba(64,55,38,.22),inset 0 -1px 0 rgba(255,255,255,.55);
+ background:var(--bg);color:var(--text);font-family:"Nunito Variable","Nunito",ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif}
+.B .ok{color:var(--correct)} .B .no{color:var(--wrong)} .B .sk{color:var(--skip)}
+.b-top{display:flex;gap:10px;align-items:center;margin:2px 0 12px}
+.b-iconbtn{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:20px 18px 21px 17px/18px 21px 17px 20px;background:var(--raised);box-shadow:var(--lift)}
+.b-title{font-size:23px;font-weight:800;line-height:1.1}
+.b-sub{font-size:13px;color:var(--muted);font-weight:600}
+.b-modes{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px}
+.b-mode{height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--raised);box-shadow:var(--lift);color:var(--muted)}
+.b-mode:nth-child(1){border-radius:26px 22px 24px 20px/22px 26px 20px 24px}
+.b-mode:nth-child(2){border-radius:22px 26px 20px 24px/26px 20px 24px 22px}
+.b-mode:nth-child(3){border-radius:24px 20px 26px 22px/20px 24px 22px 26px}
+.b-mode b{font-size:13px;font-weight:800;color:var(--text)}
+.b-mode.on{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent),0 2px 0 #C2BDB2;color:var(--accent)}
+.b-note{font-size:13px;color:var(--muted);margin:12px 2px 10px;font-weight:600;line-height:1.35}
+.b-card{background:var(--surface);border-radius:22px;padding:12px 14px 4px}
+.b-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;min-height:28px}
+.b-row b{font-size:18px;font-weight:900}
+.b-row.sep{border-top:1px solid var(--grid);padding:9px 0;margin-top:2px}
+.b-row.stack{flex-direction:column;align-items:flex-start;gap:8px}
+.b-slider{position:relative;height:34px}
+.b-track{position:absolute;left:0;right:0;top:13px;height:8px;border-radius:4px;background:var(--hollow);box-shadow:var(--sink)}
+.b-track i{display:block;height:100%;background:var(--heat4);border-radius:4px}
+.b-thumb{position:absolute;top:3px;width:30px;height:28px;margin-left:-15px;border-radius:15px 13px 14px 12px/13px 15px 12px 14px;background:var(--raised);box-shadow:var(--lift)}
+.b-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:2px}
+.b-chips{display:flex;gap:4px}
+.b-chips{gap:6px}.b-chips em{font-style:normal;font-size:13px;font-weight:800;padding:5px 10px;border-radius:13px 11px 12px 10px/11px 13px 10px 12px;background:var(--bg);white-space:nowrap}
+.b-primary{margin-top:auto;height:54px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-size:17px;font-weight:800;border-radius:28px 24px 27px 23px/25px 28px 24px 27px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 #5F5130,0 8px 14px -8px rgba(64,55,38,.5)}
+.b-hud{display:flex;align-items:center;gap:10px;margin-top:2px}
+.b-count{flex:1;font-size:15px;font-weight:800;color:var(--muted);text-align:center}
+.b-score{height:46px;min-width:62px;padding:0 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;background:var(--raised);box-shadow:var(--lift);border-radius:24px 20px 22px 19px/20px 23px 19px 22px}
+.b-score b{font-size:21px;font-weight:900}
+.b-score span{font-size:10.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.b-path{display:flex;justify-content:space-between;margin:12px 4px 10px}
+.b-path i{width:8px;height:8px;border-radius:50% 45% 52% 48%;background:var(--hollow);box-shadow:inset 0 1px 1.5px rgba(64,55,38,.3)}
+.b-path i.done{background:var(--heat4);box-shadow:none}
+.b-path i.cur{background:var(--surface);box-shadow:0 0 0 2px var(--accent);width:9px;height:9px;margin-top:-.5px}
+.b-stone{height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--raised);border-radius:48% 52% 45% 55%/55% 48% 52% 45%;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 #C6C1B6,0 14px 22px -12px rgba(64,55,38,.4)}
+.b-problem{font-size:56px;font-weight:900;line-height:1}
+.b-slot{min-width:118px;height:52px;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:3px;border-radius:26px 22px 25px 21px/22px 26px 21px 25px;background:var(--hollow);box-shadow:var(--sink);font-size:38px;font-weight:900}
+.b-slot i{width:2.5px;height:30px;border-radius:2px;background:var(--accent)}
+.b-timerow{display:flex;align-items:center;justify-content:space-between;margin:12px 2px 10px}
+.b-secs{display:flex;gap:7px;align-items:center}
+.b-secs i{width:15px;height:13px;border-radius:50% 46% 52% 48%/55% 50% 50% 45%;background:var(--hollow);box-shadow:var(--sink)}
+.b-secs i.on{background:var(--accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.b-skip{height:48px;padding:0 16px 0 18px;display:flex;align-items:center;gap:6px;font-size:16px;font-weight:800;color:var(--muted);background:var(--surface);border-radius:24px 21px 23px 20px/21px 24px 20px 23px;box-shadow:inset 0 0 0 1.5px var(--grid)}
+.b-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 12px;margin-top:auto}
+.b-key{height:50px;display:grid;place-items:center;font-size:27px;font-weight:900;background:var(--raised);box-shadow:var(--lift)}
+.b-key:nth-child(4n+1){border-radius:25px 21px 23px 19px/21px 25px 19px 23px}
+.b-key:nth-child(4n+2){border-radius:21px 25px 19px 23px/25px 19px 23px 21px}
+.b-key:nth-child(4n+3){border-radius:23px 19px 25px 21px/19px 23px 21px 25px}
+.b-key:nth-child(4n){border-radius:19px 23px 21px 25px/23px 21px 25px 19px}
+.b-key.fn{color:var(--muted);background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--grid)}
+.b-key.enter{background:var(--accent);color:var(--on-accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 #5F5130,0 7px 12px -6px rgba(64,55,38,.45)}
+.b-kicker{font-size:15px;font-weight:800;color:var(--muted);margin-top:2px}
+.b-res{display:flex;align-items:center;gap:10px;margin-top:6px}
+.b-big{width:128px;height:104px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;background:var(--raised);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 #C6C1B6,0 12px 18px -10px rgba(64,55,38,.4);border-radius:52% 48% 50% 50%/56% 52% 48% 44%}
+.b-big b{font-size:52px;font-weight:900}
+.b-big span{font-size:14px;font-weight:800;color:var(--muted);margin-top:2px}
+.b-record{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:10px 8px;background:var(--accent-soft);border-radius:18px 15px 17px 14px/15px 18px 14px 17px;color:var(--accent)}
+.b-record .ic{margin-bottom:2px}
+.b-record b{font-size:14px;font-weight:900;color:var(--text);line-height:1.1;white-space:nowrap}
+.b-record span{font-size:11.5px;font-weight:700;color:var(--text);opacity:.8;line-height:1.2}
+.b-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 10px}
+.b-counts div{height:56px;display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;column-gap:5px;background:var(--surface);border-radius:20px 17px 19px 16px/17px 20px 16px 19px}
+.b-counts span{grid-row:1/3;align-self:center}
+.b-counts b{font-size:22px;font-weight:900}
+.b-counts b{line-height:1}.b-counts em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.1}
+.b-panel{background:var(--surface);border-radius:20px;padding:10px 12px 10px;margin-bottom:8px}
+.b-h{font-size:13px;font-weight:800;margin-bottom:4px;display:flex;justify-content:space-between;align-items:baseline}
+.b-h span{font-weight:700;color:var(--muted);font-size:12px}
+.B .tick{font-size:10px;font-weight:700;fill:var(--muted)} .B .vlab{font-size:12px;font-weight:900;fill:var(--text)} .B .vlab.sm{font-size:11px}
+.b-slow{list-style:none;counter-reset:s}
+.b-slow li{counter-increment:s;display:grid;grid-template-columns:18px 1fr auto 20px;gap:6px;align-items:center;height:31px;font-size:15px;font-weight:800}
+.b-slow li+li{border-top:1px solid var(--grid)}
+.b-slow li::before{content:counter(s);font-size:11px;color:var(--muted)}
+.b-slow .tt{font-size:13px;color:var(--muted);font-weight:700}
+.b-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--hollow);box-shadow:var(--sink);border-radius:22px;margin:10px 0 10px}
+.b-seg span{height:40px;display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--muted);border-radius:18px}
+.b-seg .on{background:var(--raised);color:var(--text);box-shadow:0 2px 0 #C2BDB2}
+.B .lg.ok{background:var(--correct)} .B .lg.sk{background:var(--skip-soft)}
+.b-legend{font-weight:700}
+.b-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.b-tabs span{height:48px;display:grid;place-items:center;font-size:25px;font-weight:900;color:var(--muted);background:var(--raised);box-shadow:var(--lift)}
+.b-tabs span:nth-child(1){border-radius:24px 20px 22px 19px/20px 24px 19px 22px}
+.b-tabs span:nth-child(2){border-radius:20px 24px 19px 22px/24px 19px 22px 20px}
+.b-tabs span:nth-child(3){border-radius:22px 19px 24px 20px/19px 22px 20px 24px}
+.b-tabs span:nth-child(4){border-radius:19px 22px 20px 24px/22px 20px 24px 19px}
+.b-tabs .on{background:var(--accent);color:var(--on-accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 #5F5130}
+.hmB .body{padding-left:8px;padding-right:8px}
+.b-hmcard{background:var(--surface);border-radius:20px;padding:4px 0 8px;margin-top:10px}
+.b-hmcard .hm{margin-top:6px}
+.hmB .hm b{color:var(--muted);font-weight:800}
+.hmB .hc{border-radius:5px}
+.hmB .hc.n,.b-hleg2 .hc.n{background:var(--hollow);box-shadow:inset 0 1.5px 2.5px rgba(64,55,38,.32)}
+.b-hleg .hc{border-radius:4px}
+.b-hleg,.b-hleg2{font-weight:700}
+.b-hleg2 .hc{border-radius:5px}
+.b-callout{margin-top:16px;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--raised);box-shadow:var(--lift);border-radius:20px 17px 19px 16px/17px 20px 16px 19px;font-size:12.5px;font-weight:700}
+.b-callout b{font-size:16px;font-weight:900;white-space:nowrap}
+.b-callout span{color:var(--muted)}
+.B.parent{background:var(--bg)}
+
+/* ================= C: Lantern Hour ================= */
+.C{--bg:#262B38;--surface:#313849;--raised:#3B4357;--line:#4D556B;--text:#E9E5DA;--muted:#A9AFBD;--accent:#D8B57A;--on-accent:#262B38;--correct:#8FC1AE;--wrong:#D9A0A0;--skip:#9AA1B2;--skip-soft:#7A8296;--grid:#3C4356;
+ background:var(--bg);color:var(--text);font-family:"Lexend Variable","Lexend","Poppins","Avenir Next","Century Gothic","Segoe UI",system-ui,sans-serif;letter-spacing:.005em}
+.C .ok{color:var(--correct)} .C .no{color:var(--wrong)} .C .sk{color:var(--skip)}
+.c-top{display:flex;gap:10px;align-items:center;margin:2px 0 12px}
+.c-iconbtn{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--line)}
+.c-title{font-size:21px;font-weight:500;line-height:1.1}
+.c-sub{font-size:13px;color:var(--muted)}
+.c-modes{display:flex;flex-direction:column;gap:8px}
+.c-mode{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 14px 6px 6px;border-radius:30px;border:1.5px solid var(--line)}
+.c-mi{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--muted);flex:none}
+.c-mode div{display:flex;flex-direction:column;line-height:1.25}
+.c-mode b{font-size:15px;font-weight:500}
+.c-mode div span{font-size:12px;color:var(--muted)}
+.c-mode.on{border-color:var(--accent);background:var(--surface)}
+.c-mode.on .c-mi{background:var(--accent);color:var(--on-accent)}
+.c-row{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin:16px 4px 0;padding-bottom:12px;border-bottom:1px solid var(--grid)}
+.c-row b{font-weight:500;font-size:17px}
+.c-label{font-size:14px;margin:12px 4px 8px}
+.c-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.c-chips span{height:44px;border-radius:22px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:14px}
+.c-chips .on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:500}
+.c-hint{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);margin:10px 4px 0;line-height:1.35}
+.c-hint .ic{color:var(--accent)}
+.c-primary{margin-top:auto;height:52px;border-radius:26px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:16px;font-weight:500}
+.c-vs{display:grid;grid-template-columns:1fr 66px 1fr;gap:8px;align-items:center;margin-top:4px}
+.c-side{height:62px;border-radius:31px;border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.c-side span{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:3px}
+.c-side b{font-size:26px;font-weight:400}
+.c-side.lead{border-color:var(--accent)}
+.c-side.lead b{color:var(--accent)}
+.c-clock{position:relative;width:62px;height:62px;justify-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.c-ring{position:absolute;inset:0}
+.c-clock b{font-size:14px;font-weight:500;position:relative}
+.c-clock em{position:relative;color:var(--muted);margin-top:3px;display:flex}
+.c-problem{text-align:center;font-size:56px;font-weight:400;line-height:1;margin-top:26px;letter-spacing:.01em}
+.c-answer{align-self:center;min-width:132px;height:58px;margin-top:16px;border-radius:29px;border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;gap:4px;font-size:38px;font-weight:400;background:var(--surface)}
+.c-answer i{width:2px;height:30px;background:var(--accent);opacity:.8}
+.c-skiprow{display:flex;justify-content:center;margin:12px 0 0}
+.c-skip{height:48px;padding:0 18px 0 22px;border-radius:24px;border:1.5px solid var(--line);display:flex;align-items:center;gap:6px;font-size:15px;color:var(--muted)}
+.c-keys{display:grid;grid-template-columns:repeat(3,58px);justify-content:center;gap:8px 24px;margin-top:auto}
+.c-key{width:58px;height:58px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:25px;font-weight:400}
+.c-key.fn{background:transparent;border-color:transparent;color:var(--muted)}
+.c-key.enter{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.c-kicker{font-size:15px;color:var(--muted);margin-top:4px;text-align:center}
+.c-final{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.c-final div{height:84px;border-radius:42px;border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.c-final span{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:3px}
+.c-final b{font-size:40px;font-weight:400}
+.c-final .lead{border-color:var(--accent);background:var(--surface)}
+.c-final .lead b{color:var(--accent)}
+.c-record{align-self:center;display:flex;gap:6px;align-items:center;margin-top:10px;padding:0 14px;height:34px;border-radius:17px;background:var(--surface);color:var(--accent);font-size:13px}
+.c-record b{font-weight:500;color:var(--text)}
+.c-record span{color:var(--muted);font-size:12px}
+.c-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 2px}
+.c-counts div{height:52px;border-radius:26px;background:var(--surface);display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;column-gap:5px}
+.c-counts span{grid-row:1/3;align-self:center}
+.c-counts b{font-size:20px;font-weight:400}
+.c-counts b{line-height:1}.c-counts em{font-style:normal;font-size:11px;color:var(--muted);line-height:1.15}
+.c-h{font-size:13px;font-weight:500;margin:12px 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+.c-h span{font-weight:400;color:var(--muted);font-size:12px}
+.C .tick{font-size:10px;fill:var(--muted)} .C .vlab{font-size:12px;font-weight:500;fill:var(--text)} .C .vlab.sm{font-size:11px}
+.c-slow{list-style:none;counter-reset:s}
+.c-slow li{counter-increment:s;display:grid;grid-template-columns:18px 1fr auto 20px;gap:8px;align-items:center;height:34px;font-size:15px;border-top:1px solid var(--grid)}
+.c-slow li::before{content:counter(s);font-size:11px;color:var(--muted)}
+.c-slow .tt{font-size:13px;color:var(--muted)}
+.c-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;border-radius:24px;border:1.5px solid var(--line);margin:10px 0 2px}
+.c-seg span{height:40px;border-radius:20px;display:grid;place-items:center;font-size:13px;color:var(--muted)}
+.c-seg .on{background:var(--accent);color:var(--on-accent);font-weight:500}
+.C .lg.ok{background:var(--correct)} .C .lg.sk{background:var(--skip-soft)}
+.C .lg{border-radius:50%}
+.c-tabs{display:flex;justify-content:center;gap:16px;margin-top:10px}
+.c-tabs span{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:24px;color:var(--muted)}
+.c-tabs .on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.hmC .body{padding-left:10px;padding-right:10px}
+.hmC .hm b{color:var(--muted);font-weight:500}
+.hmC .hc{border-radius:50%}
+.hmC .hc.w{border-radius:50%}
+.hmC .hc.n,.c-hleg2 .hc.n{background:transparent;box-shadow:inset 0 0 0 1.5px #79819C}
+.c-hleg .hc,.c-hleg2 .hc{border-radius:50%}
+.c-hleg .hc{width:14px;height:14px}
+.c-callout{margin-top:16px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;height:48px;border-radius:24px;background:var(--surface);font-size:12.5px}
+.c-callout b{font-size:16px;font-weight:500;white-space:nowrap}
+.c-callout span{color:var(--muted)}
+
+/* ================= board details ================= */
+.swatches{display:flex;gap:40px;flex-wrap:wrap;margin-top:40px;padding-top:26px;border-top:1.5px solid rgba(40,44,48,.16)}
+.bandC .swatches{border-top-color:rgba(233,229,218,.16)}
+.sw-cap{font-size:13px;font-weight:600;opacity:.75;margin-bottom:10px}
+.sw-row{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:96px;display:flex;flex-direction:column;font-size:12.5px;line-height:1.3}
+.sw i{height:52px;border-radius:8px;margin-bottom:7px;box-shadow:inset 0 0 0 1px rgba(30,34,38,.14)}
+.bandC .sw i{box-shadow:inset 0 0 0 1px rgba(233,229,218,.16)}
+.sw b{font-weight:600}
+.sw code{font-family:inherit;font-size:12.5px;opacity:.75;font-variant-numeric:tabular-nums}
+.sw.sm{width:66px}
+.sw-white{background:#FFFFFF}
+.sw-white.A{background:#fff repeating-linear-gradient(135deg,#7F8A91 0 1px,transparent 1px 5px)}
+.sw-white.B{background:#fff repeating-linear-gradient(135deg,#7F7A70 0 1px,transparent 1px 5px)}
+.sw-white.C{background:#fff repeating-linear-gradient(135deg,#7D8293 0 1px,transparent 1px 5px)}
+.sw-none.A{background:#EDF0EE;outline:1.5px dashed #7E8B93;outline-offset:-6px}
+.sw-none.B{background:#D2CFC7;box-shadow:inset 0 3px 6px rgba(64,55,38,.32)!important}
+.sw-none.C{background:#262B38;box-shadow:inset 0 0 0 1.5px #79819C!important}
+.details{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 40px;margin-top:34px}
+.details h4{font-size:15px;font-weight:600;margin-bottom:6px}
+.details p{font-size:15px;line-height:1.55;max-width:46ch;opacity:.9}
+.details p b{font-weight:600}
+.details .lede{grid-column:1/-1;font-size:18px;line-height:1.5;max-width:100ch;opacity:1;text-wrap:pretty}
+.d-cap{margin-top:18px;margin-bottom:8px;font-size:13px!important;font-weight:600;opacity:.75!important}
+.fb{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:8px}
+.fbt{display:flex;align-items:center;gap:6px;height:48px;padding:0 12px 0 9px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fbt .eq{font-size:16px}
+.fbt s{text-decoration-thickness:2px;opacity:.7}
+.fbt em{font-style:normal;font-size:13px;margin-left:4px;opacity:.75}
+.fbA .fbt{background:#F7F8F7;color:#2B3135;border:1.5px solid #B4BDC2;border-radius:6px;font-family:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",Verdana,"Segoe UI",system-ui,sans-serif;font-weight:700}
+.fbA .ok{color:#46704F}.fbA .no{color:#9A5559}.fbA .sk{color:#6F787E}.fbA s{color:#59636A}
+.fbA .dim{color:#59636A}
+.fbB .fbt{background:#F5F3EF;color:#33322E;border-radius:24px 20px 23px 19px/20px 24px 19px 23px;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 2px 0 #B9B4A9;font-family:"Nunito Variable","Nunito",ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;font-weight:800}
+.fbB .ok{color:#4E6A49}.fbB .no{color:#8A5A64}.fbB .sk{color:#6E6A62}.fbB s{color:#5E5B54}
+.fbB .dim{color:#5E5B54}
+.fbC .fbt{background:#313849;color:#E9E5DA;border-radius:24px;border:1.5px solid #4D556B;font-family:"Lexend Variable","Lexend","Poppins","Avenir Next","Century Gothic","Segoe UI",system-ui,sans-serif}
+.fbC .ok{color:#8FC1AE}.fbC .no{color:#D9A0A0}.fbC .sk{color:#9AA1B2}.fbC s{color:#A9AFBD}
+.fbC .dim{color:#A9AFBD}
+.board-foot{padding:40px 0 64px;font-size:14px;color:#4A5054}
+.board-foot p{max-width:90ch}
+@media (max-width:1100px){.details{grid-template-columns:1fr 1fr}.details .lede{grid-column:1/-1}.wrap{padding:0 24px}.board-head h1{font-size:34px}}
+@media (max-width:640px){.details{grid-template-columns:1fr}.phones{justify-content:center}.dname{font-size:36px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.hmA .hc.l1{background:#9AACBB}
+.hmA .hc.l2{background:#7F94A6}
+.hmA .hc.l3{background:#647C91}
+.hmA .hc.l4{background:#4A657C}
+.hmA .hc.l5{background:#314F68}
+.hmA .hc.w{background:#FFFFFF repeating-linear-gradient(135deg,#7F8A91 0 1px,transparent 1px 4px);box-shadow:inset 0 0 0 1px #7F8A91}
+.a-hleg .hc.l1{background:#9AACBB}
+.a-hleg .hc.l2{background:#7F94A6}
+.a-hleg .hc.l3{background:#647C91}
+.a-hleg .hc.l4{background:#4A657C}
+.a-hleg .hc.l5{background:#314F68}
+.a-hleg .hc.w{background:#FFFFFF repeating-linear-gradient(135deg,#7F8A91 0 1px,transparent 1px 4px);box-shadow:inset 0 0 0 1px #7F8A91}
+.a-hleg2 .hc.l1{background:#9AACBB}
+.a-hleg2 .hc.l2{background:#7F94A6}
+.a-hleg2 .hc.l3{background:#647C91}
+.a-hleg2 .hc.l4{background:#4A657C}
+.a-hleg2 .hc.l5{background:#314F68}
+.a-hleg2 .hc.w{background:#FFFFFF repeating-linear-gradient(135deg,#7F8A91 0 1px,transparent 1px 4px);box-shadow:inset 0 0 0 1px #7F8A91}
+.hmB .hc.l1{background:#9CAA8C}
+.hmB .hc.l2{background:#869475}
+.hmB .hc.l3{background:#6F7E5E}
+.hmB .hc.l4{background:#5A6948}
+.hmB .hc.l5{background:#455433}
+.hmB .hc.w{background:#FFFFFF repeating-linear-gradient(135deg,#7F7A70 0 1px,transparent 1px 4px);box-shadow:inset 0 0 0 1px #7F7A70}
+.b-hleg .hc.l1{background:#9CAA8C}
+.b-hleg .hc.l2{background:#869475}
+.b-hleg .hc.l3{background:#6F7E5E}
+.b-hleg .hc.l4{background:#5A6948}
+.b-hleg .hc.l5{background:#455433}
+.b-hleg .hc.w{background:#FFFFFF repeating-linear-gradient(135deg,#7F7A70 0 1px,transparent 1px 4px);box-shadow:inset 0 0 0 1px #7F7A70}
+.b-hleg2 .hc.l1{background:#9CAA8C}
+.b-hleg2 .hc.l2{background:#869475}
+.b-hleg2 .hc.l3{background:#6F7E5E}
+.b-hleg2 .hc.l4{background:#5A6948}
+.b-hleg2 .hc.l5{background:#455433}
+.b-hleg2 .hc.w{background:#FFFFFF repeating-linear-gradient(135deg,#7F7A70 0 1px,transparent 1px 4px);box-shadow:inset 0 0 0 1px #7F7A70}
+.hmC .hc.l1{background:#6A5B44}
+.hmC .hc.l2{background:#7E6D50}
+.hmC .hc.l3{background:#947F5D}
+.hmC .hc.l4{background:#AA926A}
+.hmC .hc.l5{background:#C1A577}
+.hmC .hc.w{background:#FFFFFF repeating-linear-gradient(135deg,#7D8293 0 1px,transparent 1px 4px);box-shadow:inset 0 0 0 1px #7D8293}
+.c-hleg .hc.l1{background:#6A5B44}
+.c-hleg .hc.l2{background:#7E6D50}
+.c-hleg .hc.l3{background:#947F5D}
+.c-hleg .hc.l4{background:#AA926A}
+.c-hleg .hc.l5{background:#C1A577}
+.c-hleg .hc.w{background:#FFFFFF repeating-linear-gradient(135deg,#7D8293 0 1px,transparent 1px 4px);box-shadow:inset 0 0 0 1px #7D8293}
+.c-hleg2 .hc.l1{background:#6A5B44}
+.c-hleg2 .hc.l2{background:#7E6D50}
+.c-hleg2 .hc.l3{background:#947F5D}
+.c-hleg2 .hc.l4{background:#AA926A}
+.c-hleg2 .hc.l5{background:#C1A577}
+.c-hleg2 .hc.w{background:#FFFFFF repeating-linear-gradient(135deg,#7D8293 0 1px,transparent 1px 4px);box-shadow:inset 0 0 0 1px #7D8293}
+.hmD .hc.l1{background:#97B69C}
+.hmD .hc.l2{background:#7EA284}
+.hmD .hc.l3{background:#658E6D}
+.hmD .hc.l4{background:#4D7B57}
+.hmD .hc.l5{background:#346841}
+.hmD .hc.w{background:#FFFFFF repeating-linear-gradient(135deg,#7C8893 0 1px,transparent 1px 4px);box-shadow:inset 0 0 0 1px #7C8893}
+.d-hleg .hc.l1{background:#97B69C}
+.d-hleg .hc.l2{background:#7EA284}
+.d-hleg .hc.l3{background:#658E6D}
+.d-hleg .hc.l4{background:#4D7B57}
+.d-hleg .hc.l5{background:#346841}
+.d-hleg .hc.w{background:#FFFFFF repeating-linear-gradient(135deg,#7C8893 0 1px,transparent 1px 4px);box-shadow:inset 0 0 0 1px #7C8893}
+.d-hleg2 .hc.l1{background:#97B69C}
+.d-hleg2 .hc.l2{background:#7EA284}
+.d-hleg2 .hc.l3{background:#658E6D}
+.d-hleg2 .hc.l4{background:#4D7B57}
+.d-hleg2 .hc.l5{background:#346841}
+.d-hleg2 .hc.w{background:#FFFFFF repeating-linear-gradient(135deg,#7C8893 0 1px,transparent 1px 4px);box-shadow:inset 0 0 0 1px #7C8893}
+.B{--heat4:#5A6948}
+
+/* ================= D: Sunny Squares ================= */
+.bandD{background:#D6E2E9}
+.nD{font-family:"Fredoka Variable","Fredoka","Baloo 2","Nunito Variable","Nunito",ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;font-weight:600}
+.tags{grid-row:1;display:flex;gap:6px;align-self:center}
+.tag.solid{background:currentColor}
+.bandC .tag.solid{background:#E3E0D6;color:#1E2230;border-color:#E3E0D6;opacity:1}
+.D{--bg:#E4EDF2;--surface:#FBF7EC;--ink:#45525E;--text:#2E3A45;--muted:#566472;--accent:#E3A57A;--accent-soft:#F4DCC6;--sand:#EAD7A4;--sky:#568DAE;--correct:#4C7B52;--wrong:#A45D69;--skip:#6B7884;--skip-soft:#687985;--grid:#C7D7E1;--chart:#4F7C96;
+ --out:2.5px solid var(--ink);--drop:0 4px 0 rgba(69,82,94,.30);
+ background:var(--bg);color:var(--text);font-family:"Fredoka Variable","Fredoka","Baloo 2","Nunito Variable","Nunito",ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;font-weight:500}
+.D.paper{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56'><path d='M0 7 Q7 6.10 14 7 T28 7 T42 7 T56 7 M0 21 Q7 21.70 14 21 T28 21 T42 21 T56 21 M0 35 Q7 34.40 14 35 T28 35 T42 35 T56 35 M0 49 Q7 49.95 14 49 T28 49 T42 49 T56 49 M7 0 Q7.60 7 7 14 T7 28 T7 42 T7 56 M21 0 Q20.05 7 21 14 T21 28 T21 42 T21 56 M35 0 Q35.90 7 35 14 T35 28 T35 42 T35 56 M49 0 Q48.30 7 49 14 T49 28 T49 42 T49 56' fill='none' stroke='%23C7D7E1' stroke-width='1.3' stroke-linecap='round'/></svg>");background-size:56px 56px;background-position:-3px -1px}
+.D .ok{color:var(--correct)} .D .no{color:var(--wrong)} .D .sk{color:var(--skip)}
+.d-top{display:flex;gap:10px;align-items:center;margin:2px 0 10px;position:relative}
+.d-iconbtn{width:44px;height:44px;flex:none;display:grid;place-items:center;border:var(--out);border-radius:14px;background:var(--surface);box-shadow:var(--drop)}
+.d-title{font-size:23px;font-weight:600;line-height:1.1}
+.d-sub{font-size:13px;color:var(--muted)}
+.d-cloud{position:absolute;right:2px;top:2px;color:var(--ink);opacity:.6}
+.d-label{font-size:13px;font-weight:600;color:var(--muted);margin:4px 0 7px}
+.d-modes{display:flex;flex-direction:column;gap:9px;margin-bottom:6px}
+.d-mode{display:flex;align-items:center;gap:10px;padding:5px 10px 5px 6px;min-height:52px;border:var(--out);border-radius:18px;background:var(--surface);box-shadow:var(--drop)}
+.d-mi{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--bg);color:var(--ink);flex:none}
+.d-mode div{display:flex;flex-direction:column;line-height:1.2}
+.d-mode b{font-size:15px;font-weight:600}
+.d-mode div span{font-size:12px;color:var(--muted)}
+.d-mode.on{background:var(--accent-soft)}
+.d-mode.on .d-mi{background:var(--accent)}
+.d-tick{margin-left:auto;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;flex:none}
+.d-row{display:flex;justify-content:space-between;font-size:15px;margin-top:2px}
+.d-row b{font-size:18px;font-weight:600}
+.d-slider{position:relative;height:34px}
+.d-track{position:absolute;left:0;right:0;top:11px;height:12px;border:2px solid var(--ink);border-radius:8px;background:var(--surface);overflow:hidden}
+.d-track i{display:block;height:100%;background:var(--accent)}
+.d-thumb{position:absolute;top:2px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:var(--surface);border:var(--out);box-shadow:var(--drop)}
+.d-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px}
+.d-kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 2px;border-top:2px dashed var(--grid);font-size:13px}
+.d-kv span{color:var(--muted)}
+.d-kv b{font-weight:600;font-size:13px;text-align:right}
+.d-primary{margin-top:auto;height:52px;border:var(--out);border-radius:18px;background:var(--accent);color:var(--text);display:grid;place-items:center;font-size:18px;font-weight:600;box-shadow:var(--drop)}
+.d-note{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.4}
+.d-hud{display:flex;align-items:center;gap:12px;margin-top:2px}
+.d-timer{flex:1;display:flex;flex-direction:column;gap:6px}
+.d-timer b{font-size:20px;line-height:1;font-weight:600}
+.d-tbar{height:12px;border:2px solid var(--ink);border-radius:8px;background:var(--surface);overflow:hidden}
+.d-tbar i{display:block;height:100%;background:var(--sky)}
+.d-score{height:46px;min-width:62px;padding:0 8px;border:var(--out);border-radius:14px;background:var(--sand);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;transform:rotate(2deg);box-shadow:var(--drop)}
+.d-score b{font-size:21px;font-weight:600}
+.d-score span{font-size:10.5px;margin-top:2px}
+.d-prev{margin-top:14px;text-align:center;font-size:16px;color:var(--muted);display:flex;justify-content:center;align-items:center;gap:4px;height:22px}
+.d-problem{text-align:center;font-size:68px;font-weight:600;line-height:1;margin-top:4px}
+.d-answer{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:10px}
+.d-eq{font-size:36px;font-weight:600;color:var(--muted);width:26px;text-align:center}
+.d-cell{width:52px;height:60px;border:var(--out);border-radius:14px;background:var(--surface);display:grid;place-items:center;font-size:44px;font-weight:600;line-height:1;box-shadow:var(--drop)}
+.d-cell:nth-child(2){transform:rotate(-2deg)}
+.d-cell:nth-child(3){transform:rotate(1.5deg)}
+.d-cell.cur{transform:none;box-shadow:inset 0 0 0 3px var(--accent),var(--drop)}
+.d-cell.cur i{width:3px;height:34px;border-radius:2px;background:var(--text)}
+.d-skiprow{display:flex;justify-content:flex-end;margin:12px 0 10px}
+.d-skip{height:48px;padding:0 14px 0 18px;display:flex;align-items:center;gap:6px;border:var(--out);border-radius:16px;background:var(--surface);font-size:16px;font-weight:600;color:var(--muted);box-shadow:var(--drop)}
+.d-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 12px;margin-top:auto;padding-bottom:4px}
+.d-key{height:48px;border:var(--out);border-radius:16px;background:var(--surface);display:grid;place-items:center;font-size:26px;font-weight:600;box-shadow:var(--drop)}
+.d-key.fn{color:var(--muted)}
+.d-key.enter{background:var(--accent);color:var(--text)}
+.d-kicker{font-size:15px;color:var(--muted);font-weight:600;margin-top:4px}
+.d-res{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.d-points{position:relative;min-width:104px;padding:12px 14px 9px;border:var(--out);border-radius:18px;background:var(--surface);box-shadow:var(--drop);display:flex;flex-direction:column;align-items:center;line-height:1}
+.d-points b{font-size:54px;font-weight:600}
+.d-points span{font-size:14px;color:var(--muted);font-weight:600;margin-top:3px}
+.d-tape{position:absolute;top:-10px;left:50%;width:56px;height:17px;margin-left:-28px;background:rgba(234,215,164,.9);transform:rotate(-5deg);clip-path:polygon(3% 0,97% 0,100% 22%,96% 44%,100% 66%,96% 88%,98% 100%,3% 100%,0 80%,4% 58%,0 36%,4% 14%)}
+.d-record{flex:1;display:flex;gap:8px;align-items:center;padding:10px;border:var(--out);border-radius:16px;background:var(--sand);transform:rotate(-2deg);box-shadow:var(--drop);color:var(--ink)}
+.d-record div{display:flex;flex-direction:column;line-height:1.15;color:var(--text)}
+.d-record b{font-size:14px;font-weight:600;white-space:nowrap}
+.d-record span{font-size:11.5px}
+.d-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 4px}
+.d-counts div{border:var(--out);border-radius:14px;background:var(--surface);display:grid;grid-template-columns:auto 1fr;column-gap:4px;align-items:center;padding:5px 8px;box-shadow:var(--drop)}
+.d-counts span{grid-row:1/3}
+.d-counts b{font-size:22px;line-height:1;font-weight:600}
+.d-counts em{font-style:normal;font-size:11.5px;color:var(--muted);line-height:1.1}
+.d-h{font-size:13px;font-weight:600;margin:12px 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+.d-h.first{margin-top:0}
+.d-h span{font-weight:500;color:var(--muted);font-size:12px}
+.D .tick{font-size:10px;fill:var(--muted);font-weight:500} .D .vlab{font-size:12px;font-weight:600;fill:var(--text)} .D .vlab.sm{font-size:11px}
+.d-slow{list-style:none;counter-reset:s;display:flex;flex-direction:column}
+.d-slow li{counter-increment:s;display:grid;grid-template-columns:16px 52px 1fr 40px 18px;gap:6px;align-items:center;height:32px;border-top:2px dashed var(--grid);font-size:15px}
+.d-slow li::before{content:counter(s);font-size:11px;color:var(--muted)}
+.d-slow .p{font-weight:600}
+.d-slow .bar{height:8px;background:var(--grid);border-radius:4px}
+.d-slow .bar i{display:block;height:100%;background:var(--skip-soft);border-radius:4px}
+.d-slow .tt{text-align:right;font-size:13px;color:var(--muted)}
+.d-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 12px}
+.d-seg span{height:42px;display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--muted);border:var(--out);border-radius:14px;background:var(--surface);box-shadow:var(--drop)}
+.d-seg .on{background:var(--accent);color:var(--text)}
+.d-card{border:var(--out);border-radius:18px;background:var(--surface);padding:10px 10px 8px;box-shadow:var(--drop);margin-bottom:12px}
+.d-legend{display:flex;gap:12px;font-size:12px;margin-top:6px;white-space:nowrap}
+.d-legend span{display:flex;align-items:center;gap:3px}
+.D .lg{border-radius:4px}
+.D .lg.ok{background:var(--correct)} .D .lg.sk{background:var(--skip-soft)}
+.D .lg.no{background:var(--wrong) repeating-linear-gradient(45deg,transparent 0 2px,rgba(255,255,255,.55) 2px 3px)}
+.d-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.d-tabs span{height:46px;display:grid;place-items:center;border:var(--out);border-radius:14px;font-size:24px;font-weight:600;color:var(--muted);background:var(--surface);box-shadow:var(--drop)}
+.d-tabs .on{background:var(--accent);color:var(--text)}
+.hmD .body{padding-left:8px;padding-right:8px}
+.d-hmcard{border:2px solid var(--ink);border-radius:16px;background:var(--surface);padding:2px 0 8px;margin-top:14px;box-shadow:var(--drop)}
+.d-hmcard .hm{margin-top:6px}
+.hmD .hm b{color:var(--muted);font-weight:600}
+.hmD .hc{border-radius:5px}
+.hmD .hc.n,.d-hleg2 .hc.n{background:transparent;box-shadow:none;outline:1.5px dashed #7B8995;outline-offset:-1.5px;border-radius:5px}
+.d-hleg{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;margin-top:14px}
+.d-hleg .hc{border-radius:4px}
+.d-hleg2{display:flex;justify-content:center;gap:14px;font-size:12px;margin-top:8px}
+.d-hleg2 span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.d-hleg2 .hc{width:16px;height:16px;border-radius:5px}
+.d-callout{margin-top:16px;border:var(--out);border-radius:16px;background:var(--surface);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;box-shadow:var(--drop)}
+.d-callout b{font-size:16px;font-weight:600;white-space:nowrap}
+.d-callout span{color:var(--muted)}
+/* theme picker */
+.pk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-bottom:14px}
+.pk{position:relative;border:var(--out);border-radius:16px;background:var(--surface);box-shadow:var(--drop);overflow:hidden}
+.pk.on{box-shadow:0 0 0 3px var(--accent),var(--drop)}
+.pk-prev{height:72px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;padding-left:12px;border-bottom:2px solid var(--ink)}
+.pk b{display:block;font-size:13px;font-weight:600;padding:6px 9px 7px;white-space:nowrap}
+.pk em{position:absolute;top:7px;right:7px;font-style:normal;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:9px;background:#E9E5DA;color:#262B38}
+.pk-check{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center}
+.pk-q{font-size:20px;line-height:1}
+.pk-keys{display:flex;gap:4px}
+.pk-keys i{display:block;width:20px;height:15px}
+.pkA .pk-prev{background:#EDF0EE linear-gradient(#DCE2E0 1px,transparent 1px) 0 0/7px 7px,#EDF0EE;color:#2B3135;font-family:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",Verdana,"Segoe UI",system-ui,sans-serif;font-weight:700}
+.pkA .pk-prev{background-image:linear-gradient(#DCE2E0 1px,transparent 1px),linear-gradient(90deg,#DCE2E0 1px,transparent 1px);background-size:7px 7px}
+.pkA .pk-keys i{border:1.5px solid #B4BDC2;border-radius:3px;background:#F7F8F7}
+.pkB .pk-prev{background:#DCDAD3;color:#33322E;font-family:"Nunito Variable","Nunito",ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;font-weight:900}
+.pkB .pk-keys i{background:#F5F3EF;border-radius:9px 7px 8px 6px/7px 9px 6px 8px;box-shadow:0 1.5px 0 #C2BDB2}
+.pkC .pk-prev{background:#262B38;color:#E9E5DA;font-family:"Lexend Variable","Lexend","Poppins","Avenir Next","Century Gothic","Segoe UI",system-ui,sans-serif;font-weight:400}
+.pkC .pk-keys i{width:15px;border-radius:50%;border:1.5px solid #4D556B;background:#313849}
+.pkD .pk-prev{background:#E4EDF2 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56'><path d='M0 7 Q7 6.10 14 7 T28 7 T42 7 T56 7 M0 21 Q7 21.70 14 21 T28 21 T42 21 T56 21 M0 35 Q7 34.40 14 35 T28 35 T42 35 T56 35 M0 49 Q7 49.95 14 49 T28 49 T42 49 T56 49 M7 0 Q7.60 7 7 14 T7 28 T7 42 T7 56 M21 0 Q20.05 7 21 14 T21 28 T21 42 T21 56 M35 0 Q35.90 7 35 14 T35 28 T35 42 T35 56 M49 0 Q48.30 7 49 14 T49 28 T49 42 T49 56' fill='none' stroke='%23C2D3DE' stroke-width='1.3' stroke-linecap='round'/></svg>") -3px -1px/28px 28px;color:#2E3A45;font-weight:600}
+.pkD .pk-keys i{border:2px solid #45525E;border-radius:6px;background:#FBF7EC;box-shadow:0 2px 0 rgba(69,82,94,.3)}
+/* board: themes intro + variant table */
+.themes-intro{padding:8px 0 64px}
+.ti{display:grid;grid-template-columns:300px minmax(0,1fr);gap:72px;align-items:start}
+.ti-text h2{font-size:34px;font-weight:600;letter-spacing:-.01em;line-height:1.1;margin-top:8px}
+.ti-text>p{font-size:17px;max-width:70ch;margin-top:14px;color:#3C4347}
+.ti-note{font-size:15px!important}
+.vt-wrap{overflow-x:auto;max-width:100%}
+.vt{margin-top:26px;border-collapse:collapse;width:100%;max-width:1040px;font-size:15px}
+.vt th,.vt td{text-align:left;padding:10px 16px 10px 0;border-bottom:1px solid #CDD0CC;vertical-align:baseline}
+.vt thead th{font-weight:600;font-size:14px;border-bottom:2px solid #9EA3A0;white-space:nowrap}
+.vt tbody th{font-weight:600;white-space:nowrap}
+.vt code{display:block;font-family:inherit;font-weight:400;font-size:12.5px;color:#5A6166}
+.vt-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.fbD .fbt{background:#FBF7EC;color:#2E3A45;border:2.5px solid #45525E;border-radius:16px;box-shadow:0 4px 0 rgba(69,82,94,.3);font-family:"Fredoka Variable","Fredoka","Baloo 2","Nunito Variable","Nunito",ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;font-weight:600}
+.fbD .ok{color:#4C7B52}.fbD .no{color:#A45D69}.fbD .sk{color:#6B7884}.fbD s{color:#566472}
+.fbD .dim{color:#566472}
+.sw-white.D{background:#fff repeating-linear-gradient(135deg,#7C8893 0 1px,transparent 1px 5px)}
+.sw-none.D{background:#FBF7EC;outline:1.5px dashed #7B8995;outline-offset:-6px}
+@media (max-width:900px){.ti{grid-template-columns:minmax(0,1fr)}.vt{font-size:13px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.6l4.4 4.4L19 7.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-cross" viewBox="0 0 24 24"><path d="M7.6 7.6l8.8 8.8M16.4 7.6l-8.8 8.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 12h13M13.2 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M9.2 5.5H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9.2L3.5 12z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M11.5 9.5l5 5M16.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="7" y="6" width="3.4" height="12" rx="1.3" fill="currentColor"/><rect x="13.6" y="6" width="3.4" height="12" rx="1.3" fill="currentColor"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-stopwatch" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 13.5V9.6M9.6 3h4.8M12 3v3.2M18.2 6.6l1.3-1.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6.5 3.5h11M6.5 20.5h11M8 3.5v2.8c0 2.6 4 3.9 4 5.7s-4 3.1-4 5.7v2.8M16 3.5v2.8c0 2.6-4 3.9-4 5.7s4 3.1 4 5.7v2.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.6 18.4c.6-1.4 1.6-2 2.4-2s1.8.6 2.4 2z" fill="currentColor"/></symbol>
+<symbol id="i-versus" viewBox="0 0 24 24"><circle cx="7.2" cy="8.4" r="2.7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.6 19.5c.4-3 2.2-5 4.6-5s4.2 2 4.6 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="14" y="5.4" width="7" height="6" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M17.5 11.4v2.2M13.4 19.5c.3-2.6 1.8-4.4 4.1-4.4s3.8 1.8 4.1 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.5l-5.1 2.7 1-5.6-4.1-4 5.7-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M15.8 3.6A8.6 8.6 0 1 0 20.6 17a7 7 0 0 1-4.8-13.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-cairn" viewBox="0 0 24 24"><ellipse cx="12" cy="18.6" rx="7.4" ry="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><ellipse cx="12" cy="13.2" rx="5.2" ry="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/><ellipse cx="12" cy="8.3" rx="3.4" ry="1.9" fill="none" stroke="currentColor" stroke-width="1.7"/><ellipse cx="12" cy="4.4" rx="1.9" ry="1.3" fill="currentColor"/></symbol>
+<symbol id="i-owl" viewBox="0 0 24 24"><path d="M5 9.5L6.4 4l3.6 3h4l3.6-3L19 9.5v4.8a7 7 0 0 1-14 0z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9.3" cy="11.6" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="14.7" cy="11.6" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11.2 15l.8 1 .8-1z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></symbol>
+<symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.2 20c.6-3.8 3.2-6.2 6.8-6.2s6.2 2.4 6.8 6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.4l2.4 5.4 5.8.7-4.4 3.9 1.3 5.8L12 16.3l-5.1 2.9 1.3-5.8-4.4-3.9 5.8-.7z" fill="#EAD7A4" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 34 22"><path d="M9 19h15.5a4.6 4.6 0 0 0 .7-9.2A6.8 6.8 0 0 0 12.3 8 5.5 5.5 0 0 0 9 19z" fill="#FBF7EC" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-robot" viewBox="0 0 24 24"><rect x="5" y="7.5" width="14" height="11" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9.6" cy="12.8" r="1.4" fill="currentColor"/><circle cx="14.4" cy="12.8" r="1.4" fill="currentColor"/><path d="M12 7.5V4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="3.8" r="1.2" fill="currentColor"/></symbol>
+</defs></svg>
+<header class="board-head"><div class="wrap">
+ <h1>One app, four calm themes for the math facts game</h1>
+ <p class="intro">All four directions ship as themes a child can choose in their profile. Each row shows the same five screens: parent setup, play, results, history and the fact map. The fact map uses identical sample data in every theme, so palettes can be compared cell for cell. Theme D replays Theme A's screens so the plain and playful takes on squared paper sit side by side.</p>
+ <div class="facts">
+  <div><b>Low stimulation</b>Muted palettes, one accent per screen, no flashing or confetti. Wrong answers show the correct fact calmly instead of an alarm.</div>
+  <div><b>Never color alone</b>Right, skipped and wrong always pair color with an icon (check, arrow, cross); wrong bars are also hatched.</div>
+  <div><b>Readable</b>Text and numerals meet WCAG AA in every theme. Keys and buttons are at least 48 px; problems are set at 56 to 68 px.</div>
+  <div><b>Fact map</b>13 × 13 grid for 0 to 12. White with hatching means wrong more than 1 time in 5; facts not tried yet get their own empty style.</div>
+ </div>
+</div></header>
+<main>
+<section class="themes-intro" aria-labelledby="hThemes"><div class="wrap ti">
+ <div class="ti-phone"><figure class="shot"><div class="phone"><div class="screen D form"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<div class="d-top"><span class="d-iconbtn"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg></span><div><h3 class="d-title">Look and feel</h3><p class="d-sub">Maya's profile</p></div></div>
+<p class="d-label">Theme</p>
+<div class="pk-grid">
+ <div class="pk pkA"><div class="pk-prev"><span class="pk-q">7 × 8</span><span class="pk-keys"><i></i><i></i><i></i></span></div><b>Squared Paper</b></div><div class="pk pkB"><div class="pk-prev"><span class="pk-q">7 × 8</span><span class="pk-keys"><i></i><i></i><i></i></span></div><b>Cairn</b></div>
+ <div class="pk pkC"><div class="pk-prev"><span class="pk-q">7 × 8</span><span class="pk-keys"><i></i><i></i><i></i></span></div><b>Lantern Hour</b><em>Dark</em></div><div class="pk pkD on"><div class="pk-prev"><span class="pk-q">7 × 8</span><span class="pk-keys"><i></i><i></i><i></i></span></div><b>Sunny Squares</b><span class="pk-check"><svg class="ic " width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg></span></div>
+</div>
+<div class="d-kv"><span>Sounds</span><b>Soft</b></div>
+<div class="d-kv"><span>Vibration</span><b>Gentle</b></div>
+<p class="d-note">Themes change colors and shapes only. Scores, records and history stay the same.</p>
+</div><div class="homebar"></div></div></div><figcaption>Theme picker, in the child's profile</figcaption></figure></div>
+ <div class="ti-text">
+  <h2 id="hThemes">Choosing a theme</h2>
+  <p>A child picks a theme in their profile, or a parent picks it for them. Every theme draws the same screens from the same data. Most of the difference is design tokens: colors, type, corner radii, outlines, shadows, motion, sound and vibration strength. A few components change shape, and each theme names its variant explicitly, as below.</p>
+  <div class="vt-wrap"><table class="vt"><thead><tr><th>Component</th><th><i class="vt-dot" style="background:#3D5D78"></i>Squared Paper</th><th><i class="vt-dot" style="background:#7D6A3F"></i>Cairn</th><th><i class="vt-dot" style="background:#D8B57A"></i>Lantern Hour</th><th><i class="vt-dot" style="background:#E3A57A"></i>Sunny Squares</th></tr></thead><tbody><tr><th scope="row">Answer slot<code>answerSlot</code></th><td>Digit squares</td><td>Stone slot</td><td>Pill</td><td>Digit squares</td></tr><tr><th scope="row">Timer<code>timerStyle</code></th><td>Bar</td><td>Pebbles</td><td>Ring</td><td>Bar</td></tr><tr><th scope="row">Keypad keys<code>keyShape</code></th><td>Square</td><td>Pebble</td><td>Circle</td><td>Chunky rounded</td></tr><tr><th scope="row">Countdown progress<code>progressStyle</code></th><td>Counter</td><td>Pebble path</td><td>Counter</td><td>Star path</td></tr><tr><th scope="row">Fact-map cells<code>heatCellShape</code></th><td>Square</td><td>Pebble</td><td>Circle</td><td>Rounded</td></tr><tr><th scope="row">Answer feedback<code>feedbackMotion</code></th><td>Pencil</td><td>Settle</td><td>Fade</td><td>Hop</td></tr><tr><th scope="row">Page background<code>background</code></th><td>Grid</td><td>Plain</td><td>Plain</td><td>Wobbly grid</td></tr><tr><th scope="row">Decoration<code>decoration</code></th><td>None</td><td>None</td><td>None</td><td>Doodles</td></tr><tr><th scope="row">Versus opponent<code>opponent.icon</code></th><td>Robot</td><td>Robot</td><td>Owl</td><td>Robot</td></tr></tbody></table></div>
+  <p class="ti-note">Lantern Hour is the dark theme. Sunny Squares is the playful light theme for younger players. Variant names match the enums in themes.ts.</p>
+ </div>
+</div></section>
+<section class="dir bandA" aria-labelledby="hA">
+ <div class="wrap">
+  <header class="dir-head"><span class="tags"><span class="tag">Theme A</span></span><h2 id="hA" class="dname nA">Squared Paper</h2><p class="mood">A quiet exercise book: graphite and blue pencil on squared paper.</p></header>
+  <div class="phones"><figure class="shot"><div class="phone"><div class="screen A form"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<div class="a-top"><span class="a-iconbtn"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg></span><div><h3 class="a-title">New game</h3><p class="a-sub">For Maya</p></div></div>
+<p class="a-label">Mode</p>
+<div class="a-modes">
+ <div class="a-mode on"><span class="a-radio"></span><svg class="ic " width="24" height="24" aria-hidden="true"><use href="#i-stopwatch"/></svg><div><b>Sprint</b><span>Most answers in a set time</span></div></div>
+ <div class="a-mode"><span class="a-radio"></span><svg class="ic " width="24" height="24" aria-hidden="true"><use href="#i-hourglass"/></svg><div><b>Countdown</b><span>20 timed problems</span></div></div>
+ <div class="a-mode"><span class="a-radio"></span><svg class="ic " width="24" height="24" aria-hidden="true"><use href="#i-versus"/></svg><div><b>Versus</b><span>Race the computer</span></div></div>
+</div>
+<p class="a-label">Sprint settings</p>
+<div class="a-row"><span>Length</span><b>5 min</b></div>
+<div class="a-slider"><div class="a-track"><i style="width:28.6%"></i></div><span class="a-thumb" style="left:28.6%"></span>
+ <div class="a-ticks"><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s></div></div>
+<div class="a-scale"><span>3 min</span><span>10 min</span></div>
+<div class="a-kv"><span>Problems</span><b>Mixed + − × ÷, 0 to 12</b></div>
+<div class="a-kv"><span>Scoring</span><b>Right +3, skip 0, wrong −1</b></div>
+<span class="a-primary">Start Sprint</span>
+</div><div class="homebar"></div></div></div><figcaption>Parent setup, Sprint chosen</figcaption></figure><figure class="shot"><div class="phone"><div class="screen A paper"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<div class="a-hud">
+ <span class="a-iconbtn" aria-label="Pause"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-pause"/></svg></span>
+ <div class="a-timer"><b>2:14</b><div class="a-tbar"><i style="width:44.7%"></i></div></div>
+ <div class="a-score"><b>27</b><span>points</span></div>
+</div>
+<div class="a-prev">6 × 9 = 54 <span class="ok"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span></div>
+<div class="a-problem">7 × 8</div>
+<div class="a-answer"><span class="a-eq">=</span><span class="a-cell">5</span><span class="a-cell">6</span><span class="a-cell cur"><i></i></span></div>
+<div class="a-skiprow"><span class="a-skip">Skip <svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-skip"/></svg></span></div>
+<div class="a-keys"><span class="a-key">1</span><span class="a-key">2</span><span class="a-key">3</span><span class="a-key">4</span><span class="a-key">5</span><span class="a-key">6</span><span class="a-key">7</span><span class="a-key">8</span><span class="a-key">9</span><span class="a-key fn" aria-label="Delete"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></span><span class="a-key">0</span><span class="a-key enter " aria-label="Enter"><svg class="ic " width="26" height="26" aria-hidden="true"><use href="#i-check"/></svg></span></div>
+</div><div class="homebar"></div></div></div><figcaption>Play, Sprint</figcaption></figure><figure class="shot"><div class="phone"><div class="screen A paper"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<p class="a-kicker">Time's up</p>
+<div class="a-res">
+ <div class="a-points"><b>50</b><span>points</span></div>
+ <div class="a-record"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-star"/></svg><div><b>New record</b><span>Best was 41</span></div></div>
+</div>
+<div class="a-counts">
+ <div><span class="ok"><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg></span><b>18</b><em>right</em></div>
+ <div><span class="sk"><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-skip"/></svg></span><b>2</b><em>skipped</em></div>
+ <div><span class="no"><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-cross"/></svg></span><b>4</b><em>wrong</em></div>
+</div>
+<p class="a-h">Seconds per problem</p>
+<svg class="chart" viewBox="0 0 252 92" width="252" height="92" role="img" aria-label="Seconds per problem histogram"><line x1="0" x2="252" y1="75.5" y2="75.5" stroke="#DCE2E0" stroke-width="1"/><path d="M10.7 75.0V53.3Q10.7 49.3 14.7 49.3H30.7Q34.7 49.3 34.7 53.3V75.0Z" fill="#3D5D78"/><text x="22.7" y="45.3" text-anchor="middle" class="vlab sm">3</text><text x="22.7" y="89" text-anchor="middle" class="tick">0–2</text><path d="M52.0 75.0V19.0Q52.0 15.0 56.0 15.0H72.0Q76.0 15.0 76.0 19.0V75.0Z" fill="#3D5D78"/><text x="64.0" y="11.0" text-anchor="middle" class="vlab sm">7</text><text x="64.0" y="89" text-anchor="middle" class="tick">2–4</text><path d="M93.3 75.0V27.6Q93.3 23.6 97.3 23.6H113.3Q117.3 23.6 117.3 27.6V75.0Z" fill="#3D5D78"/><text x="105.3" y="19.6" text-anchor="middle" class="vlab sm">6</text><text x="105.3" y="89" text-anchor="middle" class="tick">4–6</text><path d="M134.7 75.0V44.7Q134.7 40.7 138.7 40.7H154.7Q158.7 40.7 158.7 44.7V75.0Z" fill="#3D5D78"/><text x="146.7" y="36.7" text-anchor="middle" class="vlab sm">4</text><text x="146.7" y="89" text-anchor="middle" class="tick">6–8</text><path d="M176.0 75.0V61.9Q176.0 57.9 180.0 57.9H196.0Q200.0 57.9 200.0 61.9V75.0Z" fill="#3D5D78"/><text x="188.0" y="53.9" text-anchor="middle" class="vlab sm">2</text><text x="188.0" y="89" text-anchor="middle" class="tick">8–10</text><path d="M217.3 75.0V61.9Q217.3 57.9 221.3 57.9H237.3Q241.3 57.9 241.3 61.9V75.0Z" fill="#3D5D78"/><text x="229.3" y="53.9" text-anchor="middle" class="vlab sm">2</text><text x="229.3" y="89" text-anchor="middle" class="tick">10+</text></svg>
+<p class="a-h">Slowest problems</p>
+<ol class="a-slow fade">
+ <li><span class="p">7 × 8</span><span class="bar"><i style="width:100%"></i></span><span class="tt">9.4 s</span><span class="no"><svg class="ic " width="16" height="16" aria-hidden="true"><use href="#i-cross"/></svg></span></li>
+ <li><span class="p">12 × 7</span><span class="bar"><i style="width:94%"></i></span><span class="tt">8.8 s</span><span class="ok"><svg class="ic " width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg></span></li>
+ <li><span class="p">6 × 8</span><span class="bar"><i style="width:86%"></i></span><span class="tt">8.1 s</span><span class="no"><svg class="ic " width="16" height="16" aria-hidden="true"><use href="#i-cross"/></svg></span></li>
+ <li><span class="p">63 ÷ 9</span><span class="bar"><i style="width:80%"></i></span><span class="tt">7.5 s</span><span class="ok"><svg class="ic " width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg></span></li>
+</ol>
+</div><div class="homebar"></div></div></div><figcaption>Results</figcaption></figure><figure class="shot"><div class="phone"><div class="screen A form"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<h3 class="a-title">Progress</h3>
+<div class="a-seg"><span class="on">Sprint</span><span>Countdown</span><span>Versus</span></div>
+<p class="a-h">Points per game <span>last 10 Sprints</span></p>
+<svg class="chart" viewBox="0 0 252 150" width="252" height="150" role="img" aria-label="Points per game: 20, 24, 22, 29, 27, 32, 36, 34, 41, 50"><line x1="24" x2="248" y1="130.0" y2="130.0" stroke="#DCE2E0" stroke-width="1"/><text x="17" y="133.5" text-anchor="end" class="tick">0</text><line x1="24" x2="248" y1="92.0" y2="92.0" stroke="#DCE2E0" stroke-width="1"/><text x="17" y="95.5" text-anchor="end" class="tick">20</text><line x1="24" x2="248" y1="54.0" y2="54.0" stroke="#DCE2E0" stroke-width="1"/><text x="17" y="57.5" text-anchor="end" class="tick">40</text><line x1="24" x2="248" y1="16.0" y2="16.0" stroke="#DCE2E0" stroke-width="1"/><text x="17" y="19.5" text-anchor="end" class="tick">60</text><path d="M24.0 92.0 L47.3 84.4 L70.7 88.2 L94.0 74.9 L117.3 78.7 L140.7 69.2 L164.0 61.6 L187.3 65.4 L210.7 52.1 L234.0 35.0" fill="none" stroke="#3D5D78" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24.0" cy="92.0" r="4" fill="#3D5D78" stroke="#EDF0EE" stroke-width="2"/><circle cx="47.3" cy="84.4" r="4" fill="#3D5D78" stroke="#EDF0EE" stroke-width="2"/><circle cx="70.7" cy="88.2" r="4" fill="#3D5D78" stroke="#EDF0EE" stroke-width="2"/><circle cx="94.0" cy="74.9" r="4" fill="#3D5D78" stroke="#EDF0EE" stroke-width="2"/><circle cx="117.3" cy="78.7" r="4" fill="#3D5D78" stroke="#EDF0EE" stroke-width="2"/><circle cx="140.7" cy="69.2" r="4" fill="#3D5D78" stroke="#EDF0EE" stroke-width="2"/><circle cx="164.0" cy="61.6" r="4" fill="#3D5D78" stroke="#EDF0EE" stroke-width="2"/><circle cx="187.3" cy="65.4" r="4" fill="#3D5D78" stroke="#EDF0EE" stroke-width="2"/><circle cx="210.7" cy="52.1" r="4" fill="#3D5D78" stroke="#EDF0EE" stroke-width="2"/><circle cx="234.0" cy="35.0" r="5.5" fill="#3D5D78" stroke="#EDF0EE" stroke-width="2"/><text x="225.0" y="32.0" text-anchor="end" class="vlab">50</text><text x="24.0" y="146" text-anchor="start" class="tick">Oct 24</text><text x="240.0" y="146" text-anchor="end" class="tick">Today</text></svg>
+<p class="a-h">Right, skipped and wrong <span>last 8</span></p>
+<svg class="chart" viewBox="0 0 252 140" width="252" height="140" role="img" aria-label="Right, skipped and wrong for the last 8 games"><defs><pattern id="hAs" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)"><rect width="4" height="4" fill="#9A5559"/><rect width="1.3" height="4" fill="#EDF0EE" opacity=".6"/></pattern></defs><line x1="24" x2="252" y1="122.0" y2="122.0" stroke="#DCE2E0" stroke-width="1"/><text x="17" y="125.5" text-anchor="end" class="tick">0</text><line x1="24" x2="252" y1="75.6" y2="75.6" stroke="#DCE2E0" stroke-width="1"/><text x="17" y="79.1" text-anchor="end" class="tick">10</text><line x1="24" x2="252" y1="29.2" y2="29.2" stroke="#DCE2E0" stroke-width="1"/><text x="17" y="32.7" text-anchor="end" class="tick">20</text><rect x="29.9" y="80.2" width="16.2" height="41.8" fill="#46704F"/><rect x="29.9" y="61.7" width="16.2" height="16.6" fill="#758188"/><path d="M29.9 59.7V42.5Q29.9 38.5 33.9 38.5H42.1Q46.1 38.5 46.1 42.5V59.7Z" fill="url(#hAs)"/><rect x="57.9" y="71.0" width="16.2" height="51.0" fill="#46704F"/><rect x="57.9" y="57.0" width="16.2" height="11.9" fill="#758188"/><path d="M57.9 55.0V42.5Q57.9 38.5 61.9 38.5H70.1Q74.1 38.5 74.1 42.5V55.0Z" fill="url(#hAs)"/><rect x="85.9" y="75.6" width="16.2" height="46.4" fill="#46704F"/><rect x="85.9" y="57.0" width="16.2" height="16.6" fill="#758188"/><path d="M85.9 55.0V47.1Q85.9 43.1 89.9 43.1H98.1Q102.1 43.1 102.1 47.1V55.0Z" fill="url(#hAs)"/><rect x="113.9" y="66.3" width="16.2" height="55.7" fill="#46704F"/><rect x="113.9" y="57.0" width="16.2" height="7.3" fill="#758188"/><path d="M113.9 55.0V42.5Q113.9 38.5 117.9 38.5H126.1Q130.1 38.5 130.1 42.5V55.0Z" fill="url(#hAs)"/><rect x="141.9" y="61.7" width="16.2" height="60.3" fill="#46704F"/><rect x="141.9" y="47.8" width="16.2" height="11.9" fill="#758188"/><path d="M141.9 45.8V37.8Q141.9 33.8 145.9 33.8H154.1Q158.1 33.8 158.1 37.8V45.8Z" fill="url(#hAs)"/><rect x="169.9" y="61.7" width="16.2" height="60.3" fill="#46704F"/><rect x="169.9" y="52.4" width="16.2" height="7.3" fill="#758188"/><path d="M169.9 50.4V33.2Q169.9 29.2 173.9 29.2H182.1Q186.1 29.2 186.1 33.2V50.4Z" fill="url(#hAs)"/><rect x="197.9" y="52.4" width="16.2" height="69.6" fill="#46704F"/><rect x="197.9" y="43.1" width="16.2" height="7.3" fill="#758188"/><path d="M197.9 41.1V28.6Q197.9 24.6 201.9 24.6H210.1Q214.1 24.6 214.1 28.6V41.1Z" fill="url(#hAs)"/><rect x="225.9" y="38.5" width="16.2" height="83.5" fill="#46704F"/><rect x="225.9" y="29.2" width="16.2" height="7.3" fill="#758188"/><path d="M225.9 27.2V14.6Q225.9 10.6 229.9 10.6H238.1Q242.1 10.6 242.1 14.6V27.2Z" fill="url(#hAs)"/><text x="38.0" y="136" text-anchor="middle" class="tick">Nov 9</text><text x="234.0" y="136" text-anchor="middle" class="tick">Today</text></svg>
+<div class="a-legend"><span><i class="lg ok"></i><svg class="ic " width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg>Right</span><span><i class="lg sk"></i><svg class="ic " width="14" height="14" aria-hidden="true"><use href="#i-skip"/></svg>Skipped</span><span><i class="lg no"></i><svg class="ic " width="14" height="14" aria-hidden="true"><use href="#i-cross"/></svg>Wrong</span></div>
+</div><div class="homebar"></div></div></div><figcaption>History</figcaption></figure><figure class="shot"><div class="phone"><div class="screen A form hmA"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<h3 class="a-title">Fact map</h3>
+<div class="a-tabs"><span>+</span><span>−</span><span class="on">×</span><span>÷</span></div>
+<div class="hm" role="img" aria-label="Multiplication fact map, 13 by 13"><b class="hk">×</b><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>10</b><b>11</b><b>12</b><b>0</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><b>1</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l5"></i><b>2</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l3"></i><b>3</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><b>4</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l2"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><b>5</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><b>6</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l2"></i><i class="hc l1"></i><i class="hc w"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l1"></i><b>7</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l2"></i><i class="hc l2"></i><i class="hc l2"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc w sel"></i><i class="hc l2"></i><i class="hc l5"></i><i class="hc l3"></i><i class="hc l1"></i><b>8</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l2"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l2"></i><i class="hc l1"></i><i class="hc w"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc w"></i><b>9</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc w"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc n"></i><b>10</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><b>11</b><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc n"></i><b>12</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l1"></i><i class="hc w"></i><i class="hc l2"></i><i class="hc n"></i><i class="hc l4"></i><i class="hc n"></i><i class="hc n"></i></div>
+<div class="a-hleg"><span>Slower</span><span class="hl-sw"><i class="hc l1"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l5"></i></span><span>Faster</span></div><div class="a-hleg2"><span><i class="hc w"></i>Wrong over 1 in 5</span><span><i class="hc n"></i>Not tried yet</span></div>
+<div class="a-callout"><b>7 × 8 = 56</b><span>Right 6 of 9 tries</span></div>
+</div><div class="homebar"></div></div></div><figcaption>Fact map, × tab</figcaption></figure></div>
+  <div class="swatches"><div class="sw-group"><p class="sw-cap">Core tokens</p><div class="sw-row"><div class="sw"><i style="background:#EDF0EE"></i><b>Background</b><code>#EDF0EE</code></div><div class="sw"><i style="background:#F7F8F7"></i><b>Surface</b><code>#F7F8F7</code></div><div class="sw"><i style="background:#2B3135"></i><b>Text</b><code>#2B3135</code></div><div class="sw"><i style="background:#59636A"></i><b>Muted text</b><code>#59636A</code></div><div class="sw"><i style="background:#3D5D78"></i><b>Accent</b><code>#3D5D78</code></div><div class="sw"><i style="background:#46704F"></i><b>Correct</b><code>#46704F</code></div><div class="sw"><i style="background:#9A5559"></i><b>Wrong</b><code>#9A5559</code></div><div class="sw"><i style="background:#6F787E"></i><b>Skip</b><code>#6F787E</code></div></div></div><div class="sw-group"><p class="sw-cap">Fact map: slower to faster, then often wrong and not tried</p><div class="sw-row"><div class="sw sm"><i style="background:#9AACBB"></i><code>#9AACBB</code></div><div class="sw sm"><i style="background:#7F94A6"></i><code>#7F94A6</code></div><div class="sw sm"><i style="background:#647C91"></i><code>#647C91</code></div><div class="sw sm"><i style="background:#4A657C"></i><code>#4A657C</code></div><div class="sw sm"><i style="background:#314F68"></i><code>#314F68</code></div><div class="sw sm"><i class="sw-white A"></i><code>#FFFFFF</code></div><div class="sw sm"><i class="sw-none A"></i><code>none</code></div></div></div></div>
+  <div class="details">
+   <p class="lede">Borrowed from the maths exercise book children already know. Answers are written digit by digit into grid squares, the last problem stays above in faint pencil, and nothing moves unless the child acts. Parent screens drop the grid for plain paper, the grown-up page of the same book.</p>
+   <div><h4>Answer feedback</h4><div class="fb fbA"><div class="fbt"><span class="ok"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span><span class="eq">7 × 8 = 56</span><em>+3</em></div><div class="fbt"><span class="no"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-cross"/></svg></span><span class="eq">7 × 8 = <s>54</s> 56</span><em>−1</em></div><div class="fbt"><span class="sk"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-skip"/></svg></span><span class="eq dim">7 × 8 = 56</span><em>0</em></div></div></div>
+   <div><h4>Typography</h4><p><b>Atkinson Hyperlegible</b>, from the Braille Institute, drawn so look-alike characters (1 and 7, 6 and 8, 0 and O) never blur. Bold 68 px problems, 44 px answer digits, 15 px body. Use tabular figures (the Next cut has them) for timers and lists.</p></div>
+   <div><h4>Shape language</h4><p>Squares on a 14 px grid. 6 px corners, 1.5 px pencil-weight outlines, no shadows anywhere. Controls read as boxed cells on the page; the primary button is the only solid fill.</p></div>
+   <div><h4>Motion and feedback</h4><p>Right: a check draws itself in 250 ms and the problem moves up one line. Wrong: one soft strike through the child's answer, the correct fact written beside it, and −1 shown quietly in the score. The timer is a shortening pencil line that never turns red.</p></div>
+  </div>
+ </div>
+</section>
+<section class="dir bandB" aria-labelledby="hB">
+ <div class="wrap">
+  <header class="dir-head"><span class="tags"><span class="tag">Theme B</span></span><h2 id="hB" class="dname nB">Cairn</h2><p class="mood">Smooth river stones and lichen: tactile, rounded, unhurried.</p></header>
+  <div class="phones"><figure class="shot"><div class="phone"><div class="screen B parent"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<div class="b-top"><span class="b-iconbtn"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg></span><div><h3 class="b-title">New game</h3><p class="b-sub">For Maya</p></div></div>
+<div class="b-modes">
+ <div class="b-mode"><svg class="ic " width="26" height="26" aria-hidden="true"><use href="#i-stopwatch"/></svg><b>Sprint</b></div>
+ <div class="b-mode on"><svg class="ic " width="26" height="26" aria-hidden="true"><use href="#i-hourglass"/></svg><b>Countdown</b></div>
+ <div class="b-mode"><svg class="ic " width="26" height="26" aria-hidden="true"><use href="#i-versus"/></svg><b>Versus</b></div>
+</div>
+<p class="b-note">20 problems. Each one has a few seconds before it moves on.</p>
+<div class="b-card">
+ <div class="b-row"><span>Seconds per problem</span><b>5 s</b></div>
+ <div class="b-slider"><div class="b-track"><i style="width:16.7%"></i></div><span class="b-thumb" style="left:16.7%"></span></div>
+ <div class="b-scale"><span>2 s</span><span>20 s</span></div>
+ <div class="b-row sep"><span>Problems</span><b>20</b></div>
+ <div class="b-row sep stack"><span>Scoring</span><span class="b-chips"><em>Right +3</em><em>Skip 0</em><em>Wrong −1</em></span></div>
+</div>
+<span class="b-primary">Start Countdown</span>
+</div><div class="homebar"></div></div></div><figcaption>Parent setup, Countdown chosen</figcaption></figure><figure class="shot"><div class="phone"><div class="screen B"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<div class="b-hud">
+ <span class="b-iconbtn" aria-label="Pause"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-pause"/></svg></span>
+ <span class="b-count">Problem 8 of 20</span>
+ <div class="b-score"><b>18</b><span>points</span></div>
+</div>
+<div class="b-path"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="cur"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+<div class="b-stone"><div class="b-problem">9 + 6</div><div class="b-slot">15<i></i></div></div>
+<div class="b-timerow"><div class="b-secs" aria-label="3 seconds left"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></div><span class="b-skip">Skip <svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-skip"/></svg></span></div>
+<div class="b-keys"><span class="b-key">1</span><span class="b-key">2</span><span class="b-key">3</span><span class="b-key">4</span><span class="b-key">5</span><span class="b-key">6</span><span class="b-key">7</span><span class="b-key">8</span><span class="b-key">9</span><span class="b-key fn" aria-label="Delete"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></span><span class="b-key">0</span><span class="b-key enter " aria-label="Enter"><svg class="ic " width="26" height="26" aria-hidden="true"><use href="#i-check"/></svg></span></div>
+</div><div class="homebar"></div></div></div><figcaption>Play, Countdown</figcaption></figure><figure class="shot"><div class="phone"><div class="screen B"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<p class="b-kicker">All 20 done</p>
+<div class="b-res">
+ <div class="b-big"><b>40</b><span>points</span></div>
+ <div class="b-record"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-cairn"/></svg><b>New record</b><span>Best was 37</span></div>
+</div>
+<div class="b-counts">
+ <div><span class="ok"><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg></span><b>14</b><em>right</em></div>
+ <div><span class="sk"><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-skip"/></svg></span><b>4</b><em>skipped</em></div>
+ <div><span class="no"><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-cross"/></svg></span><b>2</b><em>wrong</em></div>
+</div>
+<div class="b-panel">
+<p class="b-h">Seconds per problem</p>
+<svg class="chart" viewBox="0 0 248 88" width="248" height="88" role="img" aria-label="Seconds per problem histogram"><line x1="0" x2="248" y1="71.5" y2="71.5" stroke="#CFCBC2" stroke-width="1"/><path d="M10.3 71.0V66.3Q10.3 61.7 15.0 61.7H29.7Q34.3 61.7 34.3 66.3V71.0Z" fill="#5A6948"/><text x="22.3" y="57.7" text-anchor="middle" class="vlab sm">1</text><text x="22.3" y="85" text-anchor="middle" class="tick">0–1</text><path d="M51.0 71.0V31.3Q51.0 24.3 58.0 24.3H68.0Q75.0 24.3 75.0 31.3V71.0Z" fill="#5A6948"/><text x="63.0" y="20.3" text-anchor="middle" class="vlab sm">5</text><text x="63.0" y="85" text-anchor="middle" class="tick">1–2</text><path d="M91.7 71.0V22.0Q91.7 15.0 98.7 15.0H108.7Q115.7 15.0 115.7 22.0V71.0Z" fill="#5A6948"/><text x="103.7" y="11.0" text-anchor="middle" class="vlab sm">6</text><text x="103.7" y="85" text-anchor="middle" class="tick">2–3</text><path d="M132.3 71.0V50.0Q132.3 43.0 139.3 43.0H149.3Q156.3 43.0 156.3 50.0V71.0Z" fill="#5A6948"/><text x="144.3" y="39.0" text-anchor="middle" class="vlab sm">3</text><text x="144.3" y="85" text-anchor="middle" class="tick">3–4</text><path d="M173.0 71.0V59.3Q173.0 52.3 180.0 52.3H190.0Q197.0 52.3 197.0 59.3V71.0Z" fill="#5A6948"/><text x="185.0" y="48.3" text-anchor="middle" class="vlab sm">2</text><text x="185.0" y="85" text-anchor="middle" class="tick">4–5</text><path d="M213.7 71.0V50.0Q213.7 43.0 220.7 43.0H230.7Q237.7 43.0 237.7 50.0V71.0Z" fill="#797368"/><text x="225.7" y="39.0" text-anchor="middle" class="vlab sm">3</text><text x="225.7" y="85" text-anchor="middle" class="tick">out</text></svg>
+</div>
+<div class="b-panel fade">
+<p class="b-h">Slowest problems</p>
+<ol class="b-slow">
+ <li><span class="p">7 × 8</span><span class="tt">ran out</span><span class="sk"><svg class="ic " width="16" height="16" aria-hidden="true"><use href="#i-skip"/></svg></span></li>
+ <li><span class="p">12 − 5</span><span class="tt">ran out</span><span class="sk"><svg class="ic " width="16" height="16" aria-hidden="true"><use href="#i-skip"/></svg></span></li>
+ <li><span class="p">8 + 7</span><span class="tt">4.8 s</span><span class="ok"><svg class="ic " width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg></span></li>
+ <li><span class="p">54 ÷ 6</span><span class="tt">4.6 s</span><span class="no"><svg class="ic " width="16" height="16" aria-hidden="true"><use href="#i-cross"/></svg></span></li>
+</ol>
+</div>
+</div><div class="homebar"></div></div></div><figcaption>Results</figcaption></figure><figure class="shot"><div class="phone"><div class="screen B"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<h3 class="b-title">Progress</h3>
+<div class="b-seg"><span>Sprint</span><span class="on">Countdown</span><span>Versus</span></div>
+<div class="b-panel">
+<p class="b-h">Points per game <span>last 10</span></p>
+<svg class="chart" viewBox="0 0 236 120" width="236" height="120" role="img" aria-label="Points per game: 23, 26, 27, 30, 33, 29, 34, 36, 37, 40"><line x1="24" x2="232" y1="100.0" y2="100.0" stroke="#CFCBC2" stroke-width="1"/><text x="17" y="103.5" text-anchor="end" class="tick">0</text><line x1="24" x2="232" y1="72.0" y2="72.0" stroke="#CFCBC2" stroke-width="1"/><text x="17" y="75.5" text-anchor="end" class="tick">20</text><line x1="24" x2="232" y1="44.0" y2="44.0" stroke="#CFCBC2" stroke-width="1"/><text x="17" y="47.5" text-anchor="end" class="tick">40</text><line x1="24" x2="232" y1="16.0" y2="16.0" stroke="#CFCBC2" stroke-width="1"/><text x="17" y="19.5" text-anchor="end" class="tick">60</text><path d="M24.0 67.8 L45.6 63.6 L67.1 62.2 L88.7 58.0 L110.2 53.8 L131.8 59.4 L153.3 52.4 L174.9 49.6 L196.4 48.2 L218.0 44.0 L218.0 100.0 L24.0 100.0Z" fill="#6F7E5E" opacity=".16"/><path d="M24.0 67.8 L45.6 63.6 L67.1 62.2 L88.7 58.0 L110.2 53.8 L131.8 59.4 L153.3 52.4 L174.9 49.6 L196.4 48.2 L218.0 44.0" fill="none" stroke="#5A6948" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24.0" cy="67.8" r="4" fill="#5A6948" stroke="#EEECE7" stroke-width="2"/><circle cx="45.6" cy="63.6" r="4" fill="#5A6948" stroke="#EEECE7" stroke-width="2"/><circle cx="67.1" cy="62.2" r="4" fill="#5A6948" stroke="#EEECE7" stroke-width="2"/><circle cx="88.7" cy="58.0" r="4" fill="#5A6948" stroke="#EEECE7" stroke-width="2"/><circle cx="110.2" cy="53.8" r="4" fill="#5A6948" stroke="#EEECE7" stroke-width="2"/><circle cx="131.8" cy="59.4" r="4" fill="#5A6948" stroke="#EEECE7" stroke-width="2"/><circle cx="153.3" cy="52.4" r="4" fill="#5A6948" stroke="#EEECE7" stroke-width="2"/><circle cx="174.9" cy="49.6" r="4" fill="#5A6948" stroke="#EEECE7" stroke-width="2"/><circle cx="196.4" cy="48.2" r="4" fill="#5A6948" stroke="#EEECE7" stroke-width="2"/><circle cx="218.0" cy="44.0" r="5.5" fill="#5A6948" stroke="#EEECE7" stroke-width="2"/><text x="209.0" y="41.0" text-anchor="end" class="vlab">40</text><text x="24.0" y="116" text-anchor="start" class="tick">Oct 24</text><text x="224.0" y="116" text-anchor="end" class="tick">Today</text></svg>
+</div>
+<div class="b-panel">
+<p class="b-h">Right, skipped and wrong</p>
+<svg class="chart" viewBox="0 0 236 154" width="236" height="154" role="img" aria-label="Right, skipped and wrong for the last 7 games"><defs><pattern id="hBr" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)"><rect width="4" height="4" fill="#8A5A64"/><rect width="1.3" height="4" fill="#EEECE7" opacity=".6"/></pattern></defs><text x="0" y="15.5" class="tick">Nov 21</text><rect x="46.0" y="4.5" width="100.3" height="13" fill="#4E6A49"/><rect x="148.3" y="4.5" width="53.8" height="13" fill="#797368"/><path d="M204.1 4.5H224.0Q230.0 4.5 230.0 10.5V11.5Q230.0 17.5 224.0 17.5H204.1Z" fill="url(#hBr)"/><text x="0" y="37.5" class="tick">Nov 23</text><rect x="46.0" y="26.5" width="109.6" height="13" fill="#4E6A49"/><rect x="157.6" y="26.5" width="44.5" height="13" fill="#797368"/><path d="M204.1 26.5H224.0Q230.0 26.5 230.0 32.5V33.5Q230.0 39.5 224.0 39.5H204.1Z" fill="url(#hBr)"/><text x="0" y="59.5" class="tick">Nov 26</text><rect x="46.0" y="48.5" width="100.3" height="13" fill="#4E6A49"/><rect x="148.3" y="48.5" width="44.5" height="13" fill="#797368"/><path d="M194.8 48.5H224.0Q230.0 48.5 230.0 54.5V55.5Q230.0 61.5 224.0 61.5H194.8Z" fill="url(#hBr)"/><text x="0" y="81.5" class="tick">Nov 28</text><rect x="46.0" y="70.5" width="109.6" height="13" fill="#4E6A49"/><rect x="157.6" y="70.5" width="53.8" height="13" fill="#797368"/><path d="M213.4 70.5H224.0Q230.0 70.5 230.0 76.5V77.5Q230.0 83.5 224.0 83.5H213.4Z" fill="url(#hBr)"/><text x="0" y="103.5" class="tick">Dec 1</text><rect x="46.0" y="92.5" width="118.9" height="13" fill="#4E6A49"/><rect x="166.9" y="92.5" width="35.2" height="13" fill="#797368"/><path d="M204.1 92.5H224.0Q230.0 92.5 230.0 98.5V99.5Q230.0 105.5 224.0 105.5H204.1Z" fill="url(#hBr)"/><text x="0" y="125.5" class="tick">Dec 3</text><rect x="46.0" y="114.5" width="118.9" height="13" fill="#4E6A49"/><rect x="166.9" y="114.5" width="44.5" height="13" fill="#797368"/><path d="M213.4 114.5H224.0Q230.0 114.5 230.0 120.5V121.5Q230.0 127.5 224.0 127.5H213.4Z" fill="url(#hBr)"/><text x="0" y="147.5" class="tick">Today</text><rect x="46.0" y="136.5" width="128.2" height="13" fill="#4E6A49"/><rect x="176.2" y="136.5" width="35.2" height="13" fill="#797368"/><path d="M213.4 136.5H224.0Q230.0 136.5 230.0 142.5V143.5Q230.0 149.5 224.0 149.5H213.4Z" fill="url(#hBr)"/></svg>
+<div class="b-legend"><span><i class="lg ok"></i><svg class="ic " width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg>Right</span><span><i class="lg sk"></i><svg class="ic " width="14" height="14" aria-hidden="true"><use href="#i-skip"/></svg>Skipped</span><span><i class="lg no"></i><svg class="ic " width="14" height="14" aria-hidden="true"><use href="#i-cross"/></svg>Wrong</span></div>
+</div>
+</div><div class="homebar"></div></div></div><figcaption>History</figcaption></figure><figure class="shot"><div class="phone"><div class="screen B hmB"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<h3 class="b-title">Fact map</h3>
+<div class="b-tabs"><span>+</span><span>−</span><span class="on">×</span><span>÷</span></div>
+<div class="b-hmcard"><div class="hm" role="img" aria-label="Multiplication fact map, 13 by 13"><b class="hk">×</b><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>10</b><b>11</b><b>12</b><b>0</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><b>1</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l5"></i><b>2</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l3"></i><b>3</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><b>4</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l2"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><b>5</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><b>6</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l2"></i><i class="hc l1"></i><i class="hc w"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l1"></i><b>7</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l2"></i><i class="hc l2"></i><i class="hc l2"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc w sel"></i><i class="hc l2"></i><i class="hc l5"></i><i class="hc l3"></i><i class="hc l1"></i><b>8</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l2"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l2"></i><i class="hc l1"></i><i class="hc w"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc w"></i><b>9</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc w"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc n"></i><b>10</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><b>11</b><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc n"></i><b>12</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l1"></i><i class="hc w"></i><i class="hc l2"></i><i class="hc n"></i><i class="hc l4"></i><i class="hc n"></i><i class="hc n"></i></div></div>
+<div class="b-hleg"><span>Slower</span><span class="hl-sw"><i class="hc l1"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l5"></i></span><span>Faster</span></div><div class="b-hleg2"><span><i class="hc w"></i>Wrong over 1 in 5</span><span><i class="hc n"></i>Not tried yet</span></div>
+<div class="b-callout"><b>7 × 8 = 56</b><span>Right 6 of 9 tries</span></div>
+</div><div class="homebar"></div></div></div><figcaption>Fact map, × tab</figcaption></figure></div>
+  <div class="swatches"><div class="sw-group"><p class="sw-cap">Core tokens</p><div class="sw-row"><div class="sw"><i style="background:#DCDAD3"></i><b>Background</b><code>#DCDAD3</code></div><div class="sw"><i style="background:#EEECE7"></i><b>Surface</b><code>#EEECE7</code></div><div class="sw"><i style="background:#33322E"></i><b>Text</b><code>#33322E</code></div><div class="sw"><i style="background:#5E5B54"></i><b>Muted text</b><code>#5E5B54</code></div><div class="sw"><i style="background:#7D6A3F"></i><b>Accent</b><code>#7D6A3F</code></div><div class="sw"><i style="background:#4E6A49"></i><b>Correct</b><code>#4E6A49</code></div><div class="sw"><i style="background:#8A5A64"></i><b>Wrong</b><code>#8A5A64</code></div><div class="sw"><i style="background:#6E6A62"></i><b>Skip</b><code>#6E6A62</code></div></div></div><div class="sw-group"><p class="sw-cap">Fact map: slower to faster, then often wrong and not tried</p><div class="sw-row"><div class="sw sm"><i style="background:#9CAA8C"></i><code>#9CAA8C</code></div><div class="sw sm"><i style="background:#869475"></i><code>#869475</code></div><div class="sw sm"><i style="background:#6F7E5E"></i><code>#6F7E5E</code></div><div class="sw sm"><i style="background:#5A6948"></i><code>#5A6948</code></div><div class="sw sm"><i style="background:#455433"></i><code>#455433</code></div><div class="sw sm"><i class="sw-white B"></i><code>#FFFFFF</code></div><div class="sw sm"><i class="sw-none B"></i><code>none</code></div></div></div></div>
+  <div class="details">
+   <p class="lede">Every control is a slightly irregular stone, raised where it can be pressed and hollowed where an answer goes. Time is counted in pebbles (a path of 20 problems, five seconds as five stones), so it is something to see rather than a ticking number. Warm stone grey keeps the palette soft without drifting into beige.</p>
+   <div><h4>Answer feedback</h4><div class="fb fbB"><div class="fbt"><span class="ok"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span><span class="eq">9 + 6 = 15</span><em>+3</em></div><div class="fbt"><span class="no"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-cross"/></svg></span><span class="eq">9 + 6 = <s>14</s> 15</span><em>−1</em></div><div class="fbt"><span class="sk"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-skip"/></svg></span><span class="eq dim">9 + 6 = 15</span><em>0</em></div></div></div>
+   <div><h4>Typography</h4><p><b>Nunito</b>, a rounded sans, at 800 to 900 for numerals so digits feel like solid shapes, and 600 to 700 for text. 56 px problems, 38 px answers, 15 px body. Tabular figures on for scores and times.</p></div>
+   <div><h4>Shape language</h4><p>Pebble radii, each key a little different. Soft two-layer shadows for stones that can be pressed, inset shadows for answer slots and for facts not tried yet. No hard outlines except focus rings.</p></div>
+   <div><h4>Motion and feedback</h4><p>Keys sink 2 px on press. Right: a pebble settles onto the path with a slow ease-out, no bounce. Wrong: the stone nods once (4 px, 200 ms), then the correct answer appears engraved below. Seconds drain one stone at a time.</p></div>
+  </div>
+ </div>
+</section>
+<section class="dir bandC" aria-labelledby="hC">
+ <div class="wrap">
+  <header class="dir-head"><span class="tags"><span class="tag">Theme C</span><span class="tag solid">Dark</span></span><h2 id="hC" class="dname nC">Lantern Hour</h2><p class="mood">The hush after sunset: blue-grey dusk, with lantern light only where it matters.</p></header>
+  <div class="phones"><figure class="shot"><div class="phone"><div class="screen C"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<div class="c-top"><span class="c-iconbtn"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg></span><div><h3 class="c-title">New game</h3><p class="c-sub">For Maya</p></div></div>
+<div class="c-modes">
+ <div class="c-mode"><span class="c-mi"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-stopwatch"/></svg></span><div><b>Sprint</b><span>Most answers in a set time</span></div></div>
+ <div class="c-mode"><span class="c-mi"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-hourglass"/></svg></span><div><b>Countdown</b><span>20 timed problems</span></div></div>
+ <div class="c-mode on"><span class="c-mi"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-owl"/></svg></span><div><b>Versus</b><span>Race Owl for 5 minutes</span></div></div>
+</div>
+<div class="c-row"><span>Length</span><b>5 min</b></div>
+<p class="c-label">How quick is Owl?</p>
+<div class="c-chips"><span>Easy</span><span class="on">Medium</span><span>Hard</span><span>Custom</span></div>
+<p class="c-hint"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-owl"/></svg>Owl takes about 4 s, right 8 in 10.</p>
+<span class="c-primary">Start Versus</span>
+</div><div class="homebar"></div></div></div><figcaption>Parent setup, Versus chosen</figcaption></figure><figure class="shot"><div class="phone"><div class="screen C"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<div class="c-vs">
+ <div class="c-side lead"><span><svg class="ic " width="15" height="15" aria-hidden="true"><use href="#i-person"/></svg>You</span><b>24</b></div>
+ <div class="c-clock" aria-label="3:42 left, tap to pause"><svg class="c-ring" width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="27" fill="none" stroke="#4D556B" stroke-width="3"/><circle cx="31" cy="31" r="27" fill="none" stroke="#D8B57A" stroke-width="3" stroke-linecap="round" stroke-dasharray="125.5 169.6" transform="rotate(-90 31 31)"/></svg><b>3:42</b><em><svg class="ic " width="12" height="12" aria-hidden="true"><use href="#i-pause"/></svg></em></div>
+ <div class="c-side"><span><svg class="ic " width="15" height="15" aria-hidden="true"><use href="#i-owl"/></svg>Owl</span><b>21</b></div>
+</div>
+<div class="c-problem">56 ÷ 8</div>
+<div class="c-answer">7<i></i></div>
+<div class="c-skiprow"><span class="c-skip">Skip <svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-skip"/></svg></span></div>
+<div class="c-keys"><span class="c-key">1</span><span class="c-key">2</span><span class="c-key">3</span><span class="c-key">4</span><span class="c-key">5</span><span class="c-key">6</span><span class="c-key">7</span><span class="c-key">8</span><span class="c-key">9</span><span class="c-key fn" aria-label="Delete"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></span><span class="c-key">0</span><span class="c-key enter " aria-label="Enter"><svg class="ic " width="26" height="26" aria-hidden="true"><use href="#i-check"/></svg></span></div>
+</div><div class="homebar"></div></div></div><figcaption>Play, Versus with Owl</figcaption></figure><figure class="shot"><div class="phone"><div class="screen C"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<p class="c-kicker">You won</p>
+<div class="c-final">
+ <div class="lead"><span><svg class="ic " width="15" height="15" aria-hidden="true"><use href="#i-person"/></svg>You</span><b>47</b></div>
+ <div><span><svg class="ic " width="15" height="15" aria-hidden="true"><use href="#i-owl"/></svg>Owl</span><b>39</b></div>
+</div>
+<div class="c-record"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg><b>New record</b><span>Best was 43</span></div>
+<div class="c-counts">
+ <div><span class="ok"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span><b>17</b><em>right</em></div>
+ <div><span class="sk"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-skip"/></svg></span><b>1</b><em>skipped</em></div>
+ <div><span class="no"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-cross"/></svg></span><b>4</b><em>wrong</em></div>
+</div>
+<p class="c-h">Seconds per problem</p>
+<svg class="chart" viewBox="0 0 252 88" width="252" height="88" role="img" aria-label="Seconds per problem histogram"><line x1="0" x2="252" y1="71.5" y2="71.5" stroke="#3C4356" stroke-width="1"/><path d="M14.8 71.0V55.0Q14.8 43.0 26.8 43.0H26.8Q38.8 43.0 38.8 55.0V71.0Z" fill="#AA926A"/><text x="26.8" y="39.0" text-anchor="middle" class="vlab sm">4</text><text x="26.8" y="85" text-anchor="middle" class="tick">0–2</text><path d="M64.4 71.0V27.0Q64.4 15.0 76.4 15.0H76.4Q88.4 15.0 88.4 27.0V71.0Z" fill="#AA926A"/><text x="76.4" y="11.0" text-anchor="middle" class="vlab sm">8</text><text x="76.4" y="85" text-anchor="middle" class="tick">2–4</text><path d="M114.0 71.0V48.0Q114.0 36.0 126.0 36.0H126.0Q138.0 36.0 138.0 48.0V71.0Z" fill="#AA926A"/><text x="126.0" y="32.0" text-anchor="middle" class="vlab sm">5</text><text x="126.0" y="85" text-anchor="middle" class="tick">4–6</text><path d="M163.6 71.0V60.5Q163.6 50.0 174.1 50.0H177.1Q187.6 50.0 187.6 60.5V71.0Z" fill="#AA926A"/><text x="175.6" y="46.0" text-anchor="middle" class="vlab sm">3</text><text x="175.6" y="85" text-anchor="middle" class="tick">6–8</text><path d="M213.2 71.0V64.0Q213.2 57.0 220.2 57.0H230.2Q237.2 57.0 237.2 64.0V71.0Z" fill="#AA926A"/><text x="225.2" y="53.0" text-anchor="middle" class="vlab sm">2</text><text x="225.2" y="85" text-anchor="middle" class="tick">8+</text></svg>
+<p class="c-h">Slowest problems</p>
+<ol class="c-slow fade">
+ <li><span class="p">7 × 8</span><span class="tt">9.1 s</span><span class="no"><svg class="ic " width="16" height="16" aria-hidden="true"><use href="#i-cross"/></svg></span></li>
+ <li><span class="p">63 ÷ 9</span><span class="tt">8.4 s</span><span class="ok"><svg class="ic " width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg></span></li>
+ <li><span class="p">12 − 7</span><span class="tt">7.2 s</span><span class="ok"><svg class="ic " width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg></span></li>
+</ol>
+</div><div class="homebar"></div></div></div><figcaption>Results</figcaption></figure><figure class="shot"><div class="phone"><div class="screen C"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<h3 class="c-title">Progress</h3>
+<div class="c-seg"><span>Sprint</span><span>Countdown</span><span class="on">Versus</span></div>
+<p class="c-h">Points per game <span>last 10</span></p>
+<svg class="chart" viewBox="0 0 252 150" width="252" height="150" role="img" aria-label="Points per game: 29, 31, 27, 35, 39, 34, 41, 39, 43, 47"><line x1="24" x2="248" y1="130.0" y2="130.0" stroke="#3C4356" stroke-width="1"/><text x="17" y="133.5" text-anchor="end" class="tick">0</text><line x1="24" x2="248" y1="92.0" y2="92.0" stroke="#3C4356" stroke-width="1"/><text x="17" y="95.5" text-anchor="end" class="tick">20</text><line x1="24" x2="248" y1="54.0" y2="54.0" stroke="#3C4356" stroke-width="1"/><text x="17" y="57.5" text-anchor="end" class="tick">40</text><line x1="24" x2="248" y1="16.0" y2="16.0" stroke="#3C4356" stroke-width="1"/><text x="17" y="19.5" text-anchor="end" class="tick">60</text><path d="M24.0 74.9 L47.3 71.1 L70.7 78.7 L94.0 63.5 L117.3 55.9 L140.7 65.4 L164.0 52.1 L187.3 55.9 L210.7 48.3 L234.0 40.7" fill="none" stroke="#D8B57A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24.0" cy="74.9" r="4" fill="#D8B57A" stroke="#262B38" stroke-width="2"/><circle cx="47.3" cy="71.1" r="4" fill="#D8B57A" stroke="#262B38" stroke-width="2"/><circle cx="70.7" cy="78.7" r="4" fill="#D8B57A" stroke="#262B38" stroke-width="2"/><circle cx="94.0" cy="63.5" r="4" fill="#D8B57A" stroke="#262B38" stroke-width="2"/><circle cx="117.3" cy="55.9" r="4" fill="#D8B57A" stroke="#262B38" stroke-width="2"/><circle cx="140.7" cy="65.4" r="4" fill="#D8B57A" stroke="#262B38" stroke-width="2"/><circle cx="164.0" cy="52.1" r="4" fill="#D8B57A" stroke="#262B38" stroke-width="2"/><circle cx="187.3" cy="55.9" r="4" fill="#D8B57A" stroke="#262B38" stroke-width="2"/><circle cx="210.7" cy="48.3" r="4" fill="#D8B57A" stroke="#262B38" stroke-width="2"/><circle cx="234.0" cy="40.7" r="5.5" fill="#D8B57A" stroke="#262B38" stroke-width="2"/><text x="225.0" y="37.7" text-anchor="end" class="vlab">47</text><text x="24.0" y="146" text-anchor="start" class="tick">Oct 24</text><text x="240.0" y="146" text-anchor="end" class="tick">Today</text></svg>
+<p class="c-h">Right, skipped and wrong <span>last 8</span></p>
+<svg class="chart" viewBox="0 0 252 140" width="252" height="140" role="img" aria-label="Right, skipped and wrong for the last 8 games"><defs><pattern id="hCs" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)"><rect width="4" height="4" fill="#D9A0A0"/><rect width="1.3" height="4" fill="#262B38" opacity=".6"/></pattern></defs><line x1="24" x2="252" y1="122.0" y2="122.0" stroke="#3C4356" stroke-width="1"/><text x="17" y="125.5" text-anchor="end" class="tick">0</text><line x1="24" x2="252" y1="75.6" y2="75.6" stroke="#3C4356" stroke-width="1"/><text x="17" y="79.1" text-anchor="end" class="tick">10</text><line x1="24" x2="252" y1="29.2" y2="29.2" stroke="#3C4356" stroke-width="1"/><text x="17" y="32.7" text-anchor="end" class="tick">20</text><rect x="29.9" y="75.6" width="16.2" height="46.4" fill="#8FC1AE"/><rect x="29.9" y="57.0" width="16.2" height="16.6" fill="#7A8296"/><path d="M29.9 55.0V47.1Q29.9 43.1 33.9 43.1H42.1Q46.1 43.1 46.1 47.1V55.0Z" fill="url(#hCs)"/><rect x="57.9" y="61.7" width="16.2" height="60.3" fill="#8FC1AE"/><rect x="57.9" y="52.4" width="16.2" height="7.3" fill="#7A8296"/><path d="M57.9 50.4V37.8Q57.9 33.8 61.9 33.8H70.1Q74.1 33.8 74.1 37.8V50.4Z" fill="url(#hCs)"/><rect x="85.9" y="57.0" width="16.2" height="65.0" fill="#8FC1AE"/><rect x="85.9" y="43.1" width="16.2" height="11.9" fill="#7A8296"/><path d="M85.9 41.1V33.2Q85.9 29.2 89.9 29.2H98.1Q102.1 29.2 102.1 33.2V41.1Z" fill="url(#hCs)"/><rect x="113.9" y="61.7" width="16.2" height="60.3" fill="#8FC1AE"/><rect x="113.9" y="57.0" width="16.2" height="2.6" fill="#7A8296"/><path d="M113.9 55.0V37.8Q113.9 33.8 117.9 33.8H126.1Q130.1 33.8 130.1 37.8V55.0Z" fill="url(#hCs)"/><rect x="141.9" y="52.4" width="16.2" height="69.6" fill="#8FC1AE"/><rect x="141.9" y="43.1" width="16.2" height="7.3" fill="#7A8296"/><path d="M141.9 41.1V28.6Q141.9 24.6 145.9 24.6H154.1Q158.1 24.6 158.1 28.6V41.1Z" fill="url(#hCs)"/><rect x="169.9" y="57.0" width="16.2" height="65.0" fill="#8FC1AE"/><rect x="169.9" y="43.1" width="16.2" height="11.9" fill="#7A8296"/><path d="M169.9 41.1V33.2Q169.9 29.2 173.9 29.2H182.1Q186.1 29.2 186.1 33.2V41.1Z" fill="url(#hCs)"/><rect x="197.9" y="47.8" width="16.2" height="74.2" fill="#8FC1AE"/><rect x="197.9" y="43.1" width="16.2" height="2.6" fill="#7A8296"/><path d="M197.9 41.1V23.9Q197.9 19.9 201.9 19.9H210.1Q214.1 19.9 214.1 23.9V41.1Z" fill="url(#hCs)"/><rect x="225.9" y="43.1" width="16.2" height="78.9" fill="#8FC1AE"/><rect x="225.9" y="38.5" width="16.2" height="2.6" fill="#7A8296"/><path d="M225.9 36.5V23.9Q225.9 19.9 229.9 19.9H238.1Q242.1 19.9 242.1 23.9V36.5Z" fill="url(#hCs)"/><text x="38.0" y="136" text-anchor="middle" class="tick">Nov 9</text><text x="234.0" y="136" text-anchor="middle" class="tick">Today</text></svg>
+<div class="c-legend"><span><i class="lg ok"></i><svg class="ic " width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg>Right</span><span><i class="lg sk"></i><svg class="ic " width="14" height="14" aria-hidden="true"><use href="#i-skip"/></svg>Skipped</span><span><i class="lg no"></i><svg class="ic " width="14" height="14" aria-hidden="true"><use href="#i-cross"/></svg>Wrong</span></div>
+</div><div class="homebar"></div></div></div><figcaption>History</figcaption></figure><figure class="shot"><div class="phone"><div class="screen C hmC"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<h3 class="c-title">Fact map</h3>
+<div class="c-tabs"><span>+</span><span>−</span><span class="on">×</span><span>÷</span></div>
+<div class="hm" role="img" aria-label="Multiplication fact map, 13 by 13"><b class="hk">×</b><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>10</b><b>11</b><b>12</b><b>0</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><b>1</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l5"></i><b>2</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l3"></i><b>3</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><b>4</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l2"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><b>5</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><b>6</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l2"></i><i class="hc l1"></i><i class="hc w"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l1"></i><b>7</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l2"></i><i class="hc l2"></i><i class="hc l2"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc w sel"></i><i class="hc l2"></i><i class="hc l5"></i><i class="hc l3"></i><i class="hc l1"></i><b>8</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l2"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l2"></i><i class="hc l1"></i><i class="hc w"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc w"></i><b>9</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc w"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc n"></i><b>10</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><b>11</b><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc n"></i><b>12</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l1"></i><i class="hc w"></i><i class="hc l2"></i><i class="hc n"></i><i class="hc l4"></i><i class="hc n"></i><i class="hc n"></i></div>
+<div class="c-hleg"><span>Slower</span><span class="hl-sw"><i class="hc l1"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l5"></i></span><span>Faster</span></div><div class="c-hleg2"><span><i class="hc w"></i>Wrong over 1 in 5</span><span><i class="hc n"></i>Not tried yet</span></div>
+<div class="c-callout"><b>7 × 8 = 56</b><span>Right 6 of 9 tries</span></div>
+</div><div class="homebar"></div></div></div><figcaption>Fact map, × tab</figcaption></figure></div>
+  <div class="swatches"><div class="sw-group"><p class="sw-cap">Core tokens</p><div class="sw-row"><div class="sw"><i style="background:#262B38"></i><b>Background</b><code>#262B38</code></div><div class="sw"><i style="background:#313849"></i><b>Surface</b><code>#313849</code></div><div class="sw"><i style="background:#E9E5DA"></i><b>Text</b><code>#E9E5DA</code></div><div class="sw"><i style="background:#A9AFBD"></i><b>Muted text</b><code>#A9AFBD</code></div><div class="sw"><i style="background:#D8B57A"></i><b>Accent</b><code>#D8B57A</code></div><div class="sw"><i style="background:#8FC1AE"></i><b>Correct</b><code>#8FC1AE</code></div><div class="sw"><i style="background:#D9A0A0"></i><b>Wrong</b><code>#D9A0A0</code></div><div class="sw"><i style="background:#9AA1B2"></i><b>Skip</b><code>#9AA1B2</code></div></div></div><div class="sw-group"><p class="sw-cap">Fact map: slower to faster, then often wrong and not tried</p><div class="sw-row"><div class="sw sm"><i style="background:#6A5B44"></i><code>#6A5B44</code></div><div class="sw sm"><i style="background:#7E6D50"></i><code>#7E6D50</code></div><div class="sw sm"><i style="background:#947F5D"></i><code>#947F5D</code></div><div class="sw sm"><i style="background:#AA926A"></i><code>#AA926A</code></div><div class="sw sm"><i style="background:#C1A577"></i><code>#C1A577</code></div><div class="sw sm"><i class="sw-white C"></i><code>#FFFFFF</code></div><div class="sw sm"><i class="sw-none C"></i><code>none</code></div></div></div></div>
+  <div class="details">
+   <p class="lede">A dark theme for evening practice that stays well clear of black and neon. Amber marks the one thing to look at: the answer slot, the leader in Versus, the facts the child knows best. The opponent is Owl, a calm night companion rather than a robot to beat.</p>
+   <div><h4>Answer feedback</h4><div class="fb fbC"><div class="fbt"><span class="ok"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span><span class="eq">56 ÷ 8 = 7</span><em>+3</em></div><div class="fbt"><span class="no"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-cross"/></svg></span><span class="eq">56 ÷ 8 = <s>6</s> 7</span><em>−1</em></div><div class="fbt"><span class="sk"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-skip"/></svg></span><span class="eq dim">56 ÷ 8 = 7</span><em>0</em></div></div></div>
+   <div><h4>Typography</h4><p><b>Lexend</b>, designed to ease visual stress while reading: wide letterforms, open spacing. Regular-weight 56 px problems (lighter strokes glare less on dark), 14 px body with a touch of extra tracking. Tabular figures on.</p></div>
+   <div><h4>Shape language</h4><p>Circles and arcs: round keys, pill buttons, a ring timer that wanes like the moon and doubles as the pause button. 1.5 px moonlight outlines on dark surfaces; solid fill only for the main action.</p></div>
+   <div><h4>Motion and feedback</h4><p>Everything cross-fades over 350 to 450 ms; nothing slides, pops or shakes. Right: the answer slot glows up softly. Wrong: the child's answer fades into the correct one over a dusty-rose underline. Owl's score changes by fading, never by jumping.</p></div>
+  </div>
+ </div>
+</section>
+<section class="dir bandD" aria-labelledby="hD">
+ <div class="wrap">
+  <header class="dir-head"><span class="tags"><span class="tag">Theme D</span></span><h2 id="hD" class="dname nD">Sunny Squares</h2><p class="mood">Squared paper on a bright afternoon: rounded, doodled, softly cheerful.</p></header>
+  <div class="phones"><figure class="shot"><div class="phone"><div class="screen D form"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<div class="d-top"><span class="d-iconbtn"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg></span><div><h3 class="d-title">New game</h3><p class="d-sub">For Maya</p></div><svg class="d-cloud" width="46" height="30" aria-hidden="true"><use href="#i-cloud"/></svg></div>
+<p class="d-label">Mode</p>
+<div class="d-modes">
+ <div class="d-mode on"><span class="d-mi"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-stopwatch"/></svg></span><div><b>Sprint</b><span>As many as you can</span></div><span class="d-tick"><svg class="ic " width="15" height="15" aria-hidden="true"><use href="#i-check"/></svg></span></div>
+ <div class="d-mode"><span class="d-mi"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-hourglass"/></svg></span><div><b>Countdown</b><span>20 timed problems</span></div></div>
+ <div class="d-mode"><span class="d-mi"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-versus"/></svg></span><div><b>Versus</b><span>Race the computer</span></div></div>
+</div>
+<p class="d-label">Sprint settings</p>
+<div class="d-row"><span>Length</span><b>5 min</b></div>
+<div class="d-slider"><div class="d-track"><i style="width:28.6%"></i></div><span class="d-thumb" style="left:28.6%"></span></div>
+<div class="d-scale"><span>3 min</span><span>10 min</span></div>
+<div class="d-kv"><span>Problems</span><b>Mixed + − × ÷, 0 to 12</b></div>
+<div class="d-kv"><span>Scoring</span><b>Right +3, skip 0, wrong −1</b></div>
+<span class="d-primary">Start Sprint</span>
+</div><div class="homebar"></div></div></div><figcaption>Parent setup, Sprint chosen</figcaption></figure><figure class="shot"><div class="phone"><div class="screen D paper"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<div class="d-hud">
+ <span class="d-iconbtn" aria-label="Pause"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-pause"/></svg></span>
+ <div class="d-timer"><b>2:14</b><div class="d-tbar"><i style="width:44.7%"></i></div></div>
+ <div class="d-score"><b>27</b><span>points</span></div>
+</div>
+<div class="d-prev">6 × 9 = 54 <span class="ok"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span></div>
+<div class="d-problem">7 × 8</div>
+<div class="d-answer"><span class="d-eq">=</span><span class="d-cell">5</span><span class="d-cell">6</span><span class="d-cell cur"><i></i></span></div>
+<div class="d-skiprow"><span class="d-skip">Skip <svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-skip"/></svg></span></div>
+<div class="d-keys"><span class="d-key">1</span><span class="d-key">2</span><span class="d-key">3</span><span class="d-key">4</span><span class="d-key">5</span><span class="d-key">6</span><span class="d-key">7</span><span class="d-key">8</span><span class="d-key">9</span><span class="d-key fn" aria-label="Delete"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></span><span class="d-key">0</span><span class="d-key enter " aria-label="Enter"><svg class="ic " width="26" height="26" aria-hidden="true"><use href="#i-check"/></svg></span></div>
+</div><div class="homebar"></div></div></div><figcaption>Play, Sprint</figcaption></figure><figure class="shot"><div class="phone"><div class="screen D paper"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<p class="d-kicker">Time's up</p>
+<div class="d-res">
+ <div class="d-points"><span class="d-tape"></span><b>50</b><span>points</span></div>
+ <div class="d-record"><svg class="ic " width="22" height="22" aria-hidden="true"><use href="#i-sparkle"/></svg><div><b>New record</b><span>Best was 41</span></div></div>
+</div>
+<div class="d-counts">
+ <div><span class="ok"><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg></span><b>18</b><em>right</em></div>
+ <div><span class="sk"><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-skip"/></svg></span><b>2</b><em>skipped</em></div>
+ <div><span class="no"><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-cross"/></svg></span><b>4</b><em>wrong</em></div>
+</div>
+<p class="d-h">Seconds per problem</p>
+<svg class="chart" viewBox="0 0 252 88" width="252" height="88" role="img" aria-label="Seconds per problem histogram"><line x1="0" x2="252" y1="71.5" y2="71.5" stroke="#C7D7E1" stroke-width="1"/><path d="M10.7 71.0V54.0Q10.7 47.0 17.7 47.0H27.7Q34.7 47.0 34.7 54.0V71.0Z" fill="#4F7C96"/><text x="22.7" y="43.0" text-anchor="middle" class="vlab sm">3</text><text x="22.7" y="85" text-anchor="middle" class="tick">0–2</text><path d="M52.0 71.0V22.0Q52.0 15.0 59.0 15.0H69.0Q76.0 15.0 76.0 22.0V71.0Z" fill="#4F7C96"/><text x="64.0" y="11.0" text-anchor="middle" class="vlab sm">7</text><text x="64.0" y="85" text-anchor="middle" class="tick">2–4</text><path d="M93.3 71.0V30.0Q93.3 23.0 100.3 23.0H110.3Q117.3 23.0 117.3 30.0V71.0Z" fill="#4F7C96"/><text x="105.3" y="19.0" text-anchor="middle" class="vlab sm">6</text><text x="105.3" y="85" text-anchor="middle" class="tick">4–6</text><path d="M134.7 71.0V46.0Q134.7 39.0 141.7 39.0H151.7Q158.7 39.0 158.7 46.0V71.0Z" fill="#4F7C96"/><text x="146.7" y="35.0" text-anchor="middle" class="vlab sm">4</text><text x="146.7" y="85" text-anchor="middle" class="tick">6–8</text><path d="M176.0 71.0V62.0Q176.0 55.0 183.0 55.0H193.0Q200.0 55.0 200.0 62.0V71.0Z" fill="#4F7C96"/><text x="188.0" y="51.0" text-anchor="middle" class="vlab sm">2</text><text x="188.0" y="85" text-anchor="middle" class="tick">8–10</text><path d="M217.3 71.0V62.0Q217.3 55.0 224.3 55.0H234.3Q241.3 55.0 241.3 62.0V71.0Z" fill="#4F7C96"/><text x="229.3" y="51.0" text-anchor="middle" class="vlab sm">2</text><text x="229.3" y="85" text-anchor="middle" class="tick">10+</text></svg>
+<p class="d-h">Slowest problems</p>
+<ol class="d-slow fade">
+ <li><span class="p">7 × 8</span><span class="bar"><i style="width:100%"></i></span><span class="tt">9.4 s</span><span class="no"><svg class="ic " width="16" height="16" aria-hidden="true"><use href="#i-cross"/></svg></span></li>
+ <li><span class="p">12 × 7</span><span class="bar"><i style="width:94%"></i></span><span class="tt">8.8 s</span><span class="ok"><svg class="ic " width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg></span></li>
+ <li><span class="p">6 × 8</span><span class="bar"><i style="width:86%"></i></span><span class="tt">8.1 s</span><span class="no"><svg class="ic " width="16" height="16" aria-hidden="true"><use href="#i-cross"/></svg></span></li>
+ <li><span class="p">63 ÷ 9</span><span class="bar"><i style="width:80%"></i></span><span class="tt">7.5 s</span><span class="ok"><svg class="ic " width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg></span></li>
+</ol>
+</div><div class="homebar"></div></div></div><figcaption>Results</figcaption></figure><figure class="shot"><div class="phone"><div class="screen D form"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<h3 class="d-title">Progress</h3>
+<div class="d-seg"><span class="on">Sprint</span><span>Countdown</span><span>Versus</span></div>
+<div class="d-card">
+<p class="d-h first">Points per game <span>last 10 Sprints</span></p>
+<svg class="chart" viewBox="0 0 226 128" width="226" height="128" role="img" aria-label="Points per game: 20, 24, 22, 29, 27, 32, 36, 34, 41, 50"><line x1="24" x2="222" y1="108.0" y2="108.0" stroke="#C7D7E1" stroke-width="1"/><text x="17" y="111.5" text-anchor="end" class="tick">0</text><line x1="24" x2="222" y1="77.3" y2="77.3" stroke="#C7D7E1" stroke-width="1"/><text x="17" y="80.8" text-anchor="end" class="tick">20</text><line x1="24" x2="222" y1="46.7" y2="46.7" stroke="#C7D7E1" stroke-width="1"/><text x="17" y="50.2" text-anchor="end" class="tick">40</text><line x1="24" x2="222" y1="16.0" y2="16.0" stroke="#C7D7E1" stroke-width="1"/><text x="17" y="19.5" text-anchor="end" class="tick">60</text><path d="M24.0 77.3 L44.4 71.2 L64.9 74.3 L85.3 63.5 L105.8 66.6 L126.2 58.9 L146.7 52.8 L167.1 55.9 L187.6 45.1 L208.0 31.3" fill="none" stroke="#4F7C96" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24.0" cy="77.3" r="4" fill="#4F7C96" stroke="#FBF7EC" stroke-width="2"/><circle cx="44.4" cy="71.2" r="4" fill="#4F7C96" stroke="#FBF7EC" stroke-width="2"/><circle cx="64.9" cy="74.3" r="4" fill="#4F7C96" stroke="#FBF7EC" stroke-width="2"/><circle cx="85.3" cy="63.5" r="4" fill="#4F7C96" stroke="#FBF7EC" stroke-width="2"/><circle cx="105.8" cy="66.6" r="4" fill="#4F7C96" stroke="#FBF7EC" stroke-width="2"/><circle cx="126.2" cy="58.9" r="4" fill="#4F7C96" stroke="#FBF7EC" stroke-width="2"/><circle cx="146.7" cy="52.8" r="4" fill="#4F7C96" stroke="#FBF7EC" stroke-width="2"/><circle cx="167.1" cy="55.9" r="4" fill="#4F7C96" stroke="#FBF7EC" stroke-width="2"/><circle cx="187.6" cy="45.1" r="4" fill="#4F7C96" stroke="#FBF7EC" stroke-width="2"/><circle cx="208.0" cy="31.3" r="5.5" fill="#4F7C96" stroke="#FBF7EC" stroke-width="2"/><text x="199.0" y="28.3" text-anchor="end" class="vlab">50</text><text x="24.0" y="124" text-anchor="start" class="tick">Oct 24</text><text x="214.0" y="124" text-anchor="end" class="tick">Today</text></svg>
+</div>
+<div class="d-card">
+<p class="d-h first">Right, skipped and wrong <span>last 8</span></p>
+<svg class="chart" viewBox="0 0 226 118" width="226" height="118" role="img" aria-label="Right, skipped and wrong for the last 8 games"><defs><pattern id="hDs" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)"><rect width="4" height="4" fill="#A45D69"/><rect width="1.3" height="4" fill="#FBF7EC" opacity=".6"/></pattern></defs><line x1="24" x2="226" y1="100.0" y2="100.0" stroke="#C7D7E1" stroke-width="1"/><text x="17" y="103.5" text-anchor="end" class="tick">0</text><line x1="24" x2="226" y1="62.4" y2="62.4" stroke="#C7D7E1" stroke-width="1"/><text x="17" y="65.9" text-anchor="end" class="tick">10</text><line x1="24" x2="226" y1="24.8" y2="24.8" stroke="#C7D7E1" stroke-width="1"/><text x="17" y="28.3" text-anchor="end" class="tick">20</text><rect x="29.2" y="66.2" width="14.4" height="33.8" fill="#4C7B52"/><rect x="29.2" y="51.1" width="14.4" height="13.0" fill="#687985"/><path d="M29.2 49.1V36.3Q29.2 32.3 33.2 32.3H39.6Q43.6 32.3 43.6 36.3V49.1Z" fill="url(#hDs)"/><rect x="53.9" y="58.6" width="14.4" height="41.4" fill="#4C7B52"/><rect x="53.9" y="47.4" width="14.4" height="9.3" fill="#687985"/><path d="M53.9 45.4V36.3Q53.9 32.3 57.9 32.3H64.3Q68.3 32.3 68.3 36.3V45.4Z" fill="url(#hDs)"/><rect x="78.7" y="62.4" width="14.4" height="37.6" fill="#4C7B52"/><rect x="78.7" y="47.4" width="14.4" height="13.0" fill="#687985"/><path d="M78.7 45.4V40.1Q78.7 36.1 82.7 36.1H89.1Q93.1 36.1 93.1 40.1V45.4Z" fill="url(#hDs)"/><rect x="103.4" y="54.9" width="14.4" height="45.1" fill="#4C7B52"/><rect x="103.4" y="47.4" width="14.4" height="5.5" fill="#687985"/><path d="M103.4 45.4V36.3Q103.4 32.3 107.4 32.3H113.8Q117.8 32.3 117.8 36.3V45.4Z" fill="url(#hDs)"/><rect x="128.2" y="51.1" width="14.4" height="48.9" fill="#4C7B52"/><rect x="128.2" y="39.8" width="14.4" height="9.3" fill="#687985"/><path d="M128.2 37.8V32.6Q128.2 28.6 132.2 28.6H138.6Q142.6 28.6 142.6 32.6V37.8Z" fill="url(#hDs)"/><rect x="152.9" y="51.1" width="14.4" height="48.9" fill="#4C7B52"/><rect x="152.9" y="43.6" width="14.4" height="5.5" fill="#687985"/><path d="M152.9 41.6V28.8Q152.9 24.8 156.9 24.8H163.3Q167.3 24.8 167.3 28.8V41.6Z" fill="url(#hDs)"/><rect x="177.7" y="43.6" width="14.4" height="56.4" fill="#4C7B52"/><rect x="177.7" y="36.1" width="14.4" height="5.5" fill="#687985"/><path d="M177.7 34.1V25.0Q177.7 21.0 181.7 21.0H188.1Q192.1 21.0 192.1 25.0V34.1Z" fill="url(#hDs)"/><rect x="202.4" y="32.3" width="14.4" height="67.7" fill="#4C7B52"/><rect x="202.4" y="24.8" width="14.4" height="5.5" fill="#687985"/><path d="M202.4 22.8V13.8Q202.4 9.8 206.4 9.8H212.8Q216.8 9.8 216.8 13.8V22.8Z" fill="url(#hDs)"/><text x="36.4" y="114" text-anchor="middle" class="tick">Nov 9</text><text x="209.6" y="114" text-anchor="middle" class="tick">Today</text></svg>
+<div class="d-legend"><span><i class="lg ok"></i><svg class="ic " width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg>Right</span><span><i class="lg sk"></i><svg class="ic " width="14" height="14" aria-hidden="true"><use href="#i-skip"/></svg>Skipped</span><span><i class="lg no"></i><svg class="ic " width="14" height="14" aria-hidden="true"><use href="#i-cross"/></svg>Wrong</span></div>
+</div>
+</div><div class="homebar"></div></div></div><figcaption>History</figcaption></figure><figure class="shot"><div class="phone"><div class="screen D form hmD"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-ic"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.2l2.2-2.6a3.3 3.3 0 0 0-4.4 0zM3.6 5.8a5.8 5.8 0 0 1 7.8 0l1.4-1.6a8 8 0 0 0-10.6 0zM.8 2.6a10 10 0 0 1 13.4 0" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4z" fill="currentColor" opacity=".45"/></svg></span></div><div class="body">
+<h3 class="d-title">Fact map</h3>
+<div class="d-tabs"><span>+</span><span>−</span><span class="on">×</span><span>÷</span></div>
+<div class="d-hmcard"><div class="hm" role="img" aria-label="Multiplication fact map, 13 by 13"><b class="hk">×</b><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>10</b><b>11</b><b>12</b><b>0</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><b>1</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l5"></i><b>2</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l3"></i><b>3</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><b>4</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l2"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><b>5</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><b>6</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l2"></i><i class="hc l1"></i><i class="hc w"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l1"></i><b>7</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l2"></i><i class="hc l2"></i><i class="hc l2"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc w sel"></i><i class="hc l2"></i><i class="hc l5"></i><i class="hc l3"></i><i class="hc l1"></i><b>8</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l2"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l2"></i><i class="hc l1"></i><i class="hc w"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc w"></i><b>9</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l3"></i><i class="hc w"></i><i class="hc l2"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc n"></i><b>10</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l4"></i><b>11</b><i class="hc l5"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l4"></i><i class="hc n"></i><b>12</b><i class="hc l5"></i><i class="hc l5"></i><i class="hc l4"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l1"></i><i class="hc w"></i><i class="hc l2"></i><i class="hc n"></i><i class="hc l4"></i><i class="hc n"></i><i class="hc n"></i></div></div>
+<div class="d-hleg"><span>Slower</span><span class="hl-sw"><i class="hc l1"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i><i class="hc l5"></i></span><span>Faster</span></div><div class="d-hleg2"><span><i class="hc w"></i>Wrong over 1 in 5</span><span><i class="hc n"></i>Not tried yet</span></div>
+<div class="d-callout"><b>7 × 8 = 56</b><span>Right 6 of 9 tries</span></div>
+</div><div class="homebar"></div></div></div><figcaption>Fact map, × tab</figcaption></figure></div>
+  <div class="swatches"><div class="sw-group"><p class="sw-cap">Core tokens</p><div class="sw-row"><div class="sw"><i style="background:#E4EDF2"></i><b>Background</b><code>#E4EDF2</code></div><div class="sw"><i style="background:#FBF7EC"></i><b>Surface</b><code>#FBF7EC</code></div><div class="sw"><i style="background:#2E3A45"></i><b>Text</b><code>#2E3A45</code></div><div class="sw"><i style="background:#566472"></i><b>Muted text</b><code>#566472</code></div><div class="sw"><i style="background:#E3A57A"></i><b>Accent</b><code>#E3A57A</code></div><div class="sw"><i style="background:#4C7B52"></i><b>Correct</b><code>#4C7B52</code></div><div class="sw"><i style="background:#A45D69"></i><b>Wrong</b><code>#A45D69</code></div><div class="sw"><i style="background:#6B7884"></i><b>Skip</b><code>#6B7884</code></div></div></div><div class="sw-group"><p class="sw-cap">Fact map: slower to faster, then often wrong and not tried</p><div class="sw-row"><div class="sw sm"><i style="background:#97B69C"></i><code>#97B69C</code></div><div class="sw sm"><i style="background:#7EA284"></i><code>#7EA284</code></div><div class="sw sm"><i style="background:#658E6D"></i><code>#658E6D</code></div><div class="sw sm"><i style="background:#4D7B57"></i><code>#4D7B57</code></div><div class="sw sm"><i style="background:#346841"></i><code>#346841</code></div><div class="sw sm"><i class="sw-white D"></i><code>#FFFFFF</code></div><div class="sw sm"><i class="sw-none D"></i><code>none</code></div></div></div></div>
+  <div class="details">
+   <p class="lede">The playful sibling of Squared Paper, for younger players. Cells and keys get round corners, chunky soft outlines and flat offset shadows, the grid lines wobble as if drawn by hand, and faded sky, apricot, sand and leaf colors keep it warm without shouting. Decoration stays small and generic: a strip of paper tape, a doodled star, a cloud in a corner.</p>
+   <div><h4>Answer feedback</h4><div class="fb fbD"><div class="fbt"><span class="ok"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span><span class="eq">7 × 8 = 56</span><em>+3</em></div><div class="fbt"><span class="no"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-cross"/></svg></span><span class="eq">7 × 8 = <s>54</s> 56</span><em>−1</em></div><div class="fbt"><span class="sk"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-skip"/></svg></span><span class="eq dim">7 × 8 = 56</span><em>0</em></div></div></div>
+   <div><h4>Typography</h4><p><b>Fredoka</b>, a rounded sans with open, friendly numerals. SemiBold 68 px problems and 44 px answer digits, Medium 15 px body. Baloo 2 or Nunito are drop-in alternates. Tabular figures for timers and lists.</p></div>
+   <div><h4>Shape language</h4><p>Rounded squares (14 to 18 px corners) on a hand-drawn 14 px grid. 2.5 px slate outlines and a flat 4 px offset shadow under anything that can be pressed. Badges sit at a slight tilt; nothing is sharp.</p></div>
+   <div><h4>Motion and feedback</h4><p>Keys press down into their shadow. Right: the answer square does one small 4 px hop and a star doodle fills in. Wrong: the tilted digits settle level, the correct fact is written beside them and −1 shows quietly. No squash, no repeat bounces.</p></div>
+  </div>
+ </div>
+</section></main>
+<footer class="board-foot"><div class="wrap"><p>Fonts load from cdn.jsdelivr.net (Fontsource); system fallbacks are set if they are unavailable. All charts are inline SVG with sample data. Design tokens for all four themes: themes.ts (React Native, TypeScript).</p></div></footer>
+</body>
+</html>
