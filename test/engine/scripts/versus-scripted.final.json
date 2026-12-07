@@ -1,0 +1,5410 @@
+{
+  "state": {
+    "rulesVersion": 1,
+    "config": {
+      "mode": "versus",
+      "npc": {
+        "preset": "medium"
+      },
+      "focus": "off",
+      "ops": [
+        "add",
+        "sub",
+        "mul",
+        "div"
+      ]
+    },
+    "gameId": 7,
+    "seed": 99,
+    "options": {
+      "wrongAnswerHoldMs": 1250
+    },
+    "startedAt": 1796634000000,
+    "phase": "finished",
+    "pausedFrom": null,
+    "countdownEndsAtNow": null,
+    "entry": "",
+    "problem": null,
+    "feedback": null,
+    "nextPick": null,
+    "nextAfterCountdown": false,
+    "gameMsBefore": 300000,
+    "segmentStartNow": null,
+    "seq": 95,
+    "score": 225,
+    "right": 80,
+    "wrong": 15,
+    "skipped": 0,
+    "timedOut": 0,
+    "pausedWallMs": 15000,
+    "pauseStartedWall": null,
+    "abandonReason": null,
+    "childRng": {
+      "a": 3409478241,
+      "b": 2035660994,
+      "c": 2518305938,
+      "d": 264608796
+    },
+    "selector": {
+      "kind": "bag",
+      "state": {
+        "pool": [
+          "add:0:0",
+          "add:0:1",
+          "add:0:2",
+          "add:0:3",
+          "add:0:4",
+          "add:0:5",
+          "add:0:6",
+          "add:0:7",
+          "add:0:8",
+          "add:0:9",
+          "add:0:10",
+          "add:0:11",
+          "add:0:12",
+          "add:1:0",
+          "add:1:1",
+          "add:1:2",
+          "add:1:3",
+          "add:1:4",
+          "add:1:5",
+          "add:1:6",
+          "add:1:7",
+          "add:1:8",
+          "add:1:9",
+          "add:1:10",
+          "add:1:11",
+          "add:1:12",
+          "add:2:0",
+          "add:2:1",
+          "add:2:2",
+          "add:2:3",
+          "add:2:4",
+          "add:2:5",
+          "add:2:6",
+          "add:2:7",
+          "add:2:8",
+          "add:2:9",
+          "add:2:10",
+          "add:2:11",
+          "add:2:12",
+          "add:3:0",
+          "add:3:1",
+          "add:3:2",
+          "add:3:3",
+          "add:3:4",
+          "add:3:5",
+          "add:3:6",
+          "add:3:7",
+          "add:3:8",
+          "add:3:9",
+          "add:3:10",
+          "add:3:11",
+          "add:3:12",
+          "add:4:0",
+          "add:4:1",
+          "add:4:2",
+          "add:4:3",
+          "add:4:4",
+          "add:4:5",
+          "add:4:6",
+          "add:4:7",
+          "add:4:8",
+          "add:4:9",
+          "add:4:10",
+          "add:4:11",
+          "add:4:12",
+          "add:5:0",
+          "add:5:1",
+          "add:5:2",
+          "add:5:3",
+          "add:5:4",
+          "add:5:5",
+          "add:5:6",
+          "add:5:7",
+          "add:5:8",
+          "add:5:9",
+          "add:5:10",
+          "add:5:11",
+          "add:5:12",
+          "add:6:0",
+          "add:6:1",
+          "add:6:2",
+          "add:6:3",
+          "add:6:4",
+          "add:6:5",
+          "add:6:6",
+          "add:6:7",
+          "add:6:8",
+          "add:6:9",
+          "add:6:10",
+          "add:6:11",
+          "add:6:12",
+          "add:7:0",
+          "add:7:1",
+          "add:7:2",
+          "add:7:3",
+          "add:7:4",
+          "add:7:5",
+          "add:7:6",
+          "add:7:7",
+          "add:7:8",
+          "add:7:9",
+          "add:7:10",
+          "add:7:11",
+          "add:7:12",
+          "add:8:0",
+          "add:8:1",
+          "add:8:2",
+          "add:8:3",
+          "add:8:4",
+          "add:8:5",
+          "add:8:6",
+          "add:8:7",
+          "add:8:8",
+          "add:8:9",
+          "add:8:10",
+          "add:8:11",
+          "add:8:12",
+          "add:9:0",
+          "add:9:1",
+          "add:9:2",
+          "add:9:3",
+          "add:9:4",
+          "add:9:5",
+          "add:9:6",
+          "add:9:7",
+          "add:9:8",
+          "add:9:9",
+          "add:9:10",
+          "add:9:11",
+          "add:9:12",
+          "add:10:0",
+          "add:10:1",
+          "add:10:2",
+          "add:10:3",
+          "add:10:4",
+          "add:10:5",
+          "add:10:6",
+          "add:10:7",
+          "add:10:8",
+          "add:10:9",
+          "add:10:10",
+          "add:10:11",
+          "add:10:12",
+          "add:11:0",
+          "add:11:1",
+          "add:11:2",
+          "add:11:3",
+          "add:11:4",
+          "add:11:5",
+          "add:11:6",
+          "add:11:7",
+          "add:11:8",
+          "add:11:9",
+          "add:11:10",
+          "add:11:11",
+          "add:11:12",
+          "add:12:0",
+          "add:12:1",
+          "add:12:2",
+          "add:12:3",
+          "add:12:4",
+          "add:12:5",
+          "add:12:6",
+          "add:12:7",
+          "add:12:8",
+          "add:12:9",
+          "add:12:10",
+          "add:12:11",
+          "add:12:12",
+          "sub:0:0",
+          "sub:0:1",
+          "sub:0:2",
+          "sub:0:3",
+          "sub:0:4",
+          "sub:0:5",
+          "sub:0:6",
+          "sub:0:7",
+          "sub:0:8",
+          "sub:0:9",
+          "sub:0:10",
+          "sub:0:11",
+          "sub:0:12",
+          "sub:1:0",
+          "sub:1:1",
+          "sub:1:2",
+          "sub:1:3",
+          "sub:1:4",
+          "sub:1:5",
+          "sub:1:6",
+          "sub:1:7",
+          "sub:1:8",
+          "sub:1:9",
+          "sub:1:10",
+          "sub:1:11",
+          "sub:1:12",
+          "sub:2:0",
+          "sub:2:1",
+          "sub:2:2",
+          "sub:2:3",
+          "sub:2:4",
+          "sub:2:5",
+          "sub:2:6",
+          "sub:2:7",
+          "sub:2:8",
+          "sub:2:9",
+          "sub:2:10",
+          "sub:2:11",
+          "sub:2:12",
+          "sub:3:0",
+          "sub:3:1",
+          "sub:3:2",
+          "sub:3:3",
+          "sub:3:4",
+          "sub:3:5",
+          "sub:3:6",
+          "sub:3:7",
+          "sub:3:8",
+          "sub:3:9",
+          "sub:3:10",
+          "sub:3:11",
+          "sub:3:12",
+          "sub:4:0",
+          "sub:4:1",
+          "sub:4:2",
+          "sub:4:3",
+          "sub:4:4",
+          "sub:4:5",
+          "sub:4:6",
+          "sub:4:7",
+          "sub:4:8",
+          "sub:4:9",
+          "sub:4:10",
+          "sub:4:11",
+          "sub:4:12",
+          "sub:5:0",
+          "sub:5:1",
+          "sub:5:2",
+          "sub:5:3",
+          "sub:5:4",
+          "sub:5:5",
+          "sub:5:6",
+          "sub:5:7",
+          "sub:5:8",
+          "sub:5:9",
+          "sub:5:10",
+          "sub:5:11",
+          "sub:5:12",
+          "sub:6:0",
+          "sub:6:1",
+          "sub:6:2",
+          "sub:6:3",
+          "sub:6:4",
+          "sub:6:5",
+          "sub:6:6",
+          "sub:6:7",
+          "sub:6:8",
+          "sub:6:9",
+          "sub:6:10",
+          "sub:6:11",
+          "sub:6:12",
+          "sub:7:0",
+          "sub:7:1",
+          "sub:7:2",
+          "sub:7:3",
+          "sub:7:4",
+          "sub:7:5",
+          "sub:7:6",
+          "sub:7:7",
+          "sub:7:8",
+          "sub:7:9",
+          "sub:7:10",
+          "sub:7:11",
+          "sub:7:12",
+          "sub:8:0",
+          "sub:8:1",
+          "sub:8:2",
+          "sub:8:3",
+          "sub:8:4",
+          "sub:8:5",
+          "sub:8:6",
+          "sub:8:7",
+          "sub:8:8",
+          "sub:8:9",
+          "sub:8:10",
+          "sub:8:11",
+          "sub:8:12",
+          "sub:9:0",
+          "sub:9:1",
+          "sub:9:2",
+          "sub:9:3",
+          "sub:9:4",
+          "sub:9:5",
+          "sub:9:6",
+          "sub:9:7",
+          "sub:9:8",
+          "sub:9:9",
+          "sub:9:10",
+          "sub:9:11",
+          "sub:9:12",
+          "sub:10:0",
+          "sub:10:1",
+          "sub:10:2",
+          "sub:10:3",
+          "sub:10:4",
+          "sub:10:5",
+          "sub:10:6",
+          "sub:10:7",
+          "sub:10:8",
+          "sub:10:9",
+          "sub:10:10",
+          "sub:10:11",
+          "sub:10:12",
+          "sub:11:0",
+          "sub:11:1",
+          "sub:11:2",
+          "sub:11:3",
+          "sub:11:4",
+          "sub:11:5",
+          "sub:11:6",
+          "sub:11:7",
+          "sub:11:8",
+          "sub:11:9",
+          "sub:11:10",
+          "sub:11:11",
+          "sub:11:12",
+          "sub:12:0",
+          "sub:12:1",
+          "sub:12:2",
+          "sub:12:3",
+          "sub:12:4",
+          "sub:12:5",
+          "sub:12:6",
+          "sub:12:7",
+          "sub:12:8",
+          "sub:12:9",
+          "sub:12:10",
+          "sub:12:11",
+          "sub:12:12",
+          "mul:0:0",
+          "mul:0:1",
+          "mul:0:2",
+          "mul:0:3",
+          "mul:0:4",
+          "mul:0:5",
+          "mul:0:6",
+          "mul:0:7",
+          "mul:0:8",
+          "mul:0:9",
+          "mul:0:10",
+          "mul:0:11",
+          "mul:0:12",
+          "mul:1:0",
+          "mul:1:1",
+          "mul:1:2",
+          "mul:1:3",
+          "mul:1:4",
+          "mul:1:5",
+          "mul:1:6",
+          "mul:1:7",
+          "mul:1:8",
+          "mul:1:9",
+          "mul:1:10",
+          "mul:1:11",
+          "mul:1:12",
+          "mul:2:0",
+          "mul:2:1",
+          "mul:2:2",
+          "mul:2:3",
+          "mul:2:4",
+          "mul:2:5",
+          "mul:2:6",
+          "mul:2:7",
+          "mul:2:8",
+          "mul:2:9",
+          "mul:2:10",
+          "mul:2:11",
+          "mul:2:12",
+          "mul:3:0",
+          "mul:3:1",
+          "mul:3:2",
+          "mul:3:3",
+          "mul:3:4",
+          "mul:3:5",
+          "mul:3:6",
+          "mul:3:7",
+          "mul:3:8",
+          "mul:3:9",
+          "mul:3:10",
+          "mul:3:11",
+          "mul:3:12",
+          "mul:4:0",
+          "mul:4:1",
+          "mul:4:2",
+          "mul:4:3",
+          "mul:4:4",
+          "mul:4:5",
+          "mul:4:6",
+          "mul:4:7",
+          "mul:4:8",
+          "mul:4:9",
+          "mul:4:10",
+          "mul:4:11",
+          "mul:4:12",
+          "mul:5:0",
+          "mul:5:1",
+          "mul:5:2",
+          "mul:5:3",
+          "mul:5:4",
+          "mul:5:5",
+          "mul:5:6",
+          "mul:5:7",
+          "mul:5:8",
+          "mul:5:9",
+          "mul:5:10",
+          "mul:5:11",
+          "mul:5:12",
+          "mul:6:0",
+          "mul:6:1",
+          "mul:6:2",
+          "mul:6:3",
+          "mul:6:4",
+          "mul:6:5",
+          "mul:6:6",
+          "mul:6:7",
+          "mul:6:8",
+          "mul:6:9",
+          "mul:6:10",
+          "mul:6:11",
+          "mul:6:12",
+          "mul:7:0",
+          "mul:7:1",
+          "mul:7:2",
+          "mul:7:3",
+          "mul:7:4",
+          "mul:7:5",
+          "mul:7:6",
+          "mul:7:7",
+          "mul:7:8",
+          "mul:7:9",
+          "mul:7:10",
+          "mul:7:11",
+          "mul:7:12",
+          "mul:8:0",
+          "mul:8:1",
+          "mul:8:2",
+          "mul:8:3",
+          "mul:8:4",
+          "mul:8:5",
+          "mul:8:6",
+          "mul:8:7",
+          "mul:8:8",
+          "mul:8:9",
+          "mul:8:10",
+          "mul:8:11",
+          "mul:8:12",
+          "mul:9:0",
+          "mul:9:1",
+          "mul:9:2",
+          "mul:9:3",
+          "mul:9:4",
+          "mul:9:5",
+          "mul:9:6",
+          "mul:9:7",
+          "mul:9:8",
+          "mul:9:9",
+          "mul:9:10",
+          "mul:9:11",
+          "mul:9:12",
+          "mul:10:0",
+          "mul:10:1",
+          "mul:10:2",
+          "mul:10:3",
+          "mul:10:4",
+          "mul:10:5",
+          "mul:10:6",
+          "mul:10:7",
+          "mul:10:8",
+          "mul:10:9",
+          "mul:10:10",
+          "mul:10:11",
+          "mul:10:12",
+          "mul:11:0",
+          "mul:11:1",
+          "mul:11:2",
+          "mul:11:3",
+          "mul:11:4",
+          "mul:11:5",
+          "mul:11:6",
+          "mul:11:7",
+          "mul:11:8",
+          "mul:11:9",
+          "mul:11:10",
+          "mul:11:11",
+          "mul:11:12",
+          "mul:12:0",
+          "mul:12:1",
+          "mul:12:2",
+          "mul:12:3",
+          "mul:12:4",
+          "mul:12:5",
+          "mul:12:6",
+          "mul:12:7",
+          "mul:12:8",
+          "mul:12:9",
+          "mul:12:10",
+          "mul:12:11",
+          "mul:12:12",
+          "div:1:0",
+          "div:1:1",
+          "div:1:2",
+          "div:1:3",
+          "div:1:4",
+          "div:1:5",
+          "div:1:6",
+          "div:1:7",
+          "div:1:8",
+          "div:1:9",
+          "div:1:10",
+          "div:1:11",
+          "div:1:12",
+          "div:2:0",
+          "div:2:1",
+          "div:2:2",
+          "div:2:3",
+          "div:2:4",
+          "div:2:5",
+          "div:2:6",
+          "div:2:7",
+          "div:2:8",
+          "div:2:9",
+          "div:2:10",
+          "div:2:11",
+          "div:2:12",
+          "div:3:0",
+          "div:3:1",
+          "div:3:2",
+          "div:3:3",
+          "div:3:4",
+          "div:3:5",
+          "div:3:6",
+          "div:3:7",
+          "div:3:8",
+          "div:3:9",
+          "div:3:10",
+          "div:3:11",
+          "div:3:12",
+          "div:4:0",
+          "div:4:1",
+          "div:4:2",
+          "div:4:3",
+          "div:4:4",
+          "div:4:5",
+          "div:4:6",
+          "div:4:7",
+          "div:4:8",
+          "div:4:9",
+          "div:4:10",
+          "div:4:11",
+          "div:4:12",
+          "div:5:0",
+          "div:5:1",
+          "div:5:2",
+          "div:5:3",
+          "div:5:4",
+          "div:5:5",
+          "div:5:6",
+          "div:5:7",
+          "div:5:8",
+          "div:5:9",
+          "div:5:10",
+          "div:5:11",
+          "div:5:12",
+          "div:6:0",
+          "div:6:1",
+          "div:6:2",
+          "div:6:3",
+          "div:6:4",
+          "div:6:5",
+          "div:6:6",
+          "div:6:7",
+          "div:6:8",
+          "div:6:9",
+          "div:6:10",
+          "div:6:11",
+          "div:6:12",
+          "div:7:0",
+          "div:7:1",
+          "div:7:2",
+          "div:7:3",
+          "div:7:4",
+          "div:7:5",
+          "div:7:6",
+          "div:7:7",
+          "div:7:8",
+          "div:7:9",
+          "div:7:10",
+          "div:7:11",
+          "div:7:12",
+          "div:8:0",
+          "div:8:1",
+          "div:8:2",
+          "div:8:3",
+          "div:8:4",
+          "div:8:5",
+          "div:8:6",
+          "div:8:7",
+          "div:8:8",
+          "div:8:9",
+          "div:8:10",
+          "div:8:11",
+          "div:8:12",
+          "div:9:0",
+          "div:9:1",
+          "div:9:2",
+          "div:9:3",
+          "div:9:4",
+          "div:9:5",
+          "div:9:6",
+          "div:9:7",
+          "div:9:8",
+          "div:9:9",
+          "div:9:10",
+          "div:9:11",
+          "div:9:12",
+          "div:10:0",
+          "div:10:1",
+          "div:10:2",
+          "div:10:3",
+          "div:10:4",
+          "div:10:5",
+          "div:10:6",
+          "div:10:7",
+          "div:10:8",
+          "div:10:9",
+          "div:10:10",
+          "div:10:11",
+          "div:10:12",
+          "div:11:0",
+          "div:11:1",
+          "div:11:2",
+          "div:11:3",
+          "div:11:4",
+          "div:11:5",
+          "div:11:6",
+          "div:11:7",
+          "div:11:8",
+          "div:11:9",
+          "div:11:10",
+          "div:11:11",
+          "div:11:12",
+          "div:12:0",
+          "div:12:1",
+          "div:12:2",
+          "div:12:3",
+          "div:12:4",
+          "div:12:5",
+          "div:12:6",
+          "div:12:7",
+          "div:12:8",
+          "div:12:9",
+          "div:12:10",
+          "div:12:11",
+          "div:12:12"
+        ],
+        "order": [
+          "add:12:8",
+          "mul:8:1",
+          "div:2:0",
+          "sub:8:7",
+          "mul:2:11",
+          "add:5:9",
+          "div:8:4",
+          "add:6:3",
+          "sub:1:2",
+          "mul:0:12",
+          "mul:5:7",
+          "mul:4:3",
+          "div:10:9",
+          "div:12:12",
+          "add:4:7",
+          "div:1:11",
+          "sub:12:1",
+          "mul:1:0",
+          "mul:12:12",
+          "add:11:1",
+          "add:7:12",
+          "mul:4:0",
+          "add:8:10",
+          "add:7:4",
+          "add:12:2",
+          "mul:12:2",
+          "div:4:2",
+          "sub:10:7",
+          "sub:1:11",
+          "sub:2:3",
+          "div:11:11",
+          "sub:0:2",
+          "sub:9:12",
+          "div:10:8",
+          "add:1:9",
+          "add:0:6",
+          "add:4:3",
+          "sub:2:4",
+          "mul:1:5",
+          "mul:7:7",
+          "sub:5:4",
+          "sub:7:10",
+          "sub:5:12",
+          "add:8:2",
+          "add:1:10",
+          "div:4:11",
+          "mul:0:1",
+          "mul:4:1",
+          "mul:3:5",
+          "sub:6:0",
+          "add:0:5",
+          "add:2:4",
+          "add:9:0",
+          "add:6:11",
+          "div:4:1",
+          "div:8:3",
+          "add:11:7",
+          "sub:4:6",
+          "sub:11:5",
+          "add:0:3",
+          "mul:4:2",
+          "add:11:2",
+          "mul:9:10",
+          "add:9:7",
+          "mul:7:0",
+          "add:10:3",
+          "add:10:6",
+          "div:1:3",
+          "sub:10:4",
+          "add:1:8",
+          "mul:2:2",
+          "mul:0:10",
+          "div:1:6",
+          "add:0:1",
+          "div:11:7",
+          "add:6:10",
+          "add:9:1",
+          "sub:4:11",
+          "mul:11:3",
+          "div:10:11",
+          "mul:9:1",
+          "sub:12:11",
+          "div:12:6",
+          "mul:3:7",
+          "mul:3:4",
+          "sub:9:5",
+          "sub:3:10",
+          "div:3:3",
+          "div:12:10",
+          "add:7:5",
+          "mul:9:5",
+          "sub:0:9",
+          "mul:0:11",
+          "add:12:10",
+          "add:0:7",
+          "add:6:4",
+          "mul:6:2",
+          "div:2:6",
+          "div:8:5",
+          "add:3:11",
+          "mul:4:10",
+          "mul:1:11",
+          "add:1:7",
+          "sub:5:7",
+          "mul:4:12",
+          "add:3:0",
+          "sub:8:12",
+          "mul:6:7",
+          "div:6:6",
+          "mul:4:6",
+          "sub:10:8",
+          "mul:2:12",
+          "add:6:9",
+          "mul:5:4",
+          "div:5:0",
+          "sub:8:8",
+          "div:3:12",
+          "add:2:10",
+          "mul:11:4",
+          "mul:7:6",
+          "add:1:3",
+          "div:5:8",
+          "sub:4:2",
+          "sub:3:9",
+          "mul:1:10",
+          "add:9:11",
+          "div:6:2",
+          "sub:8:6",
+          "mul:1:3",
+          "mul:6:12",
+          "div:10:12",
+          "mul:9:2",
+          "sub:7:3",
+          "add:9:8",
+          "div:2:7",
+          "div:10:3",
+          "mul:6:3",
+          "add:8:11",
+          "add:8:6",
+          "add:11:9",
+          "div:9:5",
+          "mul:7:2",
+          "sub:8:10",
+          "mul:7:11",
+          "div:1:1",
+          "sub:9:3",
+          "div:7:9",
+          "add:12:12",
+          "add:3:1",
+          "div:1:7",
+          "div:2:5",
+          "add:8:12",
+          "sub:3:3",
+          "div:5:3",
+          "mul:3:3",
+          "mul:11:0",
+          "sub:12:2",
+          "sub:1:5",
+          "sub:2:12",
+          "sub:11:9",
+          "mul:10:9",
+          "sub:8:3",
+          "sub:12:10",
+          "mul:2:6",
+          "div:9:0",
+          "sub:7:8",
+          "sub:0:10",
+          "div:8:8",
+          "mul:11:10",
+          "add:1:6",
+          "mul:6:9",
+          "add:10:0",
+          "add:5:1",
+          "sub:9:4",
+          "mul:12:8",
+          "add:5:7",
+          "sub:1:4",
+          "add:5:10",
+          "mul:4:5",
+          "sub:4:7",
+          "mul:3:8",
+          "sub:12:7",
+          "mul:7:3",
+          "mul:5:12",
+          "mul:5:1",
+          "mul:0:8",
+          "div:12:9",
+          "add:4:6",
+          "add:10:5",
+          "sub:7:9",
+          "sub:7:12",
+          "mul:3:9",
+          "add:8:0",
+          "add:5:6",
+          "mul:10:12",
+          "mul:5:6",
+          "mul:11:1",
+          "add:4:12",
+          "div:6:0",
+          "add:0:8",
+          "div:2:2",
+          "add:2:12",
+          "sub:0:3",
+          "sub:11:6",
+          "add:8:5",
+          "div:6:10",
+          "mul:8:10",
+          "mul:5:9",
+          "add:12:11",
+          "add:3:9",
+          "add:5:4",
+          "mul:7:4",
+          "add:10:2",
+          "div:12:3",
+          "sub:4:3",
+          "div:8:9",
+          "div:8:10",
+          "mul:2:10",
+          "add:6:8",
+          "add:11:11",
+          "div:2:3",
+          "mul:10:10",
+          "add:1:12",
+          "mul:2:7",
+          "mul:9:7",
+          "div:10:7",
+          "sub:5:6",
+          "sub:6:7",
+          "add:7:7",
+          "mul:6:5",
+          "add:3:6",
+          "sub:3:0",
+          "div:6:11",
+          "div:5:10",
+          "sub:1:7",
+          "sub:1:3",
+          "mul:0:5",
+          "sub:8:1",
+          "div:12:8",
+          "add:11:5",
+          "sub:0:1",
+          "div:3:10",
+          "add:4:2",
+          "div:11:8",
+          "div:8:12",
+          "div:11:10",
+          "div:3:2",
+          "add:2:0",
+          "mul:5:5",
+          "sub:5:8",
+          "mul:5:2",
+          "add:10:12",
+          "mul:8:8",
+          "sub:8:0",
+          "sub:9:2",
+          "add:7:3",
+          "add:1:0",
+          "add:12:1",
+          "sub:7:6",
+          "mul:2:3",
+          "sub:12:6",
+          "mul:11:2",
+          "sub:8:5",
+          "sub:2:1",
+          "mul:3:6",
+          "add:0:12",
+          "add:8:7",
+          "add:0:11",
+          "sub:6:9",
+          "sub:2:0",
+          "div:4:3",
+          "div:6:4",
+          "div:9:12",
+          "div:9:4",
+          "add:2:9",
+          "div:10:0",
+          "sub:10:3",
+          "add:5:5",
+          "div:1:12",
+          "add:6:1",
+          "div:8:11",
+          "add:6:12",
+          "sub:5:11",
+          "add:8:4",
+          "add:12:5",
+          "sub:11:10",
+          "mul:8:4",
+          "div:5:7",
+          "sub:1:0",
+          "mul:1:7",
+          "div:3:0",
+          "div:6:3",
+          "mul:12:4",
+          "add:12:4",
+          "add:6:7",
+          "sub:10:10",
+          "div:11:9",
+          "div:4:0",
+          "div:11:0",
+          "div:10:10",
+          "add:7:1",
+          "div:7:4",
+          "div:11:4",
+          "mul:5:0",
+          "sub:9:6",
+          "div:10:2",
+          "sub:11:12",
+          "sub:5:2",
+          "add:11:3",
+          "div:4:7",
+          "add:3:3",
+          "mul:3:12",
+          "mul:8:7",
+          "sub:4:10",
+          "sub:8:4",
+          "mul:8:2",
+          "add:3:10",
+          "add:7:0",
+          "sub:11:8",
+          "sub:12:0",
+          "sub:2:6",
+          "mul:10:0",
+          "mul:12:9",
+          "div:3:11",
+          "div:2:9",
+          "sub:9:1",
+          "div:12:11",
+          "mul:4:4",
+          "sub:3:12",
+          "mul:7:10",
+          "sub:3:2",
+          "div:8:0",
+          "mul:9:6",
+          "sub:12:9",
+          "mul:12:7",
+          "sub:11:0",
+          "sub:2:2",
+          "mul:4:11",
+          "mul:2:5",
+          "add:9:5",
+          "add:5:3",
+          "sub:1:1",
+          "mul:6:0",
+          "mul:1:2",
+          "add:10:9",
+          "div:5:9",
+          "sub:0:12",
+          "div:3:6",
+          "sub:10:9",
+          "sub:5:3",
+          "sub:0:6",
+          "add:4:4",
+          "add:10:4",
+          "add:5:0",
+          "sub:5:5",
+          "div:5:12",
+          "mul:1:1",
+          "sub:12:12",
+          "add:11:0",
+          "mul:0:7",
+          "div:11:3",
+          "div:12:0",
+          "mul:11:5",
+          "div:1:5",
+          "mul:1:9",
+          "sub:9:10",
+          "sub:10:2",
+          "mul:10:4",
+          "sub:2:11",
+          "mul:11:9",
+          "mul:0:2",
+          "sub:1:8",
+          "sub:7:7",
+          "sub:8:2",
+          "div:10:6",
+          "div:1:2",
+          "sub:0:5",
+          "add:3:5",
+          "div:7:12",
+          "sub:5:9",
+          "mul:8:9",
+          "div:2:10",
+          "sub:9:11",
+          "div:6:7",
+          "sub:3:1",
+          "sub:2:10",
+          "add:6:2",
+          "sub:4:8",
+          "mul:8:6",
+          "sub:10:0",
+          "add:10:10",
+          "div:1:4",
+          "mul:9:11",
+          "mul:1:6",
+          "mul:3:2",
+          "mul:11:12",
+          "mul:7:9",
+          "add:1:1",
+          "sub:2:7",
+          "sub:3:8",
+          "div:9:1",
+          "mul:0:6",
+          "sub:5:10",
+          "add:8:3",
+          "div:5:1",
+          "div:7:5",
+          "mul:12:6",
+          "add:3:2",
+          "sub:3:5",
+          "div:7:10",
+          "mul:7:12",
+          "sub:4:5",
+          "mul:9:3",
+          "div:7:7",
+          "add:2:2",
+          "mul:3:11",
+          "sub:0:7",
+          "mul:10:7",
+          "div:5:11",
+          "div:3:4",
+          "mul:12:3",
+          "mul:0:9",
+          "add:9:10",
+          "mul:7:8",
+          "sub:7:2",
+          "div:5:4",
+          "mul:1:8",
+          "sub:6:11",
+          "add:6:5",
+          "add:4:8",
+          "sub:7:11",
+          "sub:9:7",
+          "mul:12:5",
+          "sub:12:8",
+          "div:1:9",
+          "add:9:12",
+          "sub:3:6",
+          "div:11:5",
+          "div:3:7",
+          "add:7:6",
+          "sub:11:3",
+          "div:9:3",
+          "div:9:9",
+          "add:1:4",
+          "div:7:0",
+          "sub:8:11",
+          "add:11:6",
+          "add:8:8",
+          "add:2:8",
+          "sub:5:0",
+          "div:6:12",
+          "add:2:6",
+          "mul:9:4",
+          "sub:2:9",
+          "div:12:7",
+          "add:4:9",
+          "mul:8:0",
+          "mul:10:1",
+          "mul:5:3",
+          "add:9:6",
+          "add:12:3",
+          "div:9:8",
+          "sub:6:8",
+          "sub:6:10",
+          "mul:7:1",
+          "sub:6:2",
+          "add:12:7",
+          "div:10:4",
+          "add:12:9",
+          "mul:4:7",
+          "sub:1:12",
+          "div:6:5",
+          "div:11:2",
+          "add:11:4",
+          "div:6:9",
+          "add:1:11",
+          "mul:6:8",
+          "div:1:10",
+          "add:7:11",
+          "add:0:0",
+          "sub:7:0",
+          "sub:12:3",
+          "sub:6:1",
+          "div:8:6",
+          "add:3:12",
+          "mul:6:10",
+          "div:6:1",
+          "div:9:2",
+          "mul:3:0",
+          "add:12:6",
+          "mul:9:12",
+          "sub:8:9",
+          "mul:1:12",
+          "sub:7:5",
+          "add:9:4",
+          "sub:9:9",
+          "add:7:2",
+          "mul:1:4",
+          "mul:6:4",
+          "mul:12:10",
+          "sub:6:12",
+          "div:1:0",
+          "add:12:0",
+          "mul:10:6",
+          "div:3:5",
+          "div:12:2",
+          "add:6:6",
+          "add:0:9",
+          "add:10:11",
+          "add:3:8",
+          "div:3:1",
+          "add:5:12",
+          "sub:9:8",
+          "div:8:7",
+          "mul:12:0",
+          "sub:4:1",
+          "div:8:2",
+          "add:1:2",
+          "add:3:7",
+          "mul:0:0",
+          "mul:4:8",
+          "mul:12:11",
+          "mul:10:8",
+          "mul:10:11",
+          "add:2:7",
+          "div:2:12",
+          "div:10:5",
+          "div:4:4",
+          "mul:8:3",
+          "add:11:12",
+          "add:6:0",
+          "div:5:6",
+          "add:7:9",
+          "sub:0:0",
+          "add:0:4",
+          "div:9:11",
+          "mul:4:9",
+          "mul:2:4",
+          "mul:11:6",
+          "mul:0:3",
+          "div:12:5",
+          "sub:6:5",
+          "div:9:6",
+          "mul:8:5",
+          "mul:10:5",
+          "sub:2:8",
+          "mul:6:11",
+          "add:5:11",
+          "mul:2:8",
+          "mul:9:8",
+          "mul:9:9",
+          "div:12:1",
+          "sub:1:6",
+          "sub:11:11",
+          "div:1:8",
+          "sub:10:11",
+          "sub:6:3",
+          "add:3:4",
+          "div:3:8",
+          "div:11:6",
+          "sub:4:4",
+          "div:2:8",
+          "div:4:8",
+          "add:2:5",
+          "add:8:9",
+          "add:4:11",
+          "sub:4:0",
+          "div:5:5",
+          "mul:6:1",
+          "mul:10:2",
+          "sub:3:11",
+          "mul:0:4",
+          "sub:10:12",
+          "sub:2:5",
+          "mul:11:7",
+          "add:9:2",
+          "sub:11:2",
+          "add:4:10",
+          "div:2:11",
+          "div:4:5",
+          "sub:0:11",
+          "add:4:1",
+          "div:2:1",
+          "div:4:10",
+          "sub:7:1",
+          "add:7:8",
+          "mul:10:3",
+          "div:7:11",
+          "add:7:10",
+          "sub:10:1",
+          "sub:9:0",
+          "div:8:1",
+          "sub:12:4",
+          "mul:8:12",
+          "div:3:9",
+          "sub:11:1",
+          "mul:3:10",
+          "mul:5:11",
+          "add:8:1",
+          "sub:4:12",
+          "sub:1:10",
+          "sub:6:6",
+          "div:10:1",
+          "sub:0:8",
+          "mul:2:0",
+          "div:7:8",
+          "add:1:5",
+          "add:0:2",
+          "div:7:6",
+          "add:2:11",
+          "div:7:2",
+          "div:11:12",
+          "mul:2:1",
+          "sub:5:1",
+          "sub:7:4",
+          "sub:6:4",
+          "mul:5:8",
+          "div:5:2",
+          "add:4:0",
+          "sub:12:5",
+          "add:5:2",
+          "div:4:6",
+          "mul:2:9",
+          "sub:10:5",
+          "add:4:5",
+          "sub:1:9",
+          "sub:11:7",
+          "sub:3:7",
+          "add:11:8",
+          "mul:5:10",
+          "div:4:9",
+          "mul:9:0"
+        ],
+        "next": 65,
+        "last": "mul:7:0",
+        "prev": "add:9:7"
+      }
+    },
+    "npc": {
+      "nextAt": 302100,
+      "k": 74,
+      "score": 212,
+      "right": 71,
+      "wrong": 1,
+      "skipped": 1,
+      "nextOutcome": "right",
+      "params": {
+        "avgMs": 4000,
+        "minMs": 1000,
+        "maxMs": 15000,
+        "mu": 0,
+        "sigma": 0,
+        "cdfMin": 0,
+        "cdfMax": 1,
+        "skip": 0,
+        "accuracy": 1
+      },
+      "rng": {
+        "a": 3694181325,
+        "b": 1915180686,
+        "c": 3615093582,
+        "d": 1159406587
+      }
+    }
+  },
+  "effects": [
+    {
+      "type": "scheduleWake",
+      "atNow": 3000
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 6100
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 6100
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 1,
+        "op": "sub",
+        "factRow": 3,
+        "factCol": 4,
+        "leftOperand": 7,
+        "rightOperand": 3,
+        "correctAnswer": 4,
+        "givenAnswer": 4,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 0,
+        "responseMs": 2200,
+        "firstKeyMs": 2200,
+        "keyPresses": 2,
+        "afterCountdown": true,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 5600
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 6500
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 11200
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 11200
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 11200
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 2,
+        "op": "add",
+        "factRow": 0,
+        "factCol": 10,
+        "leftOperand": 0,
+        "rightOperand": 10,
+        "correctAnswer": 10,
+        "givenAnswer": 10,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 2200,
+        "responseMs": 2531,
+        "firstKeyMs": 2531,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 8531
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 11600
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 11600
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 3,
+        "op": "add",
+        "factRow": 2,
+        "factCol": 1,
+        "leftOperand": 2,
+        "rightOperand": 1,
+        "correctAnswer": 3,
+        "givenAnswer": 3,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 4731,
+        "responseMs": 2862,
+        "firstKeyMs": 2862,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 11793
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 12000
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 14300
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 19500
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 19500
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 19500
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 4,
+        "op": "add",
+        "factRow": 5,
+        "factCol": 8,
+        "leftOperand": 5,
+        "rightOperand": 8,
+        "correctAnswer": 13,
+        "givenAnswer": 13,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 7593,
+        "responseMs": 3193,
+        "firstKeyMs": 3193,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 15386
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 19900
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 19900
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 19900
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 5,
+        "op": "add",
+        "factRow": 11,
+        "factCol": 10,
+        "leftOperand": 11,
+        "rightOperand": 10,
+        "correctAnswer": 21,
+        "givenAnswer": 21,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 10786,
+        "responseMs": 3524,
+        "firstKeyMs": 3524,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 19310
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 20300
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 24200
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 24200
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 24200
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 6,
+        "op": "add",
+        "factRow": 9,
+        "factCol": 3,
+        "leftOperand": 9,
+        "rightOperand": 3,
+        "correctAnswer": 12,
+        "givenAnswer": 11,
+        "outcome": "wrong",
+        "points": -1,
+        "shownAtMs": 14310,
+        "responseMs": 3855,
+        "firstKeyMs": 3855,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "wrong"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 24415
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 25450
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 29550
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 29550
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 7,
+        "op": "div",
+        "factRow": 12,
+        "factCol": 4,
+        "leftOperand": 48,
+        "rightOperand": 12,
+        "correctAnswer": 4,
+        "givenAnswer": 4,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 18165,
+        "responseMs": 2286,
+        "firstKeyMs": 2286,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 27101
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 29950
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 29950
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 8,
+        "op": "sub",
+        "factRow": 10,
+        "factCol": 6,
+        "leftOperand": 16,
+        "rightOperand": 10,
+        "correctAnswer": 6,
+        "givenAnswer": 6,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 20451,
+        "responseMs": 2617,
+        "firstKeyMs": 2617,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 30118
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 30350
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 34450
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 34450
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 34450
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 9,
+        "op": "add",
+        "factRow": 10,
+        "factCol": 8,
+        "leftOperand": 10,
+        "rightOperand": 8,
+        "correctAnswer": 18,
+        "givenAnswer": 18,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 23068,
+        "responseMs": 2948,
+        "firstKeyMs": 2948,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 33466
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 34850
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 38950
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 38950
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 10,
+        "op": "div",
+        "factRow": 9,
+        "factCol": 7,
+        "leftOperand": 63,
+        "rightOperand": 9,
+        "correctAnswer": 7,
+        "givenAnswer": 7,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 26016,
+        "responseMs": 3279,
+        "firstKeyMs": 3279,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 37145
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 39350
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 43450
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 43450
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 11,
+        "op": "div",
+        "factRow": 11,
+        "factCol": 1,
+        "leftOperand": 11,
+        "rightOperand": 11,
+        "correctAnswer": 1,
+        "givenAnswer": 1,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 29295,
+        "responseMs": 3610,
+        "firstKeyMs": 3610,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 41155
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 43850
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 47950
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 47950
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 47950
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 12,
+        "op": "mul",
+        "factRow": 6,
+        "factCol": 6,
+        "leftOperand": 6,
+        "rightOperand": 6,
+        "correctAnswer": 36,
+        "givenAnswer": 35,
+        "outcome": "wrong",
+        "points": -1,
+        "shownAtMs": 32905,
+        "responseMs": 3941,
+        "firstKeyMs": 3941,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "wrong"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 46346
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 49200
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 49200
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 49200
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 13,
+        "op": "mul",
+        "factRow": 12,
+        "factCol": 1,
+        "leftOperand": 12,
+        "rightOperand": 1,
+        "correctAnswer": 12,
+        "givenAnswer": 12,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 36846,
+        "responseMs": 2372,
+        "firstKeyMs": 2372,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 49118
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 49600
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 53700
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 53700
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 14,
+        "op": "div",
+        "factRow": 7,
+        "factCol": 3,
+        "leftOperand": 21,
+        "rightOperand": 7,
+        "correctAnswer": 3,
+        "givenAnswer": 3,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 39218,
+        "responseMs": 2703,
+        "firstKeyMs": 2703,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 52221
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 54100
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 58200
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 58200
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 15,
+        "op": "sub",
+        "factRow": 0,
+        "factCol": 4,
+        "leftOperand": 4,
+        "rightOperand": 0,
+        "correctAnswer": 4,
+        "givenAnswer": 4,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 41921,
+        "responseMs": 3034,
+        "firstKeyMs": 3034,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 55655
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 58600
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 62700
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 62700
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 16,
+        "op": "div",
+        "factRow": 7,
+        "factCol": 1,
+        "leftOperand": 7,
+        "rightOperand": 7,
+        "correctAnswer": 1,
+        "givenAnswer": 1,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 44955,
+        "responseMs": 3365,
+        "firstKeyMs": 3365,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 59420
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 63100
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 67200
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 67200
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 17,
+        "op": "div",
+        "factRow": 2,
+        "factCol": 4,
+        "leftOperand": 8,
+        "rightOperand": 2,
+        "correctAnswer": 4,
+        "givenAnswer": 4,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 48320,
+        "responseMs": 3696,
+        "firstKeyMs": 3696,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 63516
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 67600
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 67600
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 67600
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 18,
+        "op": "add",
+        "factRow": 10,
+        "factCol": 1,
+        "leftOperand": 10,
+        "rightOperand": 1,
+        "correctAnswer": 11,
+        "givenAnswer": 10,
+        "outcome": "wrong",
+        "points": -1,
+        "shownAtMs": 52016,
+        "responseMs": 4027,
+        "firstKeyMs": 4027,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "wrong"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 68793
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 68850
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 72950
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 72950
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 19,
+        "op": "sub",
+        "factRow": 4,
+        "factCol": 9,
+        "leftOperand": 13,
+        "rightOperand": 4,
+        "correctAnswer": 9,
+        "givenAnswer": 9,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 56043,
+        "responseMs": 2458,
+        "firstKeyMs": 2458,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 71651
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 73350
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 77450
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 77450
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 77450
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 20,
+        "op": "add",
+        "factRow": 9,
+        "factCol": 9,
+        "leftOperand": 9,
+        "rightOperand": 9,
+        "correctAnswer": 18,
+        "givenAnswer": 18,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 58501,
+        "responseMs": 2789,
+        "firstKeyMs": 2789,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 74840
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 77850
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 81950
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 81950
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 81950
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 21,
+        "op": "div",
+        "factRow": 9,
+        "factCol": 10,
+        "leftOperand": 90,
+        "rightOperand": 9,
+        "correctAnswer": 10,
+        "givenAnswer": 10,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 61290,
+        "responseMs": 3120,
+        "firstKeyMs": 3120,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 78360
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 82350
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 82350
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 82350
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 22,
+        "op": "mul",
+        "factRow": 7,
+        "factCol": 5,
+        "leftOperand": 7,
+        "rightOperand": 5,
+        "correctAnswer": 35,
+        "givenAnswer": 35,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 64410,
+        "responseMs": 3451,
+        "firstKeyMs": 3451,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 82211
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 82750
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 86850
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 86850
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 23,
+        "op": "mul",
+        "factRow": 3,
+        "factCol": 1,
+        "leftOperand": 3,
+        "rightOperand": 1,
+        "correctAnswer": 3,
+        "givenAnswer": 3,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 67861,
+        "responseMs": 3782,
+        "firstKeyMs": 3782,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 86393
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 87250
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 91350
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 91350
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 24,
+        "op": "add",
+        "factRow": 2,
+        "factCol": 3,
+        "leftOperand": 2,
+        "rightOperand": 3,
+        "correctAnswer": 5,
+        "givenAnswer": 4,
+        "outcome": "wrong",
+        "points": -1,
+        "shownAtMs": 71643,
+        "responseMs": 2213,
+        "firstKeyMs": 2213,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "wrong"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 89856
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 92600
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 92600
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 25,
+        "op": "sub",
+        "factRow": 11,
+        "factCol": 4,
+        "leftOperand": 15,
+        "rightOperand": 11,
+        "correctAnswer": 4,
+        "givenAnswer": 4,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 73856,
+        "responseMs": 2544,
+        "firstKeyMs": 2544,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 92800
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 93000
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 97100
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 97100
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 97100
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 26,
+        "op": "add",
+        "factRow": 10,
+        "factCol": 7,
+        "leftOperand": 10,
+        "rightOperand": 7,
+        "correctAnswer": 17,
+        "givenAnswer": 17,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 76400,
+        "responseMs": 2875,
+        "firstKeyMs": 2875,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 96075
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 97500
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 101600
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 101600
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 101600
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 27,
+        "op": "mul",
+        "factRow": 8,
+        "factCol": 11,
+        "leftOperand": 8,
+        "rightOperand": 11,
+        "correctAnswer": 88,
+        "givenAnswer": 88,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 79275,
+        "responseMs": 3206,
+        "firstKeyMs": 3206,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 99681
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 102000
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 106100
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 106100
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 106100
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 28,
+        "op": "mul",
+        "factRow": 11,
+        "factCol": 8,
+        "leftOperand": 11,
+        "rightOperand": 8,
+        "correctAnswer": 88,
+        "givenAnswer": 88,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 82481,
+        "responseMs": 3537,
+        "firstKeyMs": 3537,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 103618
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 106500
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 110600
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 110600
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 29,
+        "op": "div",
+        "factRow": 6,
+        "factCol": 8,
+        "leftOperand": 48,
+        "rightOperand": 6,
+        "correctAnswer": 8,
+        "givenAnswer": 8,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 86018,
+        "responseMs": 3868,
+        "firstKeyMs": 3868,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 107886
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 111000
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 111000
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 111000
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 111000
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 30,
+        "op": "mul",
+        "factRow": 11,
+        "factCol": 11,
+        "leftOperand": 11,
+        "rightOperand": 11,
+        "correctAnswer": 121,
+        "givenAnswer": 120,
+        "outcome": "wrong",
+        "points": -1,
+        "shownAtMs": 89886,
+        "responseMs": 2299,
+        "firstKeyMs": 2299,
+        "keyPresses": 4,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "wrong"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 111435
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 112250
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 116350
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 116350
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 116350
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 31,
+        "op": "div",
+        "factRow": 4,
+        "factCol": 12,
+        "leftOperand": 48,
+        "rightOperand": 4,
+        "correctAnswer": 12,
+        "givenAnswer": 12,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 92185,
+        "responseMs": 2630,
+        "firstKeyMs": 2630,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 114465
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 132365
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 134650
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 138750
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 138750
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 138750
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 32,
+        "op": "add",
+        "factRow": 12,
+        "factCol": 8,
+        "leftOperand": 12,
+        "rightOperand": 8,
+        "correctAnswer": 20,
+        "givenAnswer": 20,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 94815,
+        "responseMs": 2961,
+        "firstKeyMs": 2961,
+        "keyPresses": 3,
+        "afterCountdown": true,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 135726
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 139150
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 139150
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 33,
+        "op": "mul",
+        "factRow": 8,
+        "factCol": 1,
+        "leftOperand": 8,
+        "rightOperand": 1,
+        "correctAnswer": 8,
+        "givenAnswer": 8,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 97776,
+        "responseMs": 3292,
+        "firstKeyMs": 3292,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 139418
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 139550
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 143650
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 143650
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 34,
+        "op": "div",
+        "factRow": 2,
+        "factCol": 0,
+        "leftOperand": 0,
+        "rightOperand": 2,
+        "correctAnswer": 0,
+        "givenAnswer": 0,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 101068,
+        "responseMs": 3623,
+        "firstKeyMs": 3623,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 143441
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 144050
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 148150
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 148150
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 35,
+        "op": "sub",
+        "factRow": 8,
+        "factCol": 7,
+        "leftOperand": 15,
+        "rightOperand": 8,
+        "correctAnswer": 7,
+        "givenAnswer": 7,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 104691,
+        "responseMs": 3954,
+        "firstKeyMs": 3954,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 147795
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 148550
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 152650
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 152650
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 152650
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 36,
+        "op": "mul",
+        "factRow": 2,
+        "factCol": 11,
+        "leftOperand": 2,
+        "rightOperand": 11,
+        "correctAnswer": 22,
+        "givenAnswer": 21,
+        "outcome": "wrong",
+        "points": -1,
+        "shownAtMs": 108645,
+        "responseMs": 2385,
+        "firstKeyMs": 2385,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "wrong"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 151430
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 153900
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 158000
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 158000
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 158000
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 37,
+        "op": "add",
+        "factRow": 5,
+        "factCol": 9,
+        "leftOperand": 5,
+        "rightOperand": 9,
+        "correctAnswer": 14,
+        "givenAnswer": 14,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 111030,
+        "responseMs": 2716,
+        "firstKeyMs": 2716,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 154546
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 158400
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 158400
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 38,
+        "op": "div",
+        "factRow": 8,
+        "factCol": 4,
+        "leftOperand": 32,
+        "rightOperand": 8,
+        "correctAnswer": 4,
+        "givenAnswer": 4,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 113746,
+        "responseMs": 3047,
+        "firstKeyMs": 3047,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 157993
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 158800
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 162900
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 162900
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 39,
+        "op": "add",
+        "factRow": 6,
+        "factCol": 3,
+        "leftOperand": 6,
+        "rightOperand": 3,
+        "correctAnswer": 9,
+        "givenAnswer": 9,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 116793,
+        "responseMs": 3378,
+        "firstKeyMs": 3378,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 161771
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 163300
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 167400
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 167400
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 40,
+        "op": "sub",
+        "factRow": 1,
+        "factCol": 2,
+        "leftOperand": 3,
+        "rightOperand": 1,
+        "correctAnswer": 2,
+        "givenAnswer": 2,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 120171,
+        "responseMs": 3709,
+        "firstKeyMs": 3709,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 165880
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 167800
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 171900
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 171900
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 41,
+        "op": "mul",
+        "factRow": 0,
+        "factCol": 12,
+        "leftOperand": 0,
+        "rightOperand": 12,
+        "correctAnswer": 0,
+        "givenAnswer": 0,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 123880,
+        "responseMs": 4040,
+        "firstKeyMs": 4040,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 170320
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 172300
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 176400
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 176400
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 176400
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 42,
+        "op": "mul",
+        "factRow": 5,
+        "factCol": 7,
+        "leftOperand": 5,
+        "rightOperand": 7,
+        "correctAnswer": 35,
+        "givenAnswer": 34,
+        "outcome": "wrong",
+        "points": -1,
+        "shownAtMs": 127920,
+        "responseMs": 2471,
+        "firstKeyMs": 2471,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "wrong"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 174041
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 177650
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 177650
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 177650
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 43,
+        "op": "mul",
+        "factRow": 4,
+        "factCol": 3,
+        "leftOperand": 4,
+        "rightOperand": 3,
+        "correctAnswer": 12,
+        "givenAnswer": 12,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 130391,
+        "responseMs": 2802,
+        "firstKeyMs": 2802,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 177243
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 178050
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 182150
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 182150
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 44,
+        "op": "div",
+        "factRow": 10,
+        "factCol": 9,
+        "leftOperand": 90,
+        "rightOperand": 10,
+        "correctAnswer": 9,
+        "givenAnswer": 9,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 133193,
+        "responseMs": 3133,
+        "firstKeyMs": 3133,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 180776
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 182550
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 186650
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 186650
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 186650
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 45,
+        "op": "div",
+        "factRow": 12,
+        "factCol": 12,
+        "leftOperand": 144,
+        "rightOperand": 12,
+        "correctAnswer": 12,
+        "givenAnswer": 12,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 136326,
+        "responseMs": 3464,
+        "firstKeyMs": 3464,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 184640
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 187050
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 191150
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 191150
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 191150
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 46,
+        "op": "add",
+        "factRow": 4,
+        "factCol": 7,
+        "leftOperand": 4,
+        "rightOperand": 7,
+        "correctAnswer": 11,
+        "givenAnswer": 11,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 139790,
+        "responseMs": 3795,
+        "firstKeyMs": 3795,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 188835
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 191550
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 191550
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 191550
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 47,
+        "op": "div",
+        "factRow": 1,
+        "factCol": 11,
+        "leftOperand": 11,
+        "rightOperand": 1,
+        "correctAnswer": 11,
+        "givenAnswer": 11,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 143585,
+        "responseMs": 2226,
+        "firstKeyMs": 2226,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 191461
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 191950
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 196050
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 196050
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 48,
+        "op": "sub",
+        "factRow": 12,
+        "factCol": 1,
+        "leftOperand": 13,
+        "rightOperand": 12,
+        "correctAnswer": 1,
+        "givenAnswer": 0,
+        "outcome": "wrong",
+        "points": -1,
+        "shownAtMs": 145811,
+        "responseMs": 2557,
+        "firstKeyMs": 2557,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "wrong"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 195268
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 197300
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 201400
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 201400
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 49,
+        "op": "mul",
+        "factRow": 1,
+        "factCol": 0,
+        "leftOperand": 1,
+        "rightOperand": 0,
+        "correctAnswer": 0,
+        "givenAnswer": 0,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 148368,
+        "responseMs": 2888,
+        "firstKeyMs": 2888,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 198556
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 201800
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 201800
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 201800
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 201800
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 50,
+        "op": "mul",
+        "factRow": 12,
+        "factCol": 12,
+        "leftOperand": 12,
+        "rightOperand": 12,
+        "correctAnswer": 144,
+        "givenAnswer": 144,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 151256,
+        "responseMs": 3219,
+        "firstKeyMs": 3219,
+        "keyPresses": 4,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 202175
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 202200
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 206300
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 206300
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 206300
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 51,
+        "op": "add",
+        "factRow": 11,
+        "factCol": 1,
+        "leftOperand": 11,
+        "rightOperand": 1,
+        "correctAnswer": 12,
+        "givenAnswer": 12,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 154475,
+        "responseMs": 3550,
+        "firstKeyMs": 3550,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 206125
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 206700
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 210800
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 210800
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 210800
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 52,
+        "op": "add",
+        "factRow": 7,
+        "factCol": 12,
+        "leftOperand": 7,
+        "rightOperand": 12,
+        "correctAnswer": 19,
+        "givenAnswer": 19,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 158025,
+        "responseMs": 3881,
+        "firstKeyMs": 3881,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 210406
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 211200
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 215300
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 215300
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 53,
+        "op": "mul",
+        "factRow": 4,
+        "factCol": 0,
+        "leftOperand": 4,
+        "rightOperand": 0,
+        "correctAnswer": 0,
+        "givenAnswer": 0,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 161906,
+        "responseMs": 2312,
+        "firstKeyMs": 2312,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 213118
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 215700
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 219800
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 219800
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 219800
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 54,
+        "op": "add",
+        "factRow": 8,
+        "factCol": 10,
+        "leftOperand": 8,
+        "rightOperand": 10,
+        "correctAnswer": 18,
+        "givenAnswer": 17,
+        "outcome": "wrong",
+        "points": -1,
+        "shownAtMs": 164218,
+        "responseMs": 2643,
+        "firstKeyMs": 2643,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "wrong"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 217011
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 221050
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 221050
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 221050
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 55,
+        "op": "add",
+        "factRow": 7,
+        "factCol": 4,
+        "leftOperand": 7,
+        "rightOperand": 4,
+        "correctAnswer": 11,
+        "givenAnswer": 11,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 166861,
+        "responseMs": 2974,
+        "firstKeyMs": 2974,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 220385
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 221450
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 225550
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 225550
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 225550
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 56,
+        "op": "add",
+        "factRow": 12,
+        "factCol": 2,
+        "leftOperand": 12,
+        "rightOperand": 2,
+        "correctAnswer": 14,
+        "givenAnswer": 14,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 169835,
+        "responseMs": 3305,
+        "firstKeyMs": 3305,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 224090
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 225950
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 230050
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 230050
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 230050
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 57,
+        "op": "mul",
+        "factRow": 12,
+        "factCol": 2,
+        "leftOperand": 12,
+        "rightOperand": 2,
+        "correctAnswer": 24,
+        "givenAnswer": 24,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 173140,
+        "responseMs": 3636,
+        "firstKeyMs": 3636,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 228126
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 230450
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 234550
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 234550
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 58,
+        "op": "div",
+        "factRow": 4,
+        "factCol": 2,
+        "leftOperand": 8,
+        "rightOperand": 4,
+        "correctAnswer": 2,
+        "givenAnswer": 2,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 176776,
+        "responseMs": 3967,
+        "firstKeyMs": 3967,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 232493
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 234950
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 234950
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 59,
+        "op": "sub",
+        "factRow": 10,
+        "factCol": 7,
+        "leftOperand": 17,
+        "rightOperand": 10,
+        "correctAnswer": 7,
+        "givenAnswer": 7,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 180743,
+        "responseMs": 2398,
+        "firstKeyMs": 2398,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 235291
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 235350
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 239450
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 239450
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 239450
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 60,
+        "op": "sub",
+        "factRow": 1,
+        "factCol": 11,
+        "leftOperand": 12,
+        "rightOperand": 1,
+        "correctAnswer": 11,
+        "givenAnswer": 10,
+        "outcome": "wrong",
+        "points": -1,
+        "shownAtMs": 183141,
+        "responseMs": 2729,
+        "firstKeyMs": 2729,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "wrong"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 239270
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 240700
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 244800
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 244800
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 61,
+        "op": "sub",
+        "factRow": 2,
+        "factCol": 3,
+        "leftOperand": 5,
+        "rightOperand": 2,
+        "correctAnswer": 3,
+        "givenAnswer": 3,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 185870,
+        "responseMs": 3060,
+        "firstKeyMs": 3060,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 242730
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 245200
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 249300
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 249300
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 249300
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 62,
+        "op": "div",
+        "factRow": 11,
+        "factCol": 11,
+        "leftOperand": 121,
+        "rightOperand": 11,
+        "correctAnswer": 11,
+        "givenAnswer": 11,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 188930,
+        "responseMs": 3391,
+        "firstKeyMs": 3391,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 246521
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 249700
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 253800
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 253800
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 63,
+        "op": "sub",
+        "factRow": 0,
+        "factCol": 2,
+        "leftOperand": 2,
+        "rightOperand": 0,
+        "correctAnswer": 2,
+        "givenAnswer": 2,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 192321,
+        "responseMs": 3722,
+        "firstKeyMs": 3722,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 250643
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 254200
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 258300
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 258300
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 258300
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 64,
+        "op": "sub",
+        "factRow": 9,
+        "factCol": 12,
+        "leftOperand": 21,
+        "rightOperand": 9,
+        "correctAnswer": 12,
+        "givenAnswer": 12,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 196043,
+        "responseMs": 4053,
+        "firstKeyMs": 4053,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 255096
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 258700
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 258700
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 65,
+        "op": "div",
+        "factRow": 10,
+        "factCol": 8,
+        "leftOperand": 80,
+        "rightOperand": 10,
+        "correctAnswer": 8,
+        "givenAnswer": 8,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 200096,
+        "responseMs": 2484,
+        "firstKeyMs": 2484,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 257980
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 259100
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 263200
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 263200
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 66,
+        "op": "add",
+        "factRow": 1,
+        "factCol": 9,
+        "leftOperand": 1,
+        "rightOperand": 9,
+        "correctAnswer": 10,
+        "givenAnswer": 9,
+        "outcome": "wrong",
+        "points": -1,
+        "shownAtMs": 202580,
+        "responseMs": 2815,
+        "firstKeyMs": 2815,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "wrong"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 262045
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 264450
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 268550
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 268550
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 67,
+        "op": "add",
+        "factRow": 0,
+        "factCol": 6,
+        "leftOperand": 0,
+        "rightOperand": 6,
+        "correctAnswer": 6,
+        "givenAnswer": 6,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 205395,
+        "responseMs": 3146,
+        "firstKeyMs": 3146,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 265591
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 268950
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 273050
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 273050
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 68,
+        "op": "add",
+        "factRow": 4,
+        "factCol": 3,
+        "leftOperand": 4,
+        "rightOperand": 3,
+        "correctAnswer": 7,
+        "givenAnswer": 7,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 208541,
+        "responseMs": 3477,
+        "firstKeyMs": 3477,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 269468
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 273450
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 273450
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 69,
+        "op": "sub",
+        "factRow": 2,
+        "factCol": 4,
+        "leftOperand": 6,
+        "rightOperand": 2,
+        "correctAnswer": 4,
+        "givenAnswer": 4,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 212018,
+        "responseMs": 3808,
+        "firstKeyMs": 3808,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 273676
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 273850
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 277950
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 277950
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 70,
+        "op": "mul",
+        "factRow": 1,
+        "factCol": 5,
+        "leftOperand": 1,
+        "rightOperand": 5,
+        "correctAnswer": 5,
+        "givenAnswer": 5,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 215826,
+        "responseMs": 2239,
+        "firstKeyMs": 2239,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 276315
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 278350
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 282450
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 282450
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 282450
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 71,
+        "op": "mul",
+        "factRow": 7,
+        "factCol": 7,
+        "leftOperand": 7,
+        "rightOperand": 7,
+        "correctAnswer": 49,
+        "givenAnswer": 49,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 218065,
+        "responseMs": 2570,
+        "firstKeyMs": 2570,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 279285
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 282850
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 282850
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 72,
+        "op": "sub",
+        "factRow": 5,
+        "factCol": 4,
+        "leftOperand": 9,
+        "rightOperand": 5,
+        "correctAnswer": 4,
+        "givenAnswer": 3,
+        "outcome": "wrong",
+        "points": -1,
+        "shownAtMs": 220635,
+        "responseMs": 2901,
+        "firstKeyMs": 2901,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "wrong"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 283436
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 284100
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 288200
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 288200
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 288200
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 73,
+        "op": "sub",
+        "factRow": 7,
+        "factCol": 10,
+        "leftOperand": 17,
+        "rightOperand": 7,
+        "correctAnswer": 10,
+        "givenAnswer": 10,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 223536,
+        "responseMs": 3232,
+        "firstKeyMs": 3232,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 287068
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 288600
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 292700
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 292700
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 292700
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 74,
+        "op": "sub",
+        "factRow": 5,
+        "factCol": 12,
+        "leftOperand": 17,
+        "rightOperand": 5,
+        "correctAnswer": 12,
+        "givenAnswer": 12,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 226768,
+        "responseMs": 3563,
+        "firstKeyMs": 3563,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 291031
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 293100
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 297200
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 297200
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 297200
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 75,
+        "op": "add",
+        "factRow": 8,
+        "factCol": 2,
+        "leftOperand": 8,
+        "rightOperand": 2,
+        "correctAnswer": 10,
+        "givenAnswer": 10,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 230331,
+        "responseMs": 3894,
+        "firstKeyMs": 3894,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 295325
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 297600
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 301700
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 301700
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 301700
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 76,
+        "op": "add",
+        "factRow": 1,
+        "factCol": 10,
+        "leftOperand": 1,
+        "rightOperand": 10,
+        "correctAnswer": 11,
+        "givenAnswer": 11,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 234225,
+        "responseMs": 2325,
+        "firstKeyMs": 2325,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 298050
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 302100
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 302100
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 302100
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 77,
+        "op": "div",
+        "factRow": 4,
+        "factCol": 11,
+        "leftOperand": 44,
+        "rightOperand": 4,
+        "correctAnswer": 11,
+        "givenAnswer": 11,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 236550,
+        "responseMs": 2656,
+        "firstKeyMs": 2656,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 301106
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 302500
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 306600
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 306600
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 78,
+        "op": "mul",
+        "factRow": 0,
+        "factCol": 1,
+        "leftOperand": 0,
+        "rightOperand": 1,
+        "correctAnswer": 0,
+        "givenAnswer": 1,
+        "outcome": "wrong",
+        "points": -1,
+        "shownAtMs": 239206,
+        "responseMs": 2987,
+        "firstKeyMs": 2987,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "wrong"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 305343
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 307850
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 311950
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 311950
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 79,
+        "op": "mul",
+        "factRow": 4,
+        "factCol": 1,
+        "leftOperand": 4,
+        "rightOperand": 1,
+        "correctAnswer": 4,
+        "givenAnswer": 4,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 242193,
+        "responseMs": 3318,
+        "firstKeyMs": 3318,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 309061
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 312350
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 316450
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 316450
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 316450
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 80,
+        "op": "mul",
+        "factRow": 3,
+        "factCol": 5,
+        "leftOperand": 3,
+        "rightOperand": 5,
+        "correctAnswer": 15,
+        "givenAnswer": 15,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 245511,
+        "responseMs": 3649,
+        "firstKeyMs": 3649,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 313110
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 316850
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 320950
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 320950
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 81,
+        "op": "sub",
+        "factRow": 6,
+        "factCol": 0,
+        "leftOperand": 6,
+        "rightOperand": 6,
+        "correctAnswer": 0,
+        "givenAnswer": 0,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 249160,
+        "responseMs": 3980,
+        "firstKeyMs": 3980,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 317490
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 321350
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 321350
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 82,
+        "op": "add",
+        "factRow": 0,
+        "factCol": 5,
+        "leftOperand": 0,
+        "rightOperand": 5,
+        "correctAnswer": 5,
+        "givenAnswer": 5,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 253140,
+        "responseMs": 2411,
+        "firstKeyMs": 2411,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 320301
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 321750
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 325850
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 325850
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 83,
+        "op": "add",
+        "factRow": 2,
+        "factCol": 4,
+        "leftOperand": 2,
+        "rightOperand": 4,
+        "correctAnswer": 6,
+        "givenAnswer": 6,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 255551,
+        "responseMs": 2742,
+        "firstKeyMs": 2742,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 323443
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 326250
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 330350
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 330350
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 84,
+        "op": "add",
+        "factRow": 9,
+        "factCol": 0,
+        "leftOperand": 9,
+        "rightOperand": 0,
+        "correctAnswer": 9,
+        "givenAnswer": 8,
+        "outcome": "wrong",
+        "points": -1,
+        "shownAtMs": 258293,
+        "responseMs": 3073,
+        "firstKeyMs": 3073,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "wrong"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 327766
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 331600
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 331600
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 331600
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 85,
+        "op": "add",
+        "factRow": 6,
+        "factCol": 11,
+        "leftOperand": 6,
+        "rightOperand": 11,
+        "correctAnswer": 17,
+        "givenAnswer": 17,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 261366,
+        "responseMs": 3404,
+        "firstKeyMs": 3404,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 331570
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 332000
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 336100
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 336100
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 86,
+        "op": "div",
+        "factRow": 4,
+        "factCol": 1,
+        "leftOperand": 4,
+        "rightOperand": 4,
+        "correctAnswer": 1,
+        "givenAnswer": 1,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 264770,
+        "responseMs": 3735,
+        "firstKeyMs": 3735,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 335705
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 336500
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 340600
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 340600
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 87,
+        "op": "div",
+        "factRow": 8,
+        "factCol": 3,
+        "leftOperand": 24,
+        "rightOperand": 8,
+        "correctAnswer": 3,
+        "givenAnswer": 3,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 268505,
+        "responseMs": 4066,
+        "firstKeyMs": 4066,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 340171
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 341000
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 345100
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 345100
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 345100
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 88,
+        "op": "add",
+        "factRow": 11,
+        "factCol": 7,
+        "leftOperand": 11,
+        "rightOperand": 7,
+        "correctAnswer": 18,
+        "givenAnswer": 18,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 272571,
+        "responseMs": 2497,
+        "firstKeyMs": 2497,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 343068
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 345500
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 349600
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 349600
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 89,
+        "op": "sub",
+        "factRow": 4,
+        "factCol": 6,
+        "leftOperand": 10,
+        "rightOperand": 4,
+        "correctAnswer": 6,
+        "givenAnswer": 6,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 275068,
+        "responseMs": 2828,
+        "firstKeyMs": 2828,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 346296
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 350000
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 350000
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 90,
+        "op": "sub",
+        "factRow": 11,
+        "factCol": 5,
+        "leftOperand": 16,
+        "rightOperand": 11,
+        "correctAnswer": 5,
+        "givenAnswer": 4,
+        "outcome": "wrong",
+        "points": -1,
+        "shownAtMs": 277896,
+        "responseMs": 3159,
+        "firstKeyMs": 3159,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "wrong"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 350705
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 351250
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 355350
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 355350
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 91,
+        "op": "add",
+        "factRow": 0,
+        "factCol": 3,
+        "leftOperand": 0,
+        "rightOperand": 3,
+        "correctAnswer": 3,
+        "givenAnswer": 3,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 281055,
+        "responseMs": 3490,
+        "firstKeyMs": 3490,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 354595
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 355750
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 359850
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 359850
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 92,
+        "op": "mul",
+        "factRow": 4,
+        "factCol": 2,
+        "leftOperand": 4,
+        "rightOperand": 2,
+        "correctAnswer": 8,
+        "givenAnswer": 8,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 284545,
+        "responseMs": 3821,
+        "firstKeyMs": 3821,
+        "keyPresses": 2,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 358816
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 360250
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 364350
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 364350
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 364350
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 93,
+        "op": "add",
+        "factRow": 11,
+        "factCol": 2,
+        "leftOperand": 11,
+        "rightOperand": 2,
+        "correctAnswer": 13,
+        "givenAnswer": 13,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 288366,
+        "responseMs": 2252,
+        "firstKeyMs": 2252,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 361468
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 364750
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 364750
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 364750
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 94,
+        "op": "mul",
+        "factRow": 9,
+        "factCol": 10,
+        "leftOperand": 9,
+        "rightOperand": 10,
+        "correctAnswer": 90,
+        "givenAnswer": 90,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 290618,
+        "responseMs": 2583,
+        "firstKeyMs": 2583,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 364451
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 365150
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 369250
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 369250
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 369250
+    },
+    {
+      "type": "persistAttempt",
+      "attempt": {
+        "seq": 95,
+        "op": "add",
+        "factRow": 9,
+        "factCol": 7,
+        "leftOperand": 9,
+        "rightOperand": 7,
+        "correctAnswer": 16,
+        "givenAnswer": 16,
+        "outcome": "right",
+        "points": 3,
+        "shownAtMs": 293201,
+        "responseMs": 2914,
+        "firstKeyMs": 2914,
+        "keyPresses": 3,
+        "afterCountdown": false,
+        "pick": "bag"
+      }
+    },
+    {
+      "type": "feedback",
+      "kind": "right"
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 367765
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 369650
+    },
+    {
+      "type": "scheduleWake",
+      "atNow": 371650
+    },
+    {
+      "type": "finishGame",
+      "summary": {
+        "score": 225,
+        "gameMs": 300000,
+        "pausedMs": 15000,
+        "npc": {
+          "score": 212,
+          "right": 71,
+          "wrong": 1,
+          "skipped": 1
+        },
+        "versusResult": "win"
+      }
+    }
+  ]
+}

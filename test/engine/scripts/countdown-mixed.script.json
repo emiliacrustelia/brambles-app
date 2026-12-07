@@ -1,0 +1,283 @@
+{
+  "config": {
+    "mode": "countdown",
+    "perProblemSec": 4,
+    "focus": "off",
+    "ops": [
+      "sub",
+      "div"
+    ]
+  },
+  "seed": 4242,
+  "holdMs": 1200,
+  "events": [
+    {
+      "at": 0,
+      "type": "START"
+    },
+    {
+      "at": 3000,
+      "type": "WAKE"
+    },
+    {
+      "at": 4000,
+      "type": "DIGIT",
+      "digit": 7
+    },
+    {
+      "at": 5500,
+      "type": "SKIP"
+    },
+    {
+      "at": 6700,
+      "type": "WAKE"
+    },
+    {
+      "at": 8000,
+      "type": "DIGIT",
+      "digit": 0
+    },
+    {
+      "at": 8000,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 8400,
+      "type": "WAKE"
+    },
+    {
+      "at": 9750,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 9750,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 10950,
+      "type": "WAKE"
+    },
+    {
+      "at": 12350,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 12350,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 12750,
+      "type": "WAKE"
+    },
+    {
+      "at": 13750,
+      "type": "DIGIT",
+      "digit": 7
+    },
+    {
+      "at": 15250,
+      "type": "SKIP"
+    },
+    {
+      "at": 16450,
+      "type": "WAKE"
+    },
+    {
+      "at": 18000,
+      "type": "DIGIT",
+      "digit": 3
+    },
+    {
+      "at": 18000,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 18400,
+      "type": "WAKE"
+    },
+    {
+      "at": 20000,
+      "type": "DIGIT",
+      "digit": 6
+    },
+    {
+      "at": 20000,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 20400,
+      "type": "WAKE"
+    },
+    {
+      "at": 22050,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 22050,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 22150,
+      "type": "PAUSE",
+      "wall": 1022150
+    },
+    {
+      "at": 30150,
+      "type": "RESUME",
+      "wall": 1030150
+    },
+    {
+      "at": 33150,
+      "type": "WAKE"
+    },
+    {
+      "at": 34150,
+      "type": "DIGIT",
+      "digit": 7
+    },
+    {
+      "at": 35650,
+      "type": "SKIP"
+    },
+    {
+      "at": 36850,
+      "type": "WAKE"
+    },
+    {
+      "at": 38650,
+      "type": "DIGIT",
+      "digit": 3
+    },
+    {
+      "at": 38650,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 39850,
+      "type": "WAKE"
+    },
+    {
+      "at": 41700,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 41700,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 41700,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 42100,
+      "type": "WAKE"
+    },
+    {
+      "at": 44000,
+      "type": "DIGIT",
+      "digit": 1
+    },
+    {
+      "at": 44000,
+      "type": "DIGIT",
+      "digit": 2
+    },
+    {
+      "at": 44000,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 44400,
+      "type": "WAKE"
+    },
+    {
+      "at": 45400,
+      "type": "DIGIT",
+      "digit": 7
+    },
+    {
+      "at": 46900,
+      "type": "SKIP"
+    },
+    {
+      "at": 48100,
+      "type": "WAKE"
+    },
+    {
+      "at": 50150,
+      "type": "DIGIT",
+      "digit": 9
+    },
+    {
+      "at": 50150,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 50550,
+      "type": "WAKE"
+    },
+    {
+      "at": 52650,
+      "type": "DIGIT",
+      "digit": 7
+    },
+    {
+      "at": 52650,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 53850,
+      "type": "WAKE"
+    },
+    {
+      "at": 56000,
+      "type": "DIGIT",
+      "digit": 3
+    },
+    {
+      "at": 56000,
+      "type": "SUBMIT"
+    },
+    {
+      "at": 56400,
+      "type": "WAKE"
+    },
+    {
+      "at": 60400,
+      "type": "WAKE"
+    },
+    {
+      "at": 61600,
+      "type": "WAKE"
+    },
+    {
+      "at": 65600,
+      "type": "WAKE"
+    },
+    {
+      "at": 66800,
+      "type": "WAKE"
+    },
+    {
+      "at": 70800,
+      "type": "WAKE"
+    },
+    {
+      "at": 72000,
+      "type": "WAKE"
+    },
+    {
+      "at": 76000,
+      "type": "WAKE"
+    },
+    {
+      "at": 77200,
+      "type": "WAKE"
+    }
+  ]
+}
