@@ -35,6 +35,14 @@ const unusedModulePermissions = [
 const config: ExpoConfig = {
   name: 'Math Facts',
   slug: 'mathfacts',
+  // EAS project owner: the Expo organisation (step 01, 2026-12-07).
+  owner: 'emilia.inmotion',
+  // Public EAS project identifier (not a secret): links builds to @emilia.inmotion/mathfacts.
+  extra: {
+    eas: {
+      projectId: '002a6216-cec1-4fbb-ab15-02d057afb0ae',
+    },
+  },
   version: '0.1.0',
   scheme: 'mathfacts',
   orientation: 'portrait',

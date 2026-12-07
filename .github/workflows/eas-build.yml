@@ -47,6 +47,9 @@ jobs:
       - name: Start the build
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          # The repository uses SHA-256 object format; EAS rejects commit hashes that are not
+          # 40 characters, so archive by .gitignore instead of git metadata.
+          EAS_NO_VCS: '1'
           PROFILE: ${{ inputs.profile || 'production' }}
           PLATFORM: ${{ inputs.platform || 'all' }}
         run: eas build --profile "$PROFILE" --platform "$PLATFORM" --non-interactive --no-wait
