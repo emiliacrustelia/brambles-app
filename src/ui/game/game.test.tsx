@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import type { GameView } from '@/engine/game/types';
@@ -146,6 +146,24 @@ describe('PlayLayout', () => {
     expect(screen.getByRole('button', { name: 'Check answer' }).props.accessibilityState.disabled).toBe(false);
     await act(async () => jest.advanceTimersByTime(0));
     jest.useRealTimers();
+  });
+
+  it('Sprint keeps the score in the top bar', async () => {
+    await render(<PlayLayout view={view} clock={new FakeClock()} {...handlers} />);
+    expect(within(screen.getByTestId('play-header')).getByTestId('scoreboard')).toBeTruthy();
+    expect(screen.queryByTestId('versus-row')).toBeNull();
+  });
+
+  it('Versus puts the scoreboard on its own row, so the timer bar keeps the full top-bar width (step 06)', async () => {
+    // Device finding: beside the scoreboard the bar shrank to about 130 px on a Pixel.
+    const versus: GameView = { ...view, mode: 'versus', npc: { score: 21, leader: 'you' } };
+    await render(<PlayLayout view={versus} clock={new FakeClock()} {...handlers} />);
+    const header = within(screen.getByTestId('play-header'));
+    expect(header.getByTestId('bar-timer')).toBeTruthy();
+    expect(header.queryByTestId('score-npc')).toBeNull();
+    const row = within(screen.getByTestId('versus-row'));
+    expect(row.getByTestId('score-you')).toBeTruthy();
+    expect(row.getByTestId('score-npc')).toBeTruthy();
   });
 
   it('shows the pause overlay while paused', async () => {

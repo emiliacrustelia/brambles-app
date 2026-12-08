@@ -42,6 +42,8 @@ const factory = (t: Theme) =>
     header: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.md },
     timer: { flex: 1 },
     scores: { alignItems: 'flex-end', gap: t.spacing.xxs },
+    // Versus: the scoreboard gets its own row so the timer keeps the Sprint width (step 06).
+    versusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: t.spacing.sm, paddingTop: t.spacing.sm },
     problem: { flex: 1, justifyContent: 'center', gap: t.spacing.lg },
     skipRow: { alignItems: 'center', paddingVertical: t.spacing.sm },
     progress: { paddingTop: t.spacing.sm },
@@ -81,17 +83,24 @@ export function PlayLayout({ view, viewAt, clock, onDigit, onBackspace, onSubmit
 
   return (
     <Screen>
-      <View style={s.header}>
+      <View style={s.header} testID="play-header">
         <PauseButton onPress={onPause} />
         <View style={s.timer}>
           <Timer totalMs={totalMs} remainingMs={remainingMs} running={answering} progress={progress} accessibilityLabel={en.play.timeLeft(seconds * 1000)} />
         </View>
         <TimeReadout seconds={seconds} />
-        <View style={s.scores}>
-          <Scoreboard score={view.score} npc={view.npc} />
-          {view.npc ? <OpponentBadge context="scoreboard" /> : null}
-        </View>
+        {view.npc ? null : (
+          <View style={s.scores}>
+            <Scoreboard score={view.score} npc={null} />
+          </View>
+        )}
       </View>
+      {view.npc ? (
+        <View style={s.versusRow} testID="versus-row">
+          <Scoreboard score={view.score} npc={view.npc} />
+          <OpponentBadge context="scoreboard" />
+        </View>
+      ) : null}
       {view.progress ? (
         <View style={s.progress}>
           <CountdownProgress current={view.progress.current} total={view.progress.total} accessibilityLabel={en.play.problemOf(view.progress.current, view.progress.total)} />
