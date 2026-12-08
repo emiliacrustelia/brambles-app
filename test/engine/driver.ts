@@ -2,7 +2,7 @@
 // driver that plays a game like the session store's effect runner would (honouring
 // scheduleWake with an optional lateness) while recording every event it sends, so any driven
 // game is also a replayable script.
-import { createGame, step } from '@/engine/game/step';
+import { createGame, defaultDeps, step } from '@/engine/game/step';
 import { view } from '@/engine/game/selectors';
 import type {
   AttemptRecord,
@@ -32,7 +32,7 @@ export interface GameScript {
   readonly seed: number;
   readonly gameId?: number;
   readonly holdMs?: number;
-  /** Scripted NPC samples (Versus); ignored otherwise. */
+  /** Scripted NPC samples (Versus); without them a Versus script plays the real NPC. */
   readonly npc?: readonly NpcSample[];
   readonly events: readonly ScriptEvent[];
 }
@@ -66,7 +66,8 @@ export interface RunResult {
 
 /** Replays a script from scratch. `roundTrip` serialises the state between every step. */
 export function runScript(script: GameScript, opts: { deps?: EngineDeps; roundTrip?: boolean } = {}): RunResult {
-  const deps = opts.deps ?? { npc: new ScriptedNpcModel(script.npc ?? [{ timeMs: 4000, outcome: 'right' }]) };
+  // A script without NPC samples plays the engine's default (the real log-normal NPC, §5.3).
+  const deps = opts.deps ?? (script.npc ? { npc: new ScriptedNpcModel(script.npc) } : defaultDeps);
   let state = newGame(script.config, script.seed, script.holdMs ?? DEFAULT_HOLD_MS, script.gameId ?? 7);
   const effects: Effect[] = [];
   const states: GameState[] = [];

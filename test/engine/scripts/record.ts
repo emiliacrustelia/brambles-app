@@ -6,6 +6,7 @@
 // Regenerate (only after an intended rules change, with a review of the diff):
 //   UPDATE_REPLAY_FIXTURES=1 npx jest --selectProjects engine replay
 import type { GameConfig } from '@/engine/game/types';
+import { lognormalNpc } from '@/engine/npc/npc';
 
 import { Driver, type GameScript } from '../driver';
 
@@ -79,6 +80,22 @@ function versusScripted(): GameScript {
   return d.script;
 }
 
+/** Versus against the real log-normal NPC (hard): skips, a pause in feedback, late wakes. */
+function versusLognormal(): GameScript {
+  const config: GameConfig = { mode: 'versus', npc: { preset: 'hard' }, focus: 'off', ops: ['mul', 'div'] };
+  const d = new Driver(config, { seed: 31337, holdMs: 1400, npc: lognormalNpc, wakeLatencyMs: 9 }).start().untilAnswering();
+  let i = 0;
+  while (d.state.phase === 'answering' && (d.view.gameRemainingMs as number) > 6000) {
+    if (i % 9 === 4) d.skip(2600);
+    else d.answer(i % 5 !== 2, 1500 + ((i * 487) % 2400));
+    if (i === 12 && d.phase() === 'feedback') d.advance(200).pause().advance(25_000).resume();
+    d.untilAnswering();
+    i++;
+  }
+  finishByIdling(d);
+  return d.script;
+}
+
 /** Sprint abandoned on the pause cap after two pauses. */
 function abandonedPauseCap(): GameScript {
   const config: GameConfig = { mode: 'sprint', durationSec: 300, focus: 'off', ops: ['div'] };
@@ -94,5 +111,6 @@ export const RECORDERS: Readonly<Record<string, () => GameScript>> = {
   'sprint-mixed': sprintMixed,
   'countdown-mixed': countdownMixed,
   'versus-scripted': versusScripted,
+  'versus-lognormal': versusLognormal,
   'abandoned-pause-cap': abandonedPauseCap,
 };
