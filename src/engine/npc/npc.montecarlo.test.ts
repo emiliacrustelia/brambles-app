@@ -1,10 +1,14 @@
 // Monte Carlo acceptance test for the NPC (PLAN §5.5). Deterministic in CI: fixed seeds.
 //
 // Nightly: NPC_MC_SEED=random draws a fresh base seed (shown in the test titles, so a failure
-// names it); NPC_MC_SEED=<integer> replays a given seed. With NPC_MC_SEED set, the custom grid
-// uses N = 200,000 per config instead of 50,000: at 50,000 the plan's ±0.5 pp bounds are only
-// about 2σ for accuracy 50% (and 2.8σ for skip 20%), which would fail roughly 40% of random-seed
-// runs by chance alone; at 200,000 they are at least 4σ. The thresholds are the plan's in both.
+// names it); NPC_MC_SEED=<integer> replays a given seed.
+//
+// Grid bounds (developer decision, 2026-12-07; deviates from §5.5's ±0.5 pp): the custom grid
+// keeps the plan's N = 50,000 per config but checks skip and accuracy to ±1.2 pp. At 50,000 the
+// plan's ±0.5 pp is only about 2σ for accuracy 50% (40,000 attempts) and 2.8σ for skip 20%, so
+// roughly 40% of random-seed runs would fail by chance alone. ±1.2 pp is 4.8σ and 6.7σ there
+// (about 1 false failure in 10,000 nightly runs). The presets (N = 200,000) keep ±0.5 pp, which
+// is at least 4.5σ for every preset rate.
 import { randomInt } from 'node:crypto';
 
 import { simulateNpcGame } from '../../../test/engine/npcSim';
@@ -27,7 +31,10 @@ function baseSeed(): { seed: number; nightly: boolean } {
 
 const { seed: SEED, nightly: NIGHTLY } = baseSeed();
 const PRESET_N = 200_000;
-const GRID_N = NIGHTLY ? 200_000 : 50_000;
+const GRID_N = 50_000;
+/** Skip and accuracy bounds: the plan's ±0.5 pp for presets, ±1.2 pp for the grid (see above). */
+const PRESET_RATE_TOL = 0.005;
+const GRID_RATE_TOL = 0.012;
 const GAMES = 2_000;
 
 interface Tally {
@@ -59,15 +66,15 @@ function tally(c: NpcConfig, n: number, rng0: RngState): Tally {
 }
 
 /** The checks shared by presets and the grid (§5.5 rows 1–5). */
-function expectSpec(c: NpcConfig, t: Tally, meanTol: number): void {
+function expectSpec(c: NpcConfig, t: Tally, meanTol: number, rateTol: number): void {
   const p = npcParams(c);
   expect(t.outOfRange).toBe(0);
   const analytic = truncatedMean(p.mu, p.sigma, Math.log(p.minMs / 1000), Math.log(p.maxMs / 1000));
   expect(Math.abs(analytic - p.avgMs / 1000)).toBeLessThan(1e-6);
   expect(Math.abs(t.sumMs / t.n - p.avgMs) / p.avgMs).toBeLessThan(meanTol);
-  expect(Math.abs(t.skipped / t.n - p.skip)).toBeLessThan(0.005);
+  expect(Math.abs(t.skipped / t.n - p.skip)).toBeLessThan(rateTol);
   const attempted = t.right + t.wrong;
-  if (p.skip < 1) expect(Math.abs(t.right / attempted - p.accuracy)).toBeLessThan(0.005);
+  if (p.skip < 1) expect(Math.abs(t.right / attempted - p.accuracy)).toBeLessThan(rateTol);
   else expect(attempted).toBe(0);
 }
 
@@ -83,7 +90,7 @@ describe(`NPC Monte Carlo, base seed ${SEED}${NIGHTLY ? ' (nightly)' : ''} (§5.
     });
 
     it('every sample in [min, max]; analytic mean within 1e-6; sample mean ±1%; skip and accuracy ±0.5 pp', () => {
-      expectSpec({ preset }, t, 0.01);
+      expectSpec({ preset }, t, 0.01, PRESET_RATE_TOL);
     });
 
     it('tail reachable: observed max ≥ 0.8 × max', () => {
@@ -92,8 +99,8 @@ describe(`NPC Monte Carlo, base seed ${SEED}${NIGHTLY ? ' (nightly)' : ''} (§5.
 
     if (preset === 'easy') {
       it('easy overall: right 60% ± 0.5 pp, wrong 20% ± 0.5 pp', () => {
-        expect(Math.abs(t.right / t.n - 0.6)).toBeLessThan(0.005);
-        expect(Math.abs(t.wrong / t.n - 0.2)).toBeLessThan(0.005);
+        expect(Math.abs(t.right / t.n - 0.6)).toBeLessThan(PRESET_RATE_TOL);
+        expect(Math.abs(t.wrong / t.n - 0.2)).toBeLessThan(PRESET_RATE_TOL);
       });
     }
 
@@ -122,9 +129,9 @@ describe(`NPC Monte Carlo, base seed ${SEED}${NIGHTLY ? ' (nightly)' : ''} (§5.
     it('has 60 configs', () => expect(grid).toHaveLength(60));
 
     it.each(grid.map((c, i) => [i, c] as const))(
-      'config %i %o: in range; analytic mean within 1e-6; sample mean ±1.5%; skip and accuracy ±0.5 pp',
+      'config %i %o: in range; analytic mean within 1e-6; sample mean ±1.5%; skip and accuracy ±1.2 pp',
       (i, c) => {
-        expectSpec(c, tally(c, GRID_N, seedStream(SEED, `npc-mc-grid-${i}`)), 0.015);
+        expectSpec(c, tally(c, GRID_N, seedStream(SEED, `npc-mc-grid-${i}`)), 0.015, GRID_RATE_TOL);
       },
     );
   });
