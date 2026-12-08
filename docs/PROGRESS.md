@@ -84,7 +84,6 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 | 2026-12-07 | Check `WAKE_LOCK` and `CHANGE_WIFI_MULTICAST_STATE` in a preview/production build (both present in the dev APK; multicast is likely the dev client's LAN discovery) | 01 | 06 / A44 build verification | The prebuild check can't see Gradle-merged library permissions |
 | 2026-12-07 | Once-per-minute screen-reader time announcement in Sprint and Versus (§10.1); problems and feedback are announced | 04 | i3-03 accessibility | Needs its own timer design within the one-display-timeout rule (A33) |
 | 2026-12-08 | Versus header: the scoreboard narrows the game timer bar to about 130 px (m:ss stays visible) | 05 | 06 | Layout follow-up found on the emulator |
-| 2026-12-08 | `docs/ROUTES.md` (C11) does not list the results route's `from=history` param | 05 | integration-owner PR | Contract docs change only through the integration-owner |
 
 ## Open contract change requests
 
@@ -93,7 +92,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 
 ## Log (newest first)
 
-- 2026-12-08 Step 05 done: #22 (results and history, 1a52c5f) and #23 (modes, 4de3660, `human-reviewed`) merged. Day-5 smoke test (18 checks) passed on a Pixel 11 Pro. Follow-ups: Versus timer-bar width (06), C11 `from=history` note (integration-owner).
+- 2026-12-08 Step 05 done: #22 (results and history, 1a52c5f) and #23 (modes, 4de3660, `human-reviewed`) merged. Day-5 smoke test (18 checks) passed on a Pixel 11 Pro. Follow-up: Versus timer-bar width (06). C11 already documents `from=history` (integration-owner checked; no contract change).
 - 2026-12-07 Step 04 done: #19 (NPC, 527cb27) and #20 (play loop, 7d38577) merged with `human-reviewed`. Day-4 smoke test passed on a Pixel 11 Pro (dev build over USB); step 01 closed. NPC custom-grid bounds widened to ±1.2 pp (developer decision). Improvement ideas deferred to a separate session.
 - 2026-12-07 Step 04 (in progress): NPC stream done on `stream/04-npc`; session store, platform adapters and play screen on `stream/04-play-loop`; emulator Sprint verified end to end. Waiting on PRs, the nightly NPC job and the phone smoke test.
 - 2026-12-07 MFA on GitHub confirmed by the developer; Apple, Google and the registrar remain.
