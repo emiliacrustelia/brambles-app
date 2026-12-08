@@ -26,7 +26,7 @@ import { useServices } from '../services';
 const LIVE: readonly Phase[] = ['countdown', 'answering', 'feedback'];
 
 export function PlayScreen({ gameId }: { gameId: number }) {
-  const { session, platform } = useServices();
+  const { session, platform, appStore } = useServices();
   const state = useStore(session, (s) => s.state);
   const start = useStore(session, (s) => s.start);
   const themeId = useStore(session, (s) => s.themeId);
@@ -125,6 +125,15 @@ export function PlayScreen({ gameId }: { gameId: number }) {
         }),
       );
   }, [phase, profileId, gameId, session]);
+
+  // An abandoned game (End game or the pause cap) leaves a one-time notice for the child's home
+  // (§8.2 Child home). Killed games are swept at the next launch instead.
+  const noticed = useRef(false);
+  useEffect(() => {
+    if (phase !== 'abandoned' || profileId === null || noticed.current) return;
+    noticed.current = true;
+    appStore.getState().pushNotice({ kind: 'game_abandoned', profileId });
+  }, [phase, profileId, appStore]);
 
   // Leaving play ends the session; a game still running is ended first (A7), which cannot
   // normally happen because Back pauses and swipe-back is off.
