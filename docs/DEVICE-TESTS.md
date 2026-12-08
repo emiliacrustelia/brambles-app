@@ -20,13 +20,13 @@ Columns: **A** = Android result, **I** = iOS result (`pass`, `fail → fix/06-�
 
 | # | Case | Steps | Expected | A | I |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Home button mid-problem | Type one digit, press Home, reopen | Paused overlay; the problem is gone (voided, not in `attempt`); Resume → 3-2-1 → a new problem | | |
-| 2 | App switcher mid-problem | Open the switcher, return | As 1 | | |
-| 3 | Lock screen mid-problem | Press power, unlock | As 1; keep-awake released while paused | | |
-| 4 | Incoming call | Call the phone mid-problem (iOS: `inactive`) | Paused as soon as the call screen shows; nothing resumes after the call | | |
-| 5 | Control Centre / notification shade | Pull it down mid-problem | Paused | | |
-| 6 | Assistant | Long-press power / say the wake word | Paused | | |
-| 7 | Rotation | Turn the phone sideways on play, results and parent screens (auto-rotate on) | Stays portrait everywhere | | |
+| 1 | Home button mid-problem | Type one digit, press Home, reopen | Paused overlay; the problem is gone (voided, not in `attempt`); Resume → 3-2-1 → a new problem | pass | deferred |
+| 2 | App switcher mid-problem | Open the switcher, return | As 1 | pass | deferred |
+| 3 | Lock screen mid-problem | Press power, unlock | As 1; keep-awake released while paused | pass | deferred |
+| 4 | Incoming call | Call the phone mid-problem (iOS: `inactive`) | Paused as soon as the call screen shows; nothing resumes after the call | pass | deferred |
+| 5 | Control Centre / notification shade | Pull it down mid-problem | Paused | pass | deferred |
+| 6 | Assistant | Long-press power / say the wake word | Paused | pass | deferred |
+| 7 | Rotation | Turn the phone sideways on play, results and parent screens (auto-rotate on) | Stays portrait everywhere | pass | deferred |
 | 8 | Font scale 200% | System font size to largest; open parent home, setup, settings, results | Parent text grows (up to 2×) without clipping or overlap; play numerals and keypad digits grow at most 1.3×; keypad, Skip and ✓ stay in place | | |
 | 9 | Pause cap | Pause, lock the phone for 10:30 (screen off), unlock | Before Resume: "This game was paused for a long time, so it won't be scored"; OK → home with the abandoned notice; game `abandoned` / `pause_cap` | | |
 | 10 | Pause just under the cap | Pause for 9:30, Resume | 3-2-1, then a new problem; game continues | | |
@@ -46,6 +46,7 @@ Columns: **A** = Android result, **I** = iOS result (`pass`, `fail → fix/06-�
 
 | Date | Build | Device | Rows run | Failures (branch) | Notes |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 | development b681df5f, JS at main 6328fcf (Metro over USB) | Pixel 11 Pro, Android 17 | 1–7 | none | Operated by the developer; all seven passed |
 
 ## Deferrals
 
