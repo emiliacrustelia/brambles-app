@@ -237,6 +237,43 @@ describe('PlayScreen', () => {
     expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: '/child/[profileId]', params: { profileId: String(h.profile.id) } });
   });
 
+  it('End game leaves a one-time abandoned-game notice for the child home', async () => {
+    await mount();
+    await advance(3000);
+    await fireEvent.press(screen.getByTestId('pause-button'));
+    await fireEvent.press(screen.getByText('End game'));
+    await fireEvent.press(screen.getByText('End game'));
+    expect(h.services.appStore.getState().notices).toEqual([expect.objectContaining({ kind: 'game_abandoned', profileId: h.profile.id })]);
+  });
+
+  it('Versus: the scoreboard shows the NPC scoring while the child is idle', async () => {
+    await mount({ config: { mode: 'versus', npc: { preset: 'hard' }, focus: 'off', ops: ['mul'] } });
+    await advance(3000);
+    const name = theme.variants.opponent.name;
+    expect(screen.getByTestId('score-npc', { includeHiddenElements: true })).toHaveTextContent(`${name} 0`);
+    await advance(20_000);
+    expect(h.state().npc!.score).not.toBe(0);
+    expect(screen.getByTestId('score-npc', { includeHiddenElements: true })).toHaveTextContent(`${name} ${h.state().npc!.score}`.replace('-', '−'));
+    expect(appTimerCount()).toBeLessThanOrEqual(2);
+  });
+
+  it('Countdown: "Problem k of 20" advances on each timeout and the 20th leads to results', async () => {
+    const gameId = await mount({ config: { mode: 'countdown', perProblemSec: 2, focus: 'off', ops: ['add'] } });
+    await advance(3000);
+    expect(screen.getByLabelText('Problem 1 of 20')).toBeTruthy();
+    await advance(2000 + theme.motion.wrongAnswerHoldMs);
+    expect(screen.getByLabelText('Problem 2 of 20')).toBeTruthy();
+    for (let k = 2; k <= 20; k++) await advance(2000 + theme.motion.wrongAnswerHoldMs);
+    expect(phase()).toBe('finished');
+    await act(async () => {
+      await h.services.session.getState().settled();
+    });
+    expect(mockRouter.replace).toHaveBeenCalledWith({
+      pathname: '/child/[profileId]/results/[gameId]',
+      params: { profileId: String(h.profile.id), gameId: String(gameId) },
+    });
+  });
+
   it('without a live session for this game it goes to the start screen', async () => {
     h = await createPlayHarness();
     await render(

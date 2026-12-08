@@ -30,6 +30,20 @@ describe('ProblemLine', () => {
   });
 });
 
+describe('Scoreboard leader (§2.4)', () => {
+  it('the leader carries the accent pill and the chevron; a tie has neither', async () => {
+    await render(<Scoreboard score={24} npc={{ score: 21, leader: 'you' }} />);
+    expect(screen.getByTestId('leader-you', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByTestId('leader-npc', { includeHiddenElements: true })).toBeNull();
+    await screen.rerender(<Scoreboard score={24} npc={{ score: 27, leader: 'npc' }} />);
+    expect(screen.getByTestId('leader-npc', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByTestId('score-npc', { includeHiddenElements: true })).toHaveTextContent(/27/);
+    await screen.rerender(<Scoreboard score={27} npc={{ score: 27, leader: 'tie' }} />);
+    expect(screen.queryByTestId('leader-you', { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByTestId('leader-npc', { includeHiddenElements: true })).toBeNull();
+  });
+});
+
 describe('Scoreboard', () => {
   it('shows a true minus for negative scores', async () => {
     await render(<Scoreboard score={-2} />);
