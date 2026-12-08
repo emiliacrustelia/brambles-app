@@ -2,6 +2,7 @@
 // Grown-ups. Cards start without the gate (A2).
 import { Pressable, View } from 'react-native';
 import type { GameCard, Profile } from '@/db/types';
+import type { Notice } from '@/state/types';
 import { en } from '@/i18n/en';
 import { useTheme } from '@/theme/useTheme';
 import { Button } from '@/ui/primitives/Button';
@@ -20,9 +21,13 @@ export interface ChildHomeProps {
   onPlay: (card: GameCard) => void;
   onSwitch: () => void;
   onGrownUps: () => void;
+  onProgress?: () => void;
+  /** One-time notices for this child (§8.2); `onCloseNotice` hides one. */
+  notices?: readonly Notice[];
+  onCloseNotice?: (id: number) => void;
 }
 
-export function ChildHome({ profile, cards, canSwitch, onPlay, onSwitch, onGrownUps }: ChildHomeProps) {
+export function ChildHome({ profile, cards, canSwitch, onPlay, onSwitch, onGrownUps, onProgress, notices = [], onCloseNotice }: ChildHomeProps) {
   const t = useTheme();
   // Cards arrive recent-first (CardsRepo.listForProfile): the first played one is "Play again".
   const last = cards.find((c) => c.card.lastPlayedAt !== null);
@@ -32,6 +37,23 @@ export function ChildHome({ profile, cards, canSwitch, onPlay, onSwitch, onGrown
       <Text variant="title" accessibilityRole="header">
         {en.childHome.hi(profile.nickname)}
       </Text>
+      {notices.map((n) => (
+        <View
+          key={n.id}
+          accessibilityRole="alert"
+          style={{
+            gap: t.spacing.sm,
+            padding: t.spacing.md,
+            borderRadius: t.radii.md,
+            borderWidth: t.borderWidths.control,
+            borderColor: t.colors.border,
+            backgroundColor: t.colors.highlight,
+          }}
+        >
+          <Text testID="notice">{en.notices.gameAbandoned}</Text>
+          <Button label={en.notices.dismiss} variant="secondary" onPress={() => onCloseNotice?.(n.id)} />
+        </View>
+      ))}
       {cards.length === 0 ? (
         <Text>{en.childHome.empty}</Text>
       ) : (
@@ -82,6 +104,7 @@ export function ChildHome({ profile, cards, canSwitch, onPlay, onSwitch, onGrown
           })}
         </>
       )}
+      {onProgress ? <Button label={en.childHome.progress} onPress={onProgress} /> : null}
       {canSwitch ? <Button label={en.childHome.switchPlayer} onPress={onSwitch} /> : null}
       <Button label={en.childHome.grownUps} variant="quiet" onPress={onGrownUps} />
     </View>

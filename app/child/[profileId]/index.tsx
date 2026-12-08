@@ -1,5 +1,7 @@
 // Child home (§8.2). Progress, Fact maps and Themes buttons arrive with their screens.
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback } from 'react';
+import { useStore } from 'zustand';
 import { Appearance } from 'react-native';
 import { Screen } from '@/ui/primitives/Screen';
 import { useServices } from '@/features/services';
@@ -27,6 +29,20 @@ export default function ChildHomeScreen() {
     return { profile, count: profiles.length, cards: withBest };
   });
 
+  // Notices for this child show from the store and are dismissed on tap or when the screen loses
+  // focus, so each shows once.
+  const stored = useStore(appStore, (st) => st.notices);
+  const mine = stored.filter((n) => n.profileId === id);
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        const st = appStore.getState();
+        st.notices.filter((n) => n.profileId === id).forEach((n) => st.dismissNotice(n.id));
+      },
+      [appStore, id],
+    ),
+  );
+
   if (id === null) return <Redirect href="/" />;
   if (loading) return <Screen>{null}</Screen>;
   if (data === null) return <Redirect href="/" />;
@@ -36,6 +52,9 @@ export default function ChildHomeScreen() {
       <ChildHome
         profile={data.profile}
         cards={data.cards}
+        notices={mine}
+        onCloseNotice={(nid) => appStore.getState().dismissNotice(nid)}
+        onProgress={() => router.push({ pathname: '/child/[profileId]/progress', params: { profileId: String(id) } })}
         canSwitch={data.count >= 2}
         onPlay={async (card) => {
           appStore.getState().setActiveProfile(id);
