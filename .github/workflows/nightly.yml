@@ -1,4 +1,5 @@
-# Nightly dependency audit (PLAN §6.12, §13.8): new advisories against the committed lockfile.
+# Nightly checks (PLAN §6.12, §13.8, §5.5): the dependency audit (new advisories against the
+# committed lockfile) and the NPC Monte Carlo acceptance test with a random seed.
 name: Nightly audit
 
 on:
@@ -34,3 +35,20 @@ jobs:
             --format=json
             --output=osv.json
       - run: node scripts/osv-gate.mjs osv.json package-lock.json
+
+  npc-montecarlo:
+    # §5.5: the CI run uses fixed seeds; this one draws a fresh seed each night. A failing run names
+    # its seed in the test titles; replay it with NPC_MC_SEED=<seed>.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26.14.0'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:engine -- --testPathPatterns src/engine/npc/npc.montecarlo
+        env:
+          NPC_MC_SEED: random

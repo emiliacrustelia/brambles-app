@@ -1,37 +1,33 @@
-// Mode 3, Versus with a scripted NPC (§2.4, §5.2, §5.4, §14.2 Versus, A11).
+// Mode 3, Versus (§2.4, §5.2, §5.4, §14.2 Versus, A11): a scripted NPC where a test needs exact
+// control of times and outcomes, the real log-normal NPC (§5.3) everywhere else.
 import * as fc from 'fast-check';
 
-import { Driver } from '../../../test/engine/driver';
+import { Driver, runScript } from '../../../test/engine/driver';
 import { ScriptedNpcModel } from '../../../test/fakes/npc';
+import { simulateNpcGame } from '../../../test/engine/npcSim';
+import { lognormalNpc, npcParams } from '../npc/npc';
 import type { NpcModel, NpcParams, NpcSample, RngState } from '../ports';
-import { seedStream, uniform } from '../rng';
-import type { GameConfig } from './types';
+import { seedStream } from '../rng';
+import type { GameConfig, NpcConfig } from './types';
 
 const T = 300_000;
 const versus: GameConfig = { mode: 'versus', npc: { preset: 'medium' }, focus: 'off', ops: ['add'] };
 
 /** Waits out the whole game without answering (Versus has no per-problem limit). */
-function idleToEnd(d: Driver): void {
+function idleToEnd(d: Driver, wakeLatencyMs = 0): void {
   let guard = 0;
-  while (d.state.phase !== 'finished' && guard++ < 1000) d.advance(Math.max(0, (d.wakeAt as number) - d.now));
+  while (d.state.phase !== 'finished' && guard++ < 1000) d.advance(Math.max(0, (d.wakeAt as number) + wakeLatencyMs - d.now));
 }
 
-/**
- * A test NPC that, like the real one (§5.2), consumes exactly three uniforms from the 'npc'
- * stream per problem whatever the outcome. Records every (k, rng) it was asked for.
- */
-class UniformNpc implements NpcModel {
+/** The real NPC (§5.3), recording every (k, rng) the reducer asks it for. */
+class RecordingNpc implements NpcModel {
   readonly calls: { k: number; rng: RngState }[] = [];
-  calibrate(): NpcParams {
-    return { avgMs: 4000, minMs: 1000, maxMs: 15000, mu: 0, sigma: 0, cdfMin: 0, cdfMax: 1, skip: 0.2, accuracy: 0.75 };
+  calibrate(npc: NpcConfig): NpcParams {
+    return lognormalNpc.calibrate(npc);
   }
   sample(params: NpcParams, k: number, rng: RngState): { sample: NpcSample; rng: RngState } {
     this.calls.push({ k, rng });
-    const t = uniform(rng);
-    const sk = uniform(t.state);
-    const rt = uniform(sk.state);
-    const outcome = sk.value < params.skip ? 'skipped' : rt.value < params.accuracy ? 'right' : 'wrong';
-    return { sample: { timeMs: 1000 + Math.floor(t.value * 6000), outcome }, rng: rt.state };
+    return lognormalNpc.sample(params, k, rng);
   }
 }
 
@@ -146,10 +142,10 @@ describe('Versus', () => {
         fc.integer({ min: 0, max: 2 ** 32 - 1 }),
         fc.array(fc.record({ think: fc.integer({ min: 300, max: 9000 }), act: fc.constantFrom('right', 'wrong', 'skip') }), { maxLength: 25 }),
         (seed, plays) => {
-          const idle = new UniformNpc();
+          const idle = new RecordingNpc();
           const a = new Driver(versus, { npc: idle, seed }).start();
           idleToEnd(a);
-          const busy = new UniformNpc();
+          const busy = new RecordingNpc();
           const b = new Driver(versus, { npc: busy, seed }).start().untilAnswering();
           for (const p of plays) {
             if (b.state.phase !== 'answering' || (b.view.gameRemainingMs as number) <= p.think + 500) break;
@@ -168,5 +164,63 @@ describe('Versus', () => {
       ),
       { numRuns: 30 },
     );
+  });
+  describe('with the real log-normal NPC (§5.3)', () => {
+    const npcConfigs: NpcConfig[] = [
+      { preset: 'easy' },
+      { preset: 'medium' },
+      { preset: 'hard' },
+      { preset: 'custom', accuracyPct: 50, skipPct: 20, avgSec: 2.5 },
+      { preset: 'custom', accuracyPct: 100, skipPct: 100, avgSec: 1 },
+    ];
+
+    it('an idle game reaches exactly the totals of the direct simulation on the same npc stream (fast-check)', () => {
+      // This ties the Monte Carlo test (npc.montecarlo.test.ts, which simulates games directly)
+      // to what the reducer actually plays.
+      fc.assert(
+        fc.property(fc.integer({ min: 0, max: 2 ** 32 - 1 }), fc.constantFrom(...npcConfigs), (seed, npc) => {
+          const d = new Driver({ ...versus, npc }, { npc: lognormalNpc, seed }).start();
+          idleToEnd(d);
+          const sim = simulateNpcGame(npcParams(npc), seed);
+          expect(d.summary?.npc).toEqual({ score: sim.score, right: sim.right, wrong: sim.wrong, skipped: sim.skipped });
+          expect(d.state.npc?.k).toBe(sim.problems + 1);
+        }),
+        { numRuns: 25 },
+      );
+    });
+
+    it('the default deps play the same game as the injected real model', () => {
+      const a = new Driver(versus, { npc: lognormalNpc, seed: 3 }).start();
+      idleToEnd(a);
+      const r = runScript({ config: versus, seed: 3, events: a.script.events });
+      expect(r.state).toEqual(a.state);
+    });
+
+    it('a busy child with pauses never changes the real NPC (A11, fast-check)', () => {
+      fc.assert(
+        fc.property(
+          fc.integer({ min: 0, max: 2 ** 32 - 1 }),
+          fc.constantFrom(...npcConfigs),
+          fc.array(fc.record({ think: fc.integer({ min: 300, max: 9000 }), act: fc.constantFrom('right', 'wrong', 'skip', 'pause') }), { maxLength: 25 }),
+          (seed, npc, plays) => {
+            const config: GameConfig = { ...versus, npc };
+            const a = new Driver(config, { npc: lognormalNpc, seed }).start();
+            idleToEnd(a);
+            const b = new Driver(config, { npc: lognormalNpc, seed, wakeLatencyMs: 7 }).start().untilAnswering();
+            for (const p of plays) {
+              if (b.state.phase !== 'answering' || (b.view.gameRemainingMs as number) <= p.think + 500) break;
+              if (p.act === 'pause') b.advance(p.think).pause().advance(30_000).resume();
+              else if (p.act === 'skip') b.skip(p.think);
+              else b.answer(p.act === 'right', p.think);
+              b.untilAnswering();
+            }
+            idleToEnd(b, 7);
+            expect(b.summary?.npc).toEqual(a.summary?.npc);
+            expect(b.state.npc?.rng).toEqual(a.state.npc?.rng);
+          },
+        ),
+        { numRuns: 20 },
+      );
+    });
   });
 });
