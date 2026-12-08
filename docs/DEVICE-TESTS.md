@@ -51,13 +51,13 @@ Columns: **A** = Android result, **I** = iOS result (`pass`, `fail → fix/06-�
 | 12 | Killed while answering | Answer 3, swipe away mid-problem, relaunch | No crash; game `abandoned` / `killed`; the 3 attempts kept | pass | deferred |
 | 13 | Killed during feedback | Swipe away right after ✓ | As 12; the answered attempt is kept | pass | deferred |
 | 14 | 10-minute Sprint timer (game time, not wall-clock time) | Sprint 10 min. Answer normally. Watch the readout and bar while a problem is on screen, and during the feedback after an answer. Do **not** compare the readout with a stopwatch: under A4 the game clock stops during the 3-2-1, during feedback (0.4 s after a right answer, the theme's `wrongAnswerHoldMs` after wrong, skipped or timed-out) and while paused, so a 10-minute Sprint takes longer than 10 minutes of wall-clock time (about 11 minutes at a steady pace). To check the clock, play to the end and run the "Game-time check" query below | While a problem is on screen, m:ss changes once a second and the bar moves in small steps (4–10 a second), never jumping back. Both stand still during feedback and resume from the same value. The game ends at 0:00. The query's `gap_ms`, after subtracting 3 000 ms per resume, is between 0 and 1 000 ms, about the same for a 3-minute and a 10-minute game (drift would grow with length; within 100 ms of the engine is also covered on the fake clock by `PlayScreen.longrun.test.tsx`) | pass | deferred |
-| 15 | Key response | Tap keys quickly on the slowest phone available | Each press shows within 50 ms (no visible lag); no dropped digits; no timer stutter | | |
-| 16 | Keep-awake in play | Display sleep set to 30 s; play for 2 min without touching the screen except to answer every ~40 s | Screen never dims or sleeps during the 3-2-1 or play | | |
-| 17 | Sleep allowed elsewhere | Same setting; leave results, the pause screen and child home for 1 min | Screen sleeps normally | | |
-| 18 | Android Back in play | Press Back (or the back gesture) mid-problem | Paused overlay; the app does not leave play | | n/a |
-| 19 | iOS swipe-back in play | Swipe from the left edge mid-problem | Nothing happens (gesture disabled in play) | n/a | |
-| 20 | Versus layout | Play Versus for 30 s | Timer bar keeps the full top-bar width; scoreboard row below it with the leader pill and chevron; nothing overlaps | | |
-| 21 | Airplane mode (preview build) | Turn on airplane mode, cold launch, play one game of each mode | Everything works; nothing asks for the network or any permission | | |
+| 15 | Key response | Tap keys quickly on the slowest phone available | Each press shows within 50 ms (no visible lag); no dropped digits; no timer stutter | deferred | deferred |
+| 16 | Keep-awake in play | Display sleep set to 30 s; play for 2 min without touching the screen except to answer every ~40 s | Screen never dims or sleeps during the 3-2-1 or play | pass | deferred |
+| 17 | Sleep allowed elsewhere | Same setting; leave results, the pause screen and child home for 1 min | Screen sleeps normally | pass | deferred |
+| 18 | Android Back in play | Press Back (or the back gesture) mid-problem | Paused overlay; the app does not leave play | pass | n/a |
+| 19 | iOS swipe-back in play | Swipe from the left edge mid-problem | Nothing happens (gesture disabled in play) | n/a | deferred |
+| 20 | Versus layout | Play Versus for 30 s | Timer bar keeps the full top-bar width; scoreboard row below it with the leader pill and chevron; nothing overlaps | pass | deferred |
+| 21 | Airplane mode (preview build) | Turn on airplane mode, cold launch, play one game of each mode | Everything works; nothing asks for the network or any permission | pass (dev build; rerun on preview) | deferred |
 
 ## Results log
 
@@ -68,9 +68,11 @@ Columns: **A** = Android result, **I** = iOS result (`pass`, `fail → fix/06-�
 | 2026-12-08 | development, JS at main 6328fcf | Pixel 11 Pro, Android 17 | 12 (rerun) | none | 2 answered, killed during the 3rd: game 19 `killed` with both answers kept |
 | 2026-12-08 | development, JS at main 6328fcf | Android emulator (sdk_gphone64, Android 17, 1280×2856), font scale 2.0 | 8 | fix/06-font-scale | Run on the emulator by the developer's choice (same Android version; font scaling is framework behaviour). Words broke mid-word in the segmented controls ("Countdo / wn", setup and history) and the results counts ("Accurac / y"). Play numerals, keypad, Skip and ✓ capped and unmoved; gate, parent home, settings, edit child, child home, history list, results lists and pause overlay fine. Side findings: the profile heart drew as a red emoji (fixed on the same branch); the Versus leader pill sometimes renders with square corners at any font size (cosmetic, follow-up). After the fix: options stack and counts wrap 2×2 at 200%, unchanged at 100% |
 | 2026-12-08 | development, JS at fix/06-font-scale | Pixel 11 Pro, Android 17 | 14 | none (row rewritten) | Developer saw the readout at 5:00 with about 5:30 on a stopwatch. Not drift: the game clock stops during the 3-2-1 and feedback holds by design (A4, kept by the developer). Game 23 (10-min Sprint) up to its 83rd answer: 277.8 s game time + 3.0 s 3-2-1 + 82 × 0.4 s + 1 × 1.2 s = 314.8 s expected, 314.7 s measured. Row 14 now checks game time with the query instead of a stopwatch |
+| 2026-12-08 | development, JS at fix/06-font-scale | Pixel 11 Pro, Android 17 | 15–18, 20, 21 | none | 15: no low-end Android available; keys pressed as fast as possible on the Pixel showed no lag (deferred for a low-end device). 16, 17, 18, 20 pass. 21: airplane mode on the development build (Metro reaches the phone over USB, which airplane mode does not cut); everything worked and nothing asked for a permission. To be rerun on the preview build together with the Gradle-merged permission check (`WAKE_LOCK`, `CHANGE_WIFI_MULTICAST_STATE`) |
 
 ## Deferrals
 
 | Date | Rows | Platform | Until | Reason | Approved by |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-08 | all | iOS | First iOS build (Apple enrollment) | No iPhone build yet: Apple Developer enrollment is blocked on identity verification (PROGRESS.md scope slips, 2026-12-06) | Developer, 2026-12-08 |
+| 2026-12-08 | 15 | Android | A low-end Android phone is available (latest the device matrix, i4-04) | Only one phone (Pixel 11 Pro); no lag seen there | Developer, 2026-12-08 |
