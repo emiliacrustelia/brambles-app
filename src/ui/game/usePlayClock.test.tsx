@@ -130,6 +130,38 @@ describe('usePlayClock (A31, A33)', () => {
     setIntervalSpy.mockRestore();
   });
 
+  it('counts from the time the engine value was read (asOf), not from when the effect runs', async () => {
+    // Device bug class (step 06): on a slow phone the effect commits tens of ms after the view was
+    // read. Counting from the effect would show that delay as extra time left, every segment.
+    const clock = new FakeClock();
+    clock.advance(10_000);
+    const { sv } = recorder();
+    const asOf = clock.now() - 150; // the view was read 150 ms before this commit
+    const { result } = await renderHook(() =>
+      usePlayClock({ clock, progress: sv, totalMs: 20_000, remainingMs: 10_100, asOf, running: true, mode: 'stepped' }),
+    );
+    // Engine now: 10 100 − 150 = 9 950 ms left.
+    expect(result.current).toBe(10);
+    expect(sv.value).toBe(steppedFraction(9_950, 20_000));
+    await advance(clock, 200); // past the 9 800 step boundary
+    expect(sv.value).toBe(steppedFraction(9_750, 20_000));
+    await advance(clock, 800); // 8 950 ms left
+    expect(result.current).toBe(9);
+  });
+
+  it('Countdown with asOf in the past sweeps only the time actually left', async () => {
+    const clock = new FakeClock();
+    clock.advance(5_000);
+    const { sv, writes } = recorder();
+    await renderHook(() =>
+      usePlayClock({ clock, progress: sv, totalMs: 10_000, remainingMs: 10_000, asOf: clock.now() - 120, running: true, mode: 'continuous' }),
+    );
+    expect(writes.slice(-2)).toEqual([
+      { kind: 'plain', value: 0.988 },
+      { kind: 'timing', to: 0, duration: 9_880 },
+    ]);
+  });
+
   it('pause clears the step timeout and cancels the animation; resume restarts from the engine value', async () => {
     const timers = trackPlayTimeouts();
     const clock = new FakeClock();

@@ -33,12 +33,18 @@ export function PlayScreen({ gameId }: { gameId: number }) {
   const [tick, bump] = useReducer((n: number) => n + 1, 0);
 
   const mine = state !== null && start !== null && start.gameId === gameId;
-  const view = useMemo<GameView | null>(
-    () => (mine ? viewOf(state, platform.clock.now(), platform.wallClock.now()) : null),
+  // One clock reading per view, kept with it so the timer counts from that moment (§6.9).
+  const read = useMemo<{ view: GameView; at: number } | null>(
+    () => {
+      if (!mine) return null;
+      const at = platform.clock.now();
+      return { view: viewOf(state, at, platform.wallClock.now()), at };
+    },
     // `tick` re-reads the view at the next visible change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [mine, state, tick, platform],
   );
+  const view = read?.view ?? null;
   const phase = view?.phase ?? null;
   const profileId = start?.profileId ?? null;
 
@@ -176,6 +182,7 @@ export function PlayScreen({ gameId }: { gameId: number }) {
     <ThemeProvider pref={themeId} lightTheme="sunnySquares">
       <PlayLayout
         view={view}
+        viewAt={read?.at}
         clock={platform.clock}
         onDigit={(digit: Digit) => send({ type: 'DIGIT', digit, now: now() })}
         onBackspace={() => send({ type: 'BACKSPACE', now: now() })}
