@@ -21,7 +21,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 | 03c | `/inc1-03c-ui-keypad-theme` | Inc 1 · days 2–3 | 02 | done | 2026-12-07 | main @ 2c3eb99 (PR #12) | Theme plumbing, 8 primitives, all Sunny Squares variants (no slip), keypad, game components, `usePlayClock`, static play preview. Review fix: Countdown bar no longer jumps once a second. Contrast passes in all four themes (Sunny Squares timer 3.04 vs PLAN's 1.67). Leader chevron lives in Scoreboard (`OpponentBadgeProps` has no leader field) |
 | 03d | `/inc1-03d-gate-profiles-setup` | Inc 1 · days 2–3 | 02 | done | 2026-12-07 | main @ f00fcee (PR #14, with 03z) | Gate + step-up, cooldown persisted and clock-back safe, keypad disabled until the cooldown loads, guard tests, `expo-crypto` seeds and challenges, Welcome, picker, dashboard, profile forms, setup (focus `off`), child home. Merged with the integration (not alone: its app code ran on test fakes). Open: profile colour palette needs designer confirmation; picker doesn't save `last_profile_id` when it skips to the only child |
 | 03z | `/inc1-03z-streams-merge` | Inc 1 · end of day 3 | 03a–03d | done | 2026-12-07 | main @ f00fcee (PR #14) | Contracts v2 (C1, PR #9 e3a6d84) and v3 (C11, in #14). Merged #10, #11, #12, then #14 (03d + integration: real repositories via ServicesProvider, startup order with safe mode, placeholders removed, child ThemeProvider, one timing helper, Reanimated Jest setup). Pre-merge review by test-and-security-reviewer; findings fixed on the stream branches or in #14. Fresh clone `npm ci` + `npm run ci` green (576 tests, 69 SQL, 106 script). Worktrees removed. No native change, so no new dev build. Flow checked on the Android 17 emulator: Welcome → gate (wrong/correct/cancel, locked parent links) → add child → setup → card → child home → play preview. Physical phone check pending |
-| 04 | `/inc1-04-npc-play-loop` | Inc 1 · day 4 | 03z | todo | | | |
+| 04 | `/inc1-04-npc-play-loop` | Inc 1 · day 4 | 03z | in progress | 2026-12-07 | `stream/04-npc` @ 43f63c9, `stream/04-play-loop` (not pushed) | NPC (engine-dev subagent): Φ/Φ⁻¹ to 1e-12, §5.3 μ/σ reproduced, Monte Carlo table within tolerance with fixed seed (suite ≈ 3.9 s), real NPC is the reducer default. Play loop: platform adapters, SessionStore + effect runner, engine-driven play screen, theme resolved at start (A35 slip closed), results stub; display-test 1 ms clamp flake fixed. Emulator: 4-min Sprint from a card to results, Home and Back pause, Resume runs 3-2-1 with a new problem, DB score 1 = SUM of 4 attempts. Open: nightly NPC job (`.github/`), PRs and `human-reviewed`, phone smoke test |
 | 05 | `/inc1-05-results-history-modes` | Inc 1 · day 5 | 04 | todo | | | |
 | 06 | `/inc1-06-device-hardening` | Inc 1 · day 6 | 05 | todo | | | |
 | 07 | `/inc1-07-release-v0.1` | Inc 1 · day 7 | 06 | todo | | | |
@@ -78,7 +78,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 | --- | --- | --- | --- | --- |
 | 2026-12-06 | Apple Developer and Google Play account setup | Day 1 | Before real-iPhone testing / day 8 closed test (latest Increment 4) | Developer's decision: Apple blocked on identity verification; not needed for steps 01–03. Interim: iOS Simulator and Android dev builds |
 | 2026-12-07 | 03d merged together with the integration (PR #14) instead of its own PR | 03z step 3 | 03z step 4 | Pre-merge review blocker: 03d app code used the in-memory test fakes |
-| 2026-12-07 | `startCard` records the default theme id, not the resolved/frozen theme (A35) | 03d | 04 | Step 04 owns the session start |
+| 2026-12-07 | `startCard` records the default theme id, not the resolved/frozen theme (A35) | 03d | 04 | Step 04 owns the session start (closed in step 04: `startSession` resolves the profile's theme once and records it) |
 | 2026-12-07 | Check `WAKE_LOCK` in a preview/production build (present in the dev APK, not declared by any package's own manifest) | 01 | 06 / A44 build verification | The prebuild check can't see Gradle-merged library permissions |
 
 ## Open contract change requests
@@ -88,6 +88,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 
 ## Log (newest first)
 
+- 2026-12-07 Step 04 (in progress): NPC stream done on `stream/04-npc`; session store, platform adapters and play screen on `stream/04-play-loop`; emulator Sprint verified end to end. Waiting on PRs, the nightly NPC job and the phone smoke test.
 - 2026-12-07 MFA on GitHub confirmed by the developer; Apple, Google and the registrar remain.
 - 2026-12-07 Day-1 checkpoint "Contract approved" skipped: no client contract is necessary for this project.
 - 2026-12-07 Step 03z done: contracts v2 (#9) and v3; streams merged as #10, #11, #12 and #14 (03d + integration) at f00fcee. Dependabot PRs #3 and #4 closed (versions past Expo SDK 58 / unsupported majors); ignore rules added in #13 (92762a6). Fresh-clone CI green; emulator walkthrough of the parent flow done.

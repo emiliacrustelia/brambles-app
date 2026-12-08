@@ -2,7 +2,7 @@
 // line; Skip; keypad. Positions are the same in every theme (§10.2). Props are a GameView plus
 // handlers, so the static preview (step 03c) and the engine-driven screen (step 04) share it.
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import type { Digit, GameView } from '@/engine/game/types';
 import { en } from '@/i18n/en';
@@ -31,6 +31,8 @@ export interface PlayLayoutProps {
   onPause: () => void;
   onResume: () => void;
   onEndGame: () => void;
+  /** A tap anywhere during feedback continues after 0.5 s (§2.1); the engine ignores earlier taps. */
+  onContinue?: () => void;
 }
 
 const factory = (t: Theme) =>
@@ -41,9 +43,10 @@ const factory = (t: Theme) =>
     problem: { flex: 1, justifyContent: 'center', gap: t.spacing.lg },
     skipRow: { alignItems: 'center', paddingVertical: t.spacing.sm },
     progress: { paddingTop: t.spacing.sm },
+    continue: { ...StyleSheet.absoluteFill },
   });
 
-export function PlayLayout({ view, clock, onDigit, onBackspace, onSubmit, onSkip, onPause, onResume, onEndGame }: PlayLayoutProps) {
+export function PlayLayout({ view, clock, onDigit, onBackspace, onSubmit, onSkip, onPause, onResume, onEndGame, onContinue }: PlayLayoutProps) {
   const s = useThemedStyles(factory);
   const { lockTheme, unlockTheme } = useThemeControls();
   const progress = useSharedValue(1);
@@ -68,6 +71,9 @@ export function PlayLayout({ view, clock, onDigit, onBackspace, onSubmit, onSkip
   });
 
   const fb = view.feedback;
+  // The pause cap (§2.5): shown before Resume once the running pause passes 10 minutes (the view
+  // was computed with the wall clock), and after the engine abandoned the game for it.
+  const capReached = view.abandonReason === 'pause_cap' || (view.phase === 'paused' && view.pause.overCap);
   const slotState = fb?.outcome === 'right' ? 'right' : fb?.outcome === 'wrong' ? 'wrong' : 'idle';
 
   return (
@@ -100,9 +106,12 @@ export function PlayLayout({ view, clock, onDigit, onBackspace, onSubmit, onSkip
       </View>
       <Keypad onDigit={onDigit} onBackspace={onBackspace} onSubmit={onSubmit} submitDisabled={!view.canSubmit} disabled={!answering} />
 
+      {view.phase === 'feedback' && onContinue ? (
+        <Pressable style={s.continue} onPress={onContinue} accessibilityRole="button" accessibilityLabel={en.play.continue} testID="feedback-continue" />
+      ) : null}
       {view.phase === 'countdown' ? <CountdownOverlay remainingMs={view.countdownRemainingMs ?? 3000} /> : null}
       {view.phase === 'paused' || view.abandonReason === 'pause_cap' ? (
-        <PauseOverlay score={view.score} onResume={onResume} onEndGame={onEndGame} capReached={view.abandonReason === 'pause_cap'} />
+        <PauseOverlay score={view.score} onResume={onResume} onEndGame={onEndGame} capReached={capReached} />
       ) : null}
     </Screen>
   );

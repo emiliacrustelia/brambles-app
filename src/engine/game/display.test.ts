@@ -39,9 +39,24 @@ describe('next-visible-change delay (A33)', () => {
         expect(delay).toBeGreaterThan(0);
         expect(delay).toBeLessThanOrEqual(1000);
         const landed = r - delay;
-        expect(Math.abs(landed - Math.round(landed / 1000) * 1000)).toBeLessThan(1e-6);
+        const boundary = (Math.ceil(r / 1000) - 1) * 1000;
+        if (r - boundary >= 1) {
+          expect(Math.abs(landed - boundary)).toBeLessThan(1e-6);
+        } else {
+          // Under 1 ms past a boundary the delay is clamped to 1 ms (no 0 ms timeouts): it fires
+          // just after the boundary, never before it, and the late timeout shows the right value.
+          expect(delay).toBe(1);
+          expect(landed).toBeLessThanOrEqual(boundary);
+          expect(boundary - landed).toBeLessThan(1);
+        }
       }),
     );
+  });
+
+  it('a remaining time under 1 ms past a boundary is clamped to a 1 ms delay', () => {
+    expect(nextSecondDelay(1000.5)).toBe(1);
+    expect(nextSecondDelay(59_000.25)).toBe(1);
+    expect(nextSecondDelay(1.5)).toBe(1.5);
   });
 
   it('examples, and null once time is up', () => {

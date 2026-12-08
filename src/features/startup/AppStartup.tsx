@@ -6,13 +6,12 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { openAppDatabase } from '@/db/client';
 import type { WallClock } from '@/engine/ports';
 import { appStateAdapter } from '@/platform/appState';
+import { systemWallClock } from '@/platform/wallClock';
 import type { AppStateAdapter } from '@/platform/types';
 import { useAppFonts } from '@/theme/fonts';
 import { ServicesProvider } from '../services';
 import { SafeMode } from './SafeMode';
 import { runStartup, type OpenDatabase, type StartupResult } from './startup';
-
-const systemWallClock: WallClock = { now: () => Date.now() };
 
 function hideSplash(): void {
   void SplashScreen.hideAsync().catch(() => undefined);

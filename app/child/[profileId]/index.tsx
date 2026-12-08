@@ -1,16 +1,18 @@
 // Child home (§8.2). Progress, Fact maps and Themes buttons arrive with their screens.
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Appearance } from 'react-native';
 import { Screen } from '@/ui/primitives/Screen';
 import { useServices } from '@/features/services';
 import { appVersion } from '@/features/appVersion';
-import { startCard } from '@/features/setup/saveAndStart';
+import { startSession } from '@/features/play/startSession';
 import { ChildHome } from '@/features/setup/ChildHome';
 import { parseId, useLoad } from '@/features/useLoad';
 
 export default function ChildHomeScreen() {
   const { profileId } = useLocalSearchParams<{ profileId: string }>();
   const id = parseId(profileId);
-  const { repos, appStore } = useServices();
+  const services = useServices();
+  const { repos, appStore } = services;
   const { data, loading } = useLoad(async () => {
     if (id === null) return null;
     const [profile, profiles, cards] = await Promise.all([
@@ -37,7 +39,7 @@ export default function ChildHomeScreen() {
         canSwitch={data.count >= 2}
         onPlay={async (card) => {
           appStore.getState().setActiveProfile(id);
-          const gameId = await startCard(repos, card, appVersion());
+          const gameId = await startSession(services, card, { appVersion: appVersion(), colorScheme: Appearance.getColorScheme() });
           router.push({ pathname: '/play/[gameId]', params: { gameId: String(gameId) } });
         }}
         onSwitch={() => router.replace('/')}

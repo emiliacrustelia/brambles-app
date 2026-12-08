@@ -1,7 +1,9 @@
-// Full-screen play stack, gestures off (§6.3). Keep-awake during countdown and play arrives
-// with the play loop (step 04, human review).
+// Full-screen play stack, gestures off (PLAN §6.3, §6.6): swipe-back never leaves a game; Android
+// Back pauses (PlayScreen). Keep-awake and the frame-rate request follow the engine phase inside
+// PlayScreen, because they must be released on pause (§2.5, §6.11, A32).
+// Changes here need the `human-reviewed` label.
 import { Stack } from 'expo-router';
 
 export default function PlayLayout() {
-  return <Stack screenOptions={{ headerShown: false, gestureEnabled: false }} />;
+  return <Stack screenOptions={{ headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false }} />;
 }

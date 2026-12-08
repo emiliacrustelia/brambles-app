@@ -1,18 +1,20 @@
 // Game setup (§8.2). Practice focus is hidden in Increment 1: cards are saved with focus 'off'.
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, Appearance } from 'react-native';
 import { Screen } from '@/ui/primitives/Screen';
 import { useServices } from '@/features/services';
 import { appVersion } from '@/features/appVersion';
-import { saveCard, startCard } from '@/features/setup/saveAndStart';
+import { startSession } from '@/features/play/startSession';
+import { saveCard } from '@/features/setup/saveAndStart';
 import { SetupForm } from '@/features/setup/SetupForm';
 import { parseId, useLoad } from '@/features/useLoad';
 
 export default function Setup() {
   const { profileId } = useLocalSearchParams<{ profileId: string }>();
   const id = parseId(profileId);
-  const { repos } = useServices();
+  const services = useServices();
+  const { repos } = services;
   const { data: profile, loading } = useLoad(async () => (id === null ? null : repos.profiles.get(id)));
   const [screenReaderOn, setScreenReaderOn] = useState(false);
 
@@ -47,7 +49,7 @@ export default function Setup() {
         }}
         onStart={async (config) => {
           const card = await saveCard(repos, profile.id, config);
-          const gameId = await startCard(repos, card, appVersion());
+          const gameId = await startSession(services, card, { appVersion: appVersion(), colorScheme: Appearance.getColorScheme() });
           router.replace({ pathname: '/play/[gameId]', params: { gameId: String(gameId) } });
         }}
       />
