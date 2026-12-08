@@ -50,4 +50,4 @@ Severity: **S1** blocks play or upsets the child; **S2** confuses or slows the c
 
 - Headlines: no blockers (no S1). The child played all three modes, read every problem, and was not upset by −1 or the timer. ✓ and Skip needed a hint, operators were sometimes mixed up, and the Versus score made the child anxious at first.
 - Changes proposed for Increment 2–3: more visible ✓ and Skip (1), a more prominent correct answer (2), clearer operators (6), and an option to hide the computer's score in Versus (7, needs a decision). Check the slowdown after wrong answers in the data (4).
-- Reviewed by the parent on (date):
+- Reviewed by the parent on (date): 2026-12-08
