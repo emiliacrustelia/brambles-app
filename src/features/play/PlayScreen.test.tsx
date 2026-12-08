@@ -272,7 +272,8 @@ describe('PlayScreen', () => {
       pathname: '/child/[profileId]/results/[gameId]',
       params: { profileId: String(h.profile.id), gameId: String(gameId) },
     });
-  });
+    // 20 problems, each with a fresh 2 s sweep that the Reanimated test mock steps frame by frame.
+  }, 30_000);
 
   it('without a live session for this game it goes to the start screen', async () => {
     h = await createPlayHarness();

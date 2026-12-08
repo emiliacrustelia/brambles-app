@@ -23,6 +23,8 @@ import { usePlayClock } from './usePlayClock';
 
 export interface PlayLayoutProps {
   view: GameView;
+  /** Clock time at which `view` was computed; the timer counts from it (§6.9: timestamps only). */
+  viewAt?: number;
   clock: Clock;
   onDigit: (digit: Digit) => void;
   onBackspace: () => void;
@@ -46,7 +48,7 @@ const factory = (t: Theme) =>
     continue: { ...StyleSheet.absoluteFill },
   });
 
-export function PlayLayout({ view, clock, onDigit, onBackspace, onSubmit, onSkip, onPause, onResume, onEndGame, onContinue }: PlayLayoutProps) {
+export function PlayLayout({ view, viewAt, clock, onDigit, onBackspace, onSubmit, onSkip, onPause, onResume, onEndGame, onContinue }: PlayLayoutProps) {
   const s = useThemedStyles(factory);
   const { lockTheme, unlockTheme } = useThemeControls();
   const progress = useSharedValue(1);
@@ -66,6 +68,7 @@ export function PlayLayout({ view, clock, onDigit, onBackspace, onSubmit, onSkip
     progress,
     totalMs,
     remainingMs,
+    asOf: viewAt,
     running: answering,
     mode: isCountdownMode ? 'continuous' : 'stepped',
   });
