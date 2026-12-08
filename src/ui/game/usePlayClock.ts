@@ -21,6 +21,12 @@ export interface PlayClockOptions {
   totalMs: number;
   /** Engine value at the start of this answering segment. */
   remainingMs: number;
+  /**
+   * Clock time at which `remainingMs` was read from the engine. The hook counts from here, not
+   * from when its effect runs, so render-to-commit delay on a slow phone never shows as extra
+   * time left. Defaults to the effect's own time.
+   */
+  asOf?: number;
   running: boolean;
   /** 'stepped' for Sprint and Versus; 'continuous' for Countdown's per-problem bar. */
   mode: 'stepped' | 'continuous';
@@ -29,15 +35,16 @@ export interface PlayClockOptions {
 // Timing comes from the engine's display helpers (src/engine/game/display.ts): one step grid
 // (TIMER_STEPS_PER_SECOND = 5, so 200 ms) for the bar, whole seconds for the readout.
 /** Returns the whole seconds left, for the readout; it changes only at second boundaries. */
-export function usePlayClock({ clock, progress, totalMs, remainingMs, running, mode }: PlayClockOptions): number {
+export function usePlayClock({ clock, progress, totalMs, remainingMs, asOf, running, mode }: PlayClockOptions): number {
   const reduceMotion = useReduceMotion();
   const [seconds, setSeconds] = useState(() => displaySeconds(remainingMs));
   // Reduced motion: no continuous sweep, use the stepped bar.
   const stepped = mode === 'stepped' || reduceMotion;
 
   useEffect(() => {
-    const base = clock.now();
-    const left = () => remainingMs - (clock.now() - base);
+    // Timestamps only: the time left is always the engine value minus the time since it was read.
+    const base = asOf ?? clock.now();
+    const left = () => remainingMs - Math.max(0, clock.now() - base);
     // `writeProgress` is false for Countdown ticks: assigning a plain value would cancel the
     // running withTiming and make the bar jump, so a tick updates the readout only.
     const show = (rem: number, writeProgress = true) => {
@@ -65,17 +72,18 @@ export function usePlayClock({ clock, progress, totalMs, remainingMs, running, m
       schedule(rem);
     };
 
-    show(remainingMs);
-    if (!stepped && remainingMs > 0) {
-      progress.set(withTiming(0, { duration: remainingMs, easing: Easing.linear }));
+    const now = left();
+    show(now);
+    if (!stepped && now > 0) {
+      progress.set(withTiming(0, { duration: now, easing: Easing.linear }));
     }
-    schedule(remainingMs);
+    schedule(now);
 
     return () => {
       if (handle !== undefined) clearTimeout(handle);
       cancelAnimation(progress);
     };
-  }, [clock, progress, totalMs, remainingMs, running, stepped]);
+  }, [clock, progress, totalMs, remainingMs, asOf, running, stepped]);
 
   return seconds;
 }
