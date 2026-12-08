@@ -2,6 +2,8 @@
 // One `en` object: each stream adds its own top-level group. Op symbols live in src/ui/game/problemText.ts.
 // Group `numberWords` feeds the gate challenge (A15): the number is shown in words, never digits.
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+/** A score with a true minus sign (U+2212), never a hyphen (§2.6, §10.2). */
+const signed = (n: number) => (n < 0 ? `\u2212${-n}` : String(n));
 
 export const en = {
   ui: {
@@ -65,12 +67,12 @@ export const en = {
     done: 'Done',
     back: 'Back',
     playAgain: 'Play again',
-    recordNew: (best: number) => `New record · Best was ${best}`,
+    recordNew: (best: number) => `New record · Best was ${signed(best)}`,
     recordMatched: 'Matched your best',
     recordFirst: 'First score for these settings',
-    recordNone: (best: number) => `Best is ${best}`,
+    recordNone: (best: number) => `Best is ${signed(best)}`,
     versusLine: (you: number, them: number, name: string, result: 'win' | 'loss' | 'tie') =>
-      `You ${you} · ${name} ${them} · ${result === 'win' ? 'You won' : result === 'loss' ? `${name} got more points this time` : 'Tie'}`,
+      `You ${signed(you)} · ${name} ${signed(them)} · ${result === 'win' ? 'You won' : result === 'loss' ? `${name} got more points this time` : 'Tie'}`,
     right: 'Right',
     skipped: 'Skipped',
     wrong: 'Wrong',
@@ -153,7 +155,7 @@ export const en = {
     empty: 'Ask a grown-up to set up a game',
     switchPlayer: 'Switch player',
     grownUps: 'Grown-ups',
-    best: (score: number | null) => (score === null ? 'Best —' : `Best ${score}`),
+    best: (score: number | null) => (score === null ? 'Best —' : `Best ${signed(score)}`),
     progress: 'Progress',
   },
   modes: {
@@ -236,7 +238,7 @@ export const en = {
     operations: 'Operations',
     pickAtLeastOne: 'Pick at least one',
     summary: 'Right +3 · Skip 0 · Wrong −1',
-    bestForSetup: (best: number | null) => (best === null ? 'Best for this setup: —' : `Best for this setup: ${best}`),
+    bestForSetup: (best: number | null) => (best === null ? 'Best for this setup: —' : `Best for this setup: ${signed(best)}`),
     startNow: 'Start now',
     saveForLater: 'Save for later',
     more: (what: string) => `More ${what}`,
