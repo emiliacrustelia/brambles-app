@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { Theme } from '@/theme/themes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { Text } from './Text';
+import { useLargeText } from './useLargeText';
 
 export interface SegmentedOption<T extends string> {
   value: T;
@@ -18,6 +19,8 @@ export interface SegmentedProps<T extends string> {
 const factory = (t: Theme) =>
   StyleSheet.create({
     row: { flexDirection: 'row', gap: t.spacing.xs },
+    // Large text: one option per line, full width, so a long label never breaks mid-word.
+    stacked: { flexDirection: 'column' },
     seg: {
       flex: 1,
       minHeight: t.layout.minTapTarget,
@@ -37,8 +40,9 @@ const factory = (t: Theme) =>
 
 export function Segmented<T extends string>({ label, options, value, onChange }: SegmentedProps<T>) {
   const s = useThemedStyles(factory);
+  const stacked = useLargeText();
   return (
-    <View style={s.row} accessibilityRole="radiogroup" accessibilityLabel={label}>
+    <View style={[s.row, stacked && s.stacked]} accessibilityRole="radiogroup" accessibilityLabel={label}>
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -48,7 +52,7 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
             accessibilityLabel={o.label}
             accessibilityState={{ checked: on, selected: on }}
             onPress={() => onChange(o.value)}
-            style={[s.seg, on && s.selected]}
+            style={[s.seg, stacked && { flex: 0 }, on && s.selected]}
           >
             {on ? <Text variant="strong">✓</Text> : null}
             <Text variant="strong" maxFontSizeMultiplier={2}>
