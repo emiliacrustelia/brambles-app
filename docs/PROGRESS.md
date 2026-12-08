@@ -5,8 +5,8 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 ## Current
 
 - Increment: 1 (v0.1)
-- Day: 4
-- Next command: `/inc1-05-results-history-modes`
+- Day: 5
+- Next command: `/inc1-06-device-hardening`
 
 ## Steps
 
@@ -22,7 +22,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 | 03d | `/inc1-03d-gate-profiles-setup` | Inc 1 · days 2–3 | 02 | done | 2026-12-07 | main @ f00fcee (PR #14, with 03z) | Gate + step-up, cooldown persisted and clock-back safe, keypad disabled until the cooldown loads, guard tests, `expo-crypto` seeds and challenges, Welcome, picker, dashboard, profile forms, setup (focus `off`), child home. Merged with the integration (not alone: its app code ran on test fakes). Open: profile colour palette needs designer confirmation; picker doesn't save `last_profile_id` when it skips to the only child |
 | 03z | `/inc1-03z-streams-merge` | Inc 1 · end of day 3 | 03a–03d | done | 2026-12-07 | main @ f00fcee (PR #14) | Contracts v2 (C1, PR #9 e3a6d84) and v3 (C11, in #14). Merged #10, #11, #12, then #14 (03d + integration: real repositories via ServicesProvider, startup order with safe mode, placeholders removed, child ThemeProvider, one timing helper, Reanimated Jest setup). Pre-merge review by test-and-security-reviewer; findings fixed on the stream branches or in #14. Fresh clone `npm ci` + `npm run ci` green (576 tests, 69 SQL, 106 script). Worktrees removed. No native change, so no new dev build. Flow checked on the Android 17 emulator: Welcome → gate (wrong/correct/cancel, locked parent links) → add child → setup → card → child home → play preview. Physical phone check pending |
 | 04 | `/inc1-04-npc-play-loop` | Inc 1 · day 4 | 03z | done | 2026-12-07 | main @ 7d38577 (PR #19 527cb27, PR #20 7d38577) | NPC (#19, engine-dev subagent): Φ/Φ⁻¹ to 1e-12; §5.3 μ easy/medium 1.249390, hard 0.632842, custom μ − ln A −0.153745; 2,000-game means 119.0 / 194.1 / 442.7 (plan 119 / 194 / 443); suite ≈ 3.9 s; engine coverage 100%; real NPC is the reducer default; nightly `npc-montecarlo` job (random seed). Custom-grid skip/accuracy bounds ±1.2 pp instead of §5.5's ±0.5 pp (developer decision: ±0.5 pp at N = 50,000 would fail ~40% of random-seed runs); presets keep ±0.5 pp. Play loop (#20): platform adapters, SessionStore + effect runner (one wake-up timer, haptics for correct/time-up only), engine-driven play screen, theme resolved at start (A35), results stub (points only); display-test 1 ms clamp flake fixed. 608 + 69 SQL tests locally. Device: emulator and Pixel 11 Pro smoke test passed (see log). `human-reviewed` on #19 and #20 |
-| 05 | `/inc1-05-results-history-modes` | Inc 1 · day 5 | 04 | todo | | | |
+| 05 | `/inc1-05-results-history-modes` | Inc 1 · day 5 | 04 | done | 2026-12-08 | main @ 4de3660 (PR #22 1a52c5f, PR #23 4de3660) | Results and history (#22, ui-dev subagent): results screen (points with U+2212, badge for every `record_state`, Versus line, ✓/↷/✕ with "n ran out", accuracy or "—", slowest 10, skipped-or-wrong list, negative-score note once, Play again/Done or Back only from history, empty states); history tabs over Q6; child home Progress button and abandoned notice. Loss line "Computer got more points this time" (§10.2) rather than §8.2's "Computer won". Emulator found best scores printed with a hyphen; fixed with a test. Modes (#23): Versus scoreboard (leader as accent pill + chevron, ≥ 4.73:1 in every theme; cross-fading scores), abandoned notice from the play screen, Countdown/Versus scripted sessions through the store. 827 + 69 SQL tests locally. No slip: history and slowest-10 shipped. Smoke test passed on Pixel 11 Pro. `human-reviewed` on #23 |
 | 06 | `/inc1-06-device-hardening` | Inc 1 · day 6 | 05 | todo | | | |
 | 07 | `/inc1-07-release-v0.1` | Inc 1 · day 7 | 06 | todo | | | |
 | i2-00 | `/inc2-00-kickoff` | Inc 2 · day 8 | 07 | todo | | | |
@@ -59,7 +59,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 | Days 2–3 | Register test iPhones (UDIDs) for development builds, or set up TestFlight internal testing | todo | | iPhone and Android phone available (models/OS not recorded yet); UDID registration needs Apple enrollment approved |
 | Days 2–3 | Human review of engine deadline, timer and pause code (03a) | done | 2026-12-07 | `human-reviewed` on #9, #10, #12, #14 |
 | Day 4 | 10-minute on-device smoke test (Sprint on a phone); review session store and timer code | done | 2026-12-07 | Core block passed on Pixel 11 Pro; `human-reviewed` on #19 and #20 |
-| Day 5 | 10-minute smoke test (all three modes) | todo | | |
+| Day 5 | 10-minute smoke test (all three modes) | done | 2026-12-08 | Core, every rotating block and the step-05 extras (18 checks) passed on Pixel 11 Pro |
 | Day 6 | 10-minute smoke test; the child plays (playtest round 1, §14.4) | todo | | |
 | Day 7 | 10-minute smoke test; parent sign-off of v0.1 | todo | | |
 | Day 8 | Start the Google Play closed test (12 testers for 14 days at last check; verify the current rule) | todo | | |
@@ -72,6 +72,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 | Date | Build (profile, version) | Device | Result | Issues |
 | --- | --- | --- | --- | --- |
 | 2026-12-07 | development b681df5f, JS at main 7d38577 (Metro over USB) | Pixel 11 Pro, Android 17 | pass | None. Core block 1–6 verified by the developer; DB: game 5 completed, score 193 = SUM of 68 attempts, 23.2 s paused, game time 4:00; killed game abandoned as `killed`. Results screen is the step-04 stub (badge, counts, accuracy arrive in 05) |
+| 2026-12-08 | development b681df5f, JS at main 4de3660 (Metro over USB) | Pixel 11 Pro, Android 17 | pass | None. Developer ran 18 checks: core 1–6, all rotating blocks (Countdown, Versus, gate cooldown survives a kill, duplicate nickname refused, shade pauses), and step-05 extras (Countdown and Versus to results, record badges with "−", negative-score note once, Play again/Done, history tabs with Back only, abandoned notice) |
 
 ## Scope slips and deferrals
 
@@ -82,6 +83,8 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 | 2026-12-07 | `startCard` records the default theme id, not the resolved/frozen theme (A35) | 03d | 04 | Step 04 owns the session start (closed in step 04: `startSession` resolves the profile's theme once and records it) |
 | 2026-12-07 | Check `WAKE_LOCK` and `CHANGE_WIFI_MULTICAST_STATE` in a preview/production build (both present in the dev APK; multicast is likely the dev client's LAN discovery) | 01 | 06 / A44 build verification | The prebuild check can't see Gradle-merged library permissions |
 | 2026-12-07 | Once-per-minute screen-reader time announcement in Sprint and Versus (§10.1); problems and feedback are announced | 04 | i3-03 accessibility | Needs its own timer design within the one-display-timeout rule (A33) |
+| 2026-12-08 | Versus header: the scoreboard narrows the game timer bar to about 130 px (m:ss stays visible) | 05 | 06 | Layout follow-up found on the emulator |
+| 2026-12-08 | `docs/ROUTES.md` (C11) does not list the results route's `from=history` param | 05 | integration-owner PR | Contract docs change only through the integration-owner |
 
 ## Open contract change requests
 
@@ -90,6 +93,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 
 ## Log (newest first)
 
+- 2026-12-08 Step 05 done: #22 (results and history, 1a52c5f) and #23 (modes, 4de3660, `human-reviewed`) merged. Day-5 smoke test (18 checks) passed on a Pixel 11 Pro. Follow-ups: Versus timer-bar width (06), C11 `from=history` note (integration-owner).
 - 2026-12-07 Step 04 done: #19 (NPC, 527cb27) and #20 (play loop, 7d38577) merged with `human-reviewed`. Day-4 smoke test passed on a Pixel 11 Pro (dev build over USB); step 01 closed. NPC custom-grid bounds widened to ±1.2 pp (developer decision). Improvement ideas deferred to a separate session.
 - 2026-12-07 Step 04 (in progress): NPC stream done on `stream/04-npc`; session store, platform adapters and play screen on `stream/04-play-loop`; emulator Sprint verified end to end. Waiting on PRs, the nightly NPC job and the phone smoke test.
 - 2026-12-07 MFA on GitHub confirmed by the developer; Apple, Google and the registrar remain.
