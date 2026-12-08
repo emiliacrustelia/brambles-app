@@ -8,7 +8,7 @@ The parent runs the session; the developer reads the notes afterwards. Sunny Squ
 - No photos, video or voice recordings of children. No names, nicknames, ages in years or schools in this file: call each child "Child A", "Child B", … and give an age band (6–7, 8–10).
 - Any child may stop at any time, for any reason, without being asked why.
 - Notes describe what the child did and said about the game, not the child.
-- The plan asks for builds through TestFlight or Play internal testing (§14.4). Until those exist, the development or preview build on the family's own phone is used; record which.
+- The plan asks for builds through TestFlight or Play internal testing (§14.4). Until those exist, the development or preview build on the family's own phone is used; record which (developer decision, 2026-12-08). A development build needs the laptop's Metro: keep the phone on USB with `adb reverse tcp:8081 tcp:8081`.
 
 ## Session plan (about 15 minutes per child)
 

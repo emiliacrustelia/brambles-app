@@ -51,4 +51,4 @@ Columns: **A** = Android result, **I** = iOS result (`pass`, `fail â†’ fix/06-â€
 
 | Date | Rows | Platform | Until | Reason | Approved by |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-08 | all | iOS | First iOS build (Apple enrollment) | No iPhone build yet: Apple Developer enrollment is blocked on identity verification (PROGRESS.md scope slips, 2026-12-06) | pending |
+| 2026-12-08 | all | iOS | First iOS build (Apple enrollment) | No iPhone build yet: Apple Developer enrollment is blocked on identity verification (PROGRESS.md scope slips, 2026-12-06) | Developer, 2026-12-08 |
