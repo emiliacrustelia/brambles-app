@@ -1,6 +1,7 @@
 // Step 05: results screen, history list and child-home additions, over the real repositories
 // (better-sqlite3 with the app's migrations).
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import type Database from 'better-sqlite3';
 import { FakeWallClock } from '../../test/fakes/clock';
 import { betterSqliteDriver } from '../../test/sql/driver';
@@ -14,6 +15,11 @@ import History from '../child/[profileId]/progress/index';
 import Results from '../child/[profileId]/results/[gameId]';
 
 let mockParams: Record<string, string> = {};
+let mockFontScale = 1;
+jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
+  __esModule: true,
+  default: () => ({ width: 412, height: 915, scale: 2.6, fontScale: mockFontScale }),
+}));
 jest.mock('expo-router', () => {
   const { useEffect } = jest.requireActual('react');
   return {
@@ -103,6 +109,7 @@ async function showResults(gameId: number, from?: string) {
 
 beforeEach(async () => {
   jest.clearAllMocks();
+  mockFontScale = 1;
   db = openMigratedDb();
   wall = new FakeWallClock(1_800_000_000_000);
   services = createServices(createRepos(betterSqliteDriver(db), wall), wall);
@@ -151,6 +158,19 @@ describe('results', () => {
     expect(screen.getAllByText('7 × 8 = 56 · ran out')).toHaveLength(2);
     expect(screen.getByLabelText('7 × 8, 3.0 s, Wrong')).toBeTruthy();
     expect(screen.getAllByLabelText('7 × 8, ran out, Ran out')).toHaveLength(2); expect(1).toBeTruthy();
+  });
+
+  it('large text wraps the four counts into two rows instead of breaking "Accuracy" (device row 8)', async () => {
+    const id = await play(countdown, [{ outcome: 'right', ms: 1200 }]);
+    await showResults(id);
+    const counts = await screen.findByTestId('results-counts');
+    expect(StyleSheet.flatten(counts.props.style).flexWrap).toBeUndefined();
+
+    mockFontScale = 2;
+    await showResults(id);
+    const wrapped = StyleSheet.flatten((await screen.findAllByTestId('results-counts')).at(-1)?.props.style);
+    expect(wrapped.flexWrap).toBe('wrap');
+    expect(screen.getAllByLabelText('Accuracy: 100%').length).toBeGreaterThan(0);
   });
 
   it('says so when nothing was answered, with accuracy "—"', async () => {

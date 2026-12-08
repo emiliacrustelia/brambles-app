@@ -26,7 +26,7 @@ export const GLYPH_CHAR: Record<GlyphKey, string> = {
   triangle: '▲',
   star: '★',
   diamond: '◆',
-  heart: '♥',
+  heart: '\u2665\uFE0E', // ♥ with the text selector: Android would otherwise draw a red emoji
   moon: '☾',
   hexagon: '⬢',
 };

@@ -13,6 +13,7 @@ import { Button } from '@/ui/primitives/Button';
 import { Card } from '@/ui/primitives/Card';
 import { Screen } from '@/ui/primitives/Screen';
 import { Text } from '@/ui/primitives/Text';
+import { useLargeText } from '@/ui/primitives/useLargeText';
 import { OpponentBadge } from '@/ui/variants/OpponentBadge';
 import { countsFrom, factText, missText, outcomeIcon, recordText, slowTimeText, versusText } from './resultsModel';
 
@@ -44,6 +45,7 @@ export async function playAgain(services: Services, cardId: number): Promise<num
 export function ResultsScreen({ game, fromHistory, onDone, onBack, onPlayAgain }: ResultsScreenProps) {
   const { repos } = useServices();
   const t = useTheme();
+  const largeText = useLargeText();
   const completed = game.status === 'completed' && game.score !== null;
   const { data } = useLoad(async () => {
     if (!completed) return null;
@@ -133,7 +135,11 @@ export function ResultsScreen({ game, fromHistory, onDone, onBack, onPlayAgain }
       {counts && counts.total === 0 ? <Text testID="none-answered">{en.results.noneAnswered}</Text> : null}
       {counts ? (
         <Card>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <View
+            testID="results-counts"
+            // Large text: two per row, so no label breaks mid-word ("Accurac / y" at 200%).
+            style={largeText ? { flexDirection: 'row', flexWrap: 'wrap', rowGap: t.spacing.md } : { flexDirection: 'row', justifyContent: 'space-between' }}
+          >
             <Stat icon="✓" label={en.results.right} value={String(counts.right)} />
             <Stat
               icon="↷"
@@ -187,8 +193,13 @@ export function ResultsScreen({ game, fromHistory, onDone, onBack, onPlayAgain }
 
 function Stat({ icon, label, value, note }: { icon?: string; label: string; value: string; note?: string }) {
   const t = useTheme();
+  const largeText = useLargeText();
   return (
-    <View accessible accessibilityLabel={`${label}: ${value}${note ? `, ${note}` : ''}`} style={{ alignItems: 'center', gap: t.spacing.xs, flex: 1 }}>
+    <View
+      accessible
+      accessibilityLabel={`${label}: ${value}${note ? `, ${note}` : ''}`}
+      style={{ alignItems: 'center', gap: t.spacing.xs, ...(largeText ? { width: '50%' } : { flex: 1 }) }}
+    >
       <Text variant="title">{icon ? `${icon} ${value}` : value}</Text>
       <Text variant="caption">{label}</Text>
       {note ? <Text variant="caption">{note}</Text> : null}
