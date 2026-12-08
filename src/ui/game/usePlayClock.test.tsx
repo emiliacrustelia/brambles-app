@@ -149,6 +149,24 @@ describe('usePlayClock (A31, A33)', () => {
     expect(result.current).toBe(9);
   });
 
+  it('a new segment with the same time left (the next Countdown problem) restarts the sweep', async () => {
+    // Every Countdown problem starts at its full time. Without the reading time, batched renders
+    // could leave the inputs unchanged and the hook would not restart for the next problem.
+    const clock = new FakeClock();
+    const { sv, writes } = recorder();
+    const { rerender } = await renderHook(
+      (p: { asOf: number }) =>
+        usePlayClock({ clock, progress: sv, totalMs: 2_000, remainingMs: 2_000, asOf: p.asOf, running: true, mode: 'continuous' }),
+      { initialProps: { asOf: clock.now() } },
+    );
+    await advance(clock, 3_200); // the problem ran out, then the hold
+    await rerender({ asOf: clock.now() });
+    expect(writes.slice(-2)).toEqual([
+      { kind: 'plain', value: 1 },
+      { kind: 'timing', to: 0, duration: 2_000 },
+    ]);
+  });
+
   it('Countdown with asOf in the past sweeps only the time actually left', async () => {
     const clock = new FakeClock();
     clock.advance(5_000);
