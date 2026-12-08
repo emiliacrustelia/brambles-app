@@ -5,8 +5,8 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 ## Current
 
 - Increment: 1 (v0.1)
-- Day: 5
-- Next command: `/inc1-06-device-hardening`
+- Day: 6
+- Next command: finish `/inc1-06-device-hardening` (Expo patches from 2026-12-09 15:48 UTC, preview build, check 21 rerun), then `/inc1-07-release-v0.1`
 
 ## Steps
 
@@ -23,7 +23,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 | 03z | `/inc1-03z-streams-merge` | Inc 1 · end of day 3 | 03a–03d | done | 2026-12-07 | main @ f00fcee (PR #14) | Contracts v2 (C1, PR #9 e3a6d84) and v3 (C11, in #14). Merged #10, #11, #12, then #14 (03d + integration: real repositories via ServicesProvider, startup order with safe mode, placeholders removed, child ThemeProvider, one timing helper, Reanimated Jest setup). Pre-merge review by test-and-security-reviewer; findings fixed on the stream branches or in #14. Fresh clone `npm ci` + `npm run ci` green (576 tests, 69 SQL, 106 script). Worktrees removed. No native change, so no new dev build. Flow checked on the Android 17 emulator: Welcome → gate (wrong/correct/cancel, locked parent links) → add child → setup → card → child home → play preview. Physical phone check pending |
 | 04 | `/inc1-04-npc-play-loop` | Inc 1 · day 4 | 03z | done | 2026-12-07 | main @ 7d38577 (PR #19 527cb27, PR #20 7d38577) | NPC (#19, engine-dev subagent): Φ/Φ⁻¹ to 1e-12; §5.3 μ easy/medium 1.249390, hard 0.632842, custom μ − ln A −0.153745; 2,000-game means 119.0 / 194.1 / 442.7 (plan 119 / 194 / 443); suite ≈ 3.9 s; engine coverage 100%; real NPC is the reducer default; nightly `npc-montecarlo` job (random seed). Custom-grid skip/accuracy bounds ±1.2 pp instead of §5.5's ±0.5 pp (developer decision: ±0.5 pp at N = 50,000 would fail ~40% of random-seed runs); presets keep ±0.5 pp. Play loop (#20): platform adapters, SessionStore + effect runner (one wake-up timer, haptics for correct/time-up only), engine-driven play screen, theme resolved at start (A35), results stub (points only); display-test 1 ms clamp flake fixed. 608 + 69 SQL tests locally. Device: emulator and Pixel 11 Pro smoke test passed (see log). `human-reviewed` on #19 and #20 |
 | 05 | `/inc1-05-results-history-modes` | Inc 1 · day 5 | 04 | done | 2026-12-08 | main @ 4de3660 (PR #22 1a52c5f, PR #23 4de3660) | Results and history (#22, ui-dev subagent): results screen (points with U+2212, badge for every `record_state`, Versus line, ✓/↷/✕ with "n ran out", accuracy or "—", slowest 10, skipped-or-wrong list, negative-score note once, Play again/Done or Back only from history, empty states); history tabs over Q6; child home Progress button and abandoned notice. Loss line "Computer got more points this time" (§10.2) rather than §8.2's "Computer won". Emulator found best scores printed with a hyphen; fixed with a test. Modes (#23): Versus scoreboard (leader as accent pill + chevron, ≥ 4.73:1 in every theme; cross-fading scores), abandoned notice from the play screen, Countdown/Versus scripted sessions through the store. 827 + 69 SQL tests locally. No slip: history and slowest-10 shipped. Smoke test passed on Pixel 11 Pro. `human-reviewed` on #23 |
-| 06 | `/inc1-06-device-hardening` | Inc 1 · day 6 | 05 | todo | | | |
+| 06 | `/inc1-06-device-hardening` | Inc 1 · day 6 | 05 | in progress | 2026-12-08 | main @ 1cd4daa (PR #25 94b92a8, #26 33d4d2e, #27 6328fcf, #28 4d64e43, #29 1cd4daa) | Timer display counts from the view's clock reading (`asOf`), with a 10-minute fake-clock long-run test (readout every 100 ms, bar every second, ≤ 2 app timers, no setInterval) (#25). Versus scoreboard on its own row so the timer bar keeps the full width (#26). `docs/DEVICE-TESTS.md` (21 rows) and `docs/PLAYTEST-1.md` (#27, results in #29). Large text: segmented options stack and result counts wrap above font scale 1.3; plain heart glyph (#28). Android (Pixel 11 Pro, Android 17, dev build): rows 1–14, 16–18, 20 pass; row 8 fixed by #28 (emulator); row 14 checks game time under A4 (kept by the developer), not a stopwatch; row 15 and iOS deferred; row 21 passed on the dev build. 846 + 69 SQL tests locally. `human-reviewed` on #25 and #26. Left: Expo patches (cooldown ends 2026-12-09), preview build, row 21 and the merged-permission check on it |
 | 07 | `/inc1-07-release-v0.1` | Inc 1 · day 7 | 06 | todo | | | |
 | i2-00 | `/inc2-00-kickoff` | Inc 2 · day 8 | 07 | todo | | | |
 | i2-01 | `/inc2-01-adaptive-practice` | Inc 2 · days 8–12 | i2-00 | todo | | | |
@@ -60,7 +60,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 | Days 2–3 | Human review of engine deadline, timer and pause code (03a) | done | 2026-12-07 | `human-reviewed` on #9, #10, #12, #14 |
 | Day 4 | 10-minute on-device smoke test (Sprint on a phone); review session store and timer code | done | 2026-12-07 | Core block passed on Pixel 11 Pro; `human-reviewed` on #19 and #20 |
 | Day 5 | 10-minute smoke test (all three modes) | done | 2026-12-08 | Core, every rotating block and the step-05 extras (18 checks) passed on Pixel 11 Pro |
-| Day 6 | 10-minute smoke test; the child plays (playtest round 1, §14.4) | todo | | |
+| Day 6 | 10-minute smoke test; the child plays (playtest round 1, §14.4) | done | 2026-12-08 | Device checklist rows 1–21 run by the developer on Pixel 11 Pro (stands in for the smoke test); playtest round 1 with one child aged 6–7, run by the parent; `docs/PLAYTEST-1.md` reviewed by the parent 2026-12-08. Human review of timer fixes: `human-reviewed` on #25 and #26 |
 | Day 7 | 10-minute smoke test; parent sign-off of v0.1 | todo | | |
 | Day 8 | Start the Google Play closed test (12 testers for 14 days at last check; verify the current rule) | todo | | |
 | Days 8–14 | Daily smoke test; parent sign-off of v0.2 | todo | | |
@@ -73,6 +73,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 | --- | --- | --- | --- | --- |
 | 2026-12-07 | development b681df5f, JS at main 7d38577 (Metro over USB) | Pixel 11 Pro, Android 17 | pass | None. Core block 1–6 verified by the developer; DB: game 5 completed, score 193 = SUM of 68 attempts, 23.2 s paused, game time 4:00; killed game abandoned as `killed`. Results screen is the step-04 stub (badge, counts, accuracy arrive in 05) |
 | 2026-12-08 | development b681df5f, JS at main 4de3660 (Metro over USB) | Pixel 11 Pro, Android 17 | pass | None. Developer ran 18 checks: core 1–6, all rotating blocks (Countdown, Versus, gate cooldown survives a kill, duplicate nickname refused, shade pauses), and step-05 extras (Countdown and Versus to results, record badges with "−", negative-score note once, Play again/Done, history tabs with Back only, abandoned notice) |
+| 2026-12-08 | development b681df5f, JS at main 6328fcf and fix/06-font-scale (Metro over USB) | Pixel 11 Pro, Android 17 | pass | Step-06 device checklist (`docs/DEVICE-TESTS.md`) rows 1–21 instead of the usual smoke blocks; row 8 found clipped words at font scale 2.0 (emulator), fixed in #28; playtest round 1 played the same day |
 
 ## Scope slips and deferrals
 
@@ -83,7 +84,12 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 | 2026-12-07 | `startCard` records the default theme id, not the resolved/frozen theme (A35) | 03d | 04 | Step 04 owns the session start (closed in step 04: `startSession` resolves the profile's theme once and records it) |
 | 2026-12-07 | Check `WAKE_LOCK` and `CHANGE_WIFI_MULTICAST_STATE` in a preview/production build (both present in the dev APK; multicast is likely the dev client's LAN discovery) | 01 | 06 / A44 build verification | The prebuild check can't see Gradle-merged library permissions |
 | 2026-12-07 | Once-per-minute screen-reader time announcement in Sprint and Versus (§10.1); problems and feedback are announced | 04 | i3-03 accessibility | Needs its own timer design within the one-display-timeout rule (A33) |
-| 2026-12-08 | Versus header: the scoreboard narrows the game timer bar to about 130 px (m:ss stays visible) | 05 | 06 | Layout follow-up found on the emulator |
+| 2026-12-08 | Versus header: the scoreboard narrows the game timer bar to about 130 px (m:ss stays visible) | 05 | 06 | Layout follow-up found on the emulator (closed in step 06: #26) |
+| 2026-12-08 | All iOS device checks (DEVICE-TESTS rows 1–21, iOS column; row 19 iOS-only) | 06 | First iOS build (Apple enrollment) | Developer approved 2026-12-08: Apple enrollment blocked; no iPhone build yet |
+| 2026-12-08 | DEVICE-TESTS row 15: key response on a low-end Android phone | 06 | i4-04 device matrix | Developer approved 2026-12-08: only one phone (Pixel 11 Pro), no lag seen there |
+| 2026-12-08 | DEVICE-TESTS row 21 (airplane mode) and the merged-permission check on a preview build | 06 | 06, on 2026-12-09 | Dev build passed, but Metro reaches it over USB; the preview build waits for the Expo patches' 7-day cooldown |
+| 2026-12-08 | Versus leader pill sometimes renders with square corners (any font size; same code is rounded in other games) | 06 | Follow-up (cosmetic) | Runtime quirk seen on the Pixel; not reproduced in tests |
+| 2026-12-08 | Playtest findings: ✓/Skip discoverability (S2), more prominent correct answer (S3), slower after a miss (S3), + / × and − / ÷ confusion (S2), optional hidden computer score in Versus (S2, client decision) | 06 | Increment 2 planning (`/inc2-00-kickoff`) | `docs/PLAYTEST-1.md`; none blocks v0.1 |
 
 ## Open contract change requests
 
@@ -92,6 +98,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 
 ## Log (newest first)
 
+- 2026-12-08 Step 06 (in progress): #25 (timer `asOf`, long-run test, 94b92a8) and #26 (Versus row, 33d4d2e) merged with `human-reviewed`; #27 (checklist and playtest template), #28 (large text, 4d64e43) and #29 (device results and playtest findings, 1cd4daa) merged. Android checklist complete except row 21 on a preview build; iOS and row 15 deferred (developer approved). Playtest round 1 done and reviewed by the parent. A4 kept; row 14 now checks game time. Next: Expo patches after the cooldown (2026-12-09 15:48 UTC), preview build, row 21.
 - 2026-12-08 Step 05 done: #22 (results and history, 1a52c5f) and #23 (modes, 4de3660, `human-reviewed`) merged. Day-5 smoke test (18 checks) passed on a Pixel 11 Pro. Follow-up: Versus timer-bar width (06). C11 already documents `from=history` (integration-owner checked; no contract change).
 - 2026-12-07 Step 04 done: #19 (NPC, 527cb27) and #20 (play loop, 7d38577) merged with `human-reviewed`. Day-4 smoke test passed on a Pixel 11 Pro (dev build over USB); step 01 closed. NPC custom-grid bounds widened to ±1.2 pp (developer decision). Improvement ideas deferred to a separate session.
 - 2026-12-07 Step 04 (in progress): NPC stream done on `stream/04-npc`; session store, platform adapters and play screen on `stream/04-play-loop`; emulator Sprint verified end to end. Waiting on PRs, the nightly NPC job and the phone smoke test.
