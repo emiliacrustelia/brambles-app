@@ -17,6 +17,7 @@ export const en = {
   play: {
     pause: 'Pause',
     skip: 'Skip',
+    skipButton: '↷ Skip',
     delete: 'Delete',
     checkAnswer: 'Check answer',
     digit: (d: number) => `${d}`,
