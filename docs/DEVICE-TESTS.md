@@ -57,7 +57,7 @@ Columns: **A** = Android result, **I** = iOS result (`pass`, `fail â†’ fix/06-â€
 | 18 | Android Back in play | Press Back (or the back gesture) mid-problem | Paused overlay; the app does not leave play | pass | n/a |
 | 19 | iOS swipe-back in play | Swipe from the left edge mid-problem | Nothing happens (gesture disabled in play) | n/a | deferred |
 | 20 | Versus layout | Play Versus for 30 s | Timer bar keeps the full top-bar width; scoreboard row below it with the leader pill and chevron; nothing overlaps | pass | deferred |
-| 21 | Airplane mode (preview build) | Turn on airplane mode, cold launch, play one game of each mode | Everything works; nothing asks for the network or any permission | pass (dev build; rerun on preview) | deferred |
+| 21 | Airplane mode (preview build) | Turn on airplane mode, cold launch, play one game of each mode | Everything works; nothing asks for the network or any permission | pass (dev build); preview build moved to step 07 | deferred |
 
 ## Results log
 
@@ -76,3 +76,4 @@ Columns: **A** = Android result, **I** = iOS result (`pass`, `fail â†’ fix/06-â€
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-08 | all | iOS | First iOS build (Apple enrollment) | No iPhone build yet: Apple Developer enrollment is blocked on identity verification (PROGRESS.md scope slips, 2026-12-06) | Developer, 2026-12-08 |
 | 2026-12-08 | 15 | Android | A low-end Android phone is available (latest the device matrix, i4-04) | Only one phone (Pixel 11 Pro); no lag seen there | Developer, 2026-12-08 |
+| 2026-12-09 | 21 | Android | Step 07 (`/inc1-07-release-v0.1`): its offline check and built-artifact permission check run on the v0.1 preview build | Dev build passed but reaches Metro over USB; one preview build after the step-07 fixes covers both | Developer, 2026-12-09 |
