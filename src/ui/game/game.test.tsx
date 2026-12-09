@@ -71,6 +71,21 @@ describe('FeedbackLine', () => {
     expect(feedbackText({ ...base, outcome: 'skipped', points: 0, correctAnswer: 56 })).toBe('Answer: 56 · 0');
     expect(feedbackText({ ...base, outcome: 'timed_out', points: 0, correctAnswer: 56 })).toBe('Answer: 56 · 0');
   });
+  it('shows the correct answer large after a miss, with the row height reserved so nothing moves (playtest 1, finding 2)', async () => {
+    await render(<FeedbackLine feedback={null} />);
+    const emptyHeight = StyleSheet.flatten(screen.getByTestId('feedback-line').props.style).minHeight;
+    await screen.rerender(<FeedbackLine feedback={{ ...base, outcome: 'wrong', points: -1, correctAnswer: 56 }} />);
+    const number = screen.getByText('56', { includeHiddenElements: true });
+    expect(StyleSheet.flatten(number.props.style).fontSize).toBe(theme.typography.sizes.answerDigit);
+    expect(screen.getByText('Answer:', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('· −1', { includeHiddenElements: true })).toBeTruthy();
+    expect(StyleSheet.flatten(screen.getByTestId('feedback-line').props.style).minHeight).toBe(emptyHeight);
+    expect(emptyHeight).toBeGreaterThanOrEqual(theme.typography.sizes.answerDigit);
+  });
+  it('a right answer still shows "+3" at the score size', async () => {
+    await render(<FeedbackLine feedback={{ ...base, outcome: 'right', points: 3, correctAnswer: 56 }} />);
+    expect(StyleSheet.flatten(screen.getByText('+3', { includeHiddenElements: true }).props.style).fontSize).toBe(theme.typography.sizes.scoreHud);
+  });
   it('announces the outcome politely', async () => {
     await render(<FeedbackLine feedback={{ ...base, outcome: 'wrong', points: -1, correctAnswer: 56 }} />);
     expect(screen.getByLabelText('Answer: 56. Minus 1')).toBeTruthy();

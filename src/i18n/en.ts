@@ -39,6 +39,7 @@ export const en = {
       return `${parts.filter(Boolean).join(' ')} left`;
     },
     answerIs: (answer: number) => `Answer: ${answer}`,
+    answerLabel: 'Answer:',
     announceRight: 'Right, plus 3',
     announceWrong: (answer: number) => `Answer: ${answer}. Minus 1`,
     announceSkipped: (answer: number) => `Answer: ${answer}. 0 points`,
