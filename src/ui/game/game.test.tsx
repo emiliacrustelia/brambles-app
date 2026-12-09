@@ -44,6 +44,23 @@ describe('Scoreboard leader (§2.4)', () => {
   });
 });
 
+describe('Scoreboard leader pill corners (step 07)', () => {
+  // On the Pixel the pill sometimes had square corners. A side with no fill and no testID is
+  // layout-only, so Android flattens it away; when it later becomes the leader, the rebuilt view
+  // can miss the unchanged borderRadius. Both sides must never be flattened.
+  it('both sides are kept as real views whether leading or not, so the rounded corners survive a lead change', async () => {
+    await render(<Scoreboard score={3} npc={{ score: 3, leader: 'tie' }} />);
+    const sides = () => screen.getAllByTestId(/^(side|leader)-(you|npc)$/, { includeHiddenElements: true });
+    expect(sides()).toHaveLength(2);
+    for (const v of sides()) expect(v.props.collapsable).toBe(false);
+    await screen.rerender(<Scoreboard score={6} npc={{ score: 3, leader: 'you' }} />);
+    for (const v of sides()) expect(v.props.collapsable).toBe(false);
+    const pill = StyleSheet.flatten(screen.getByTestId('leader-you', { includeHiddenElements: true }).props.style);
+    expect(pill.borderRadius).toBe(theme.radii.md);
+    expect(pill.backgroundColor).toBe(theme.colors.accent);
+  });
+});
+
 describe('Scoreboard', () => {
   it('shows a true minus for negative scores', async () => {
     await render(<Scoreboard score={-2} />);

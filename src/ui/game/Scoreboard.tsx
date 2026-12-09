@@ -26,6 +26,9 @@ const factory = (t: Theme) =>
     row: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.xs },
     side: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.xxs, paddingHorizontal: t.spacing.xs, borderRadius: t.radii.md },
     // The leader's side: accent fill with the theme's on-accent text (a designed contrast pair).
+    // Both sides are rendered with collapsable={false}: a side without fill is layout-only, and
+    // Android's view flattening could rebuild it without its unchanged borderRadius once it led
+    // (square leader pill on the Pixel, step 07).
     leading: { backgroundColor: t.colors.accent },
   });
 
@@ -81,14 +84,14 @@ export function Scoreboard({ score, npc, opponentName }: ScoreboardProps) {
       style={s.row}
       testID="scoreboard"
     >
-      <View style={[s.side, npc.leader === 'you' && s.leading]} testID={npc.leader === 'you' ? 'leader-you' : undefined}>
+      <View collapsable={false} style={[s.side, npc.leader === 'you' && s.leading]} testID={npc.leader === 'you' ? 'leader-you' : 'side-you'}>
         {npc.leader === 'you' ? <Chevron size={hud * 0.7} /> : null}
         <FadingScore key={`you-${score}`} text={`${en.play.you} ${formatScore(score)}`} leading={npc.leader === 'you'} testID="score-you" />
       </View>
       <Text variant="numeral" size="scoreHud" tone="textMuted" maxFontSizeMultiplier={1.3}>
         {'·'}
       </Text>
-      <View style={[s.side, npc.leader === 'npc' && s.leading]} testID={npc.leader === 'npc' ? 'leader-npc' : undefined}>
+      <View collapsable={false} style={[s.side, npc.leader === 'npc' && s.leading]} testID={npc.leader === 'npc' ? 'leader-npc' : 'side-npc'}>
         {npc.leader === 'npc' ? <Chevron size={hud * 0.7} /> : null}
         <FadingScore key={`npc-${npc.score}`} text={`${name} ${formatScore(npc.score)}`} leading={npc.leader === 'npc'} testID="score-npc" />
       </View>
