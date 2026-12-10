@@ -20,6 +20,11 @@ const networkPermissions = [
 ];
 // React Native's development overlay; the Expo prebuild template adds it.
 const devOverlayPermissions = ['android.permission.SYSTEM_ALERT_WINDOW'];
+// Added by a library manifest at Gradle merge time, so only the built APK shows it (step 07,
+// preview build a6cdc456): WAKE_LOCK, most likely from AndroidX Media3 via expo-audio. The app
+// keeps the screen on with expo-keep-awake (a window flag, no permission). Blocked outside
+// development; the sound step in Increment 3 (i3-02) re-checks playback without it.
+const mergedLibraryPermissions = ['android.permission.WAKE_LOCK'];
 // Requested by installed modules' own manifests but not needed by this app (found by the
 // permission check on the first prebuild, 2026-12-06):
 // - expo-file-system: legacy external storage (the app uses only its sandbox and the system
@@ -94,7 +99,7 @@ const config: ExpoConfig = {
     blockedPermissions: [
       'com.google.android.gms.permission.AD_ID',
       ...unusedModulePermissions,
-      ...(isDev ? [] : [...networkPermissions, ...devOverlayPermissions]),
+      ...(isDev ? [] : [...networkPermissions, ...devOverlayPermissions, ...mergedLibraryPermissions]),
     ],
   },
   plugins: [
