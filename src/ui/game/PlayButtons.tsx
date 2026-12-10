@@ -19,6 +19,8 @@ const factory = (t: Theme) =>
       gap: 5,
     },
     bar: { width: 5, height: 18, borderRadius: 2, backgroundColor: t.colors.outline },
+    // Wide enough to spot at a glance (playtest 1, finding 1); it keeps its place under the answer.
+    skip: { minWidth: t.layout.minTapTarget * 3 },
   });
 
 /** Pause: two bars, labelled "Pause". */
@@ -32,7 +34,21 @@ export function PauseButton({ onPress }: { onPress: () => void }) {
   );
 }
 
-/** Skip: separate from the keypad and quieter than ✓; always visible, costs nothing (§2.1, §10.2). */
+/**
+ * Skip: separate from the keypad and quieter than ✓ (raised, not accent); always visible, costs
+ * nothing (§2.1, §10.2). The ↷ mark matches the skipped outcome on feedback and results.
+ */
 export function SkipButton({ onPress, disabled }: { onPress: () => void; disabled?: boolean }) {
-  return <Button label={en.play.skip} variant="quiet" onPress={onPress} disabled={disabled} testID="skip-button" />;
+  const s = useThemedStyles(factory);
+  return (
+    <Button
+      label={en.play.skipButton}
+      accessibilityLabel={en.play.skip}
+      variant="secondary"
+      onPress={onPress}
+      disabled={disabled}
+      style={s.skip}
+      testID="skip-button"
+    />
+  );
 }

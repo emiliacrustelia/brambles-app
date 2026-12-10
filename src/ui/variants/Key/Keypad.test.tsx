@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 import type { Digit } from '@/engine/game/types';
 import { applyBackspace, applyDigit, canSubmit } from '@/ui/game/entry';
 import { SkipButton } from '@/ui/game/PlayButtons';
@@ -80,5 +80,32 @@ describe('Keypad', () => {
     await render(<SkipButton onPress={onSkip} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Skip' }));
     expect(onSkip).toHaveBeenCalled();
+  });
+});
+
+// Playtest 1, finding 1 (step 07): the child found ✓ and Skip only after a hint.
+describe('✓ and Skip visibility', () => {
+  const faceOf = (testID: string): ViewStyle => {
+    // The key's face is the view holding the glyph; its flattened style carries opacity and the border.
+    const glyph = within(screen.getByTestId(testID)).getByText('✓');
+    let node = glyph.parent;
+    while (node && StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>)?.borderStyle === undefined) node = node.parent;
+    return StyleSheet.flatten(node?.props.style as StyleProp<ViewStyle>) ?? {};
+  };
+
+  it('a disabled ✓ keeps most of its accent so it is still easy to see; disabled shows as a dashed outline', async () => {
+    await render(<Keypad onDigit={jest.fn()} onBackspace={jest.fn()} onSubmit={jest.fn()} submitDisabled />);
+    const submit = faceOf('key-submit');
+    expect(submit.borderStyle).toBe('dashed');
+    expect(submit.opacity).toBeGreaterThanOrEqual(0.8);
+  });
+
+  it('Skip is a raised button with the ↷ mark, labelled "Skip", and at least three tap targets wide', async () => {
+    await render(<SkipButton onPress={jest.fn()} />);
+    const skip = screen.getByRole('button', { name: 'Skip' });
+    expect(screen.getByText('↷ Skip')).toBeTruthy();
+    const style = StyleSheet.flatten(typeof skip.props.style === 'function' ? skip.props.style({ pressed: false }) : skip.props.style);
+    expect(style.backgroundColor).not.toBe('transparent');
+    expect(style.minWidth).toBeGreaterThanOrEqual(3 * 48);
   });
 });

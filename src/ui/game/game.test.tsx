@@ -44,6 +44,23 @@ describe('Scoreboard leader (§2.4)', () => {
   });
 });
 
+describe('Scoreboard leader pill corners (step 07)', () => {
+  // On the Pixel the pill sometimes had square corners. A side with no fill and no testID is
+  // layout-only, so Android flattens it away; when it later becomes the leader, the rebuilt view
+  // can miss the unchanged borderRadius. Both sides must never be flattened.
+  it('both sides are kept as real views whether leading or not, so the rounded corners survive a lead change', async () => {
+    await render(<Scoreboard score={3} npc={{ score: 3, leader: 'tie' }} />);
+    const sides = () => screen.getAllByTestId(/^(side|leader)-(you|npc)$/, { includeHiddenElements: true });
+    expect(sides()).toHaveLength(2);
+    for (const v of sides()) expect(v.props.collapsable).toBe(false);
+    await screen.rerender(<Scoreboard score={6} npc={{ score: 3, leader: 'you' }} />);
+    for (const v of sides()) expect(v.props.collapsable).toBe(false);
+    const pill = StyleSheet.flatten(screen.getByTestId('leader-you', { includeHiddenElements: true }).props.style);
+    expect(pill.borderRadius).toBe(theme.radii.md);
+    expect(pill.backgroundColor).toBe(theme.colors.accent);
+  });
+});
+
 describe('Scoreboard', () => {
   it('shows a true minus for negative scores', async () => {
     await render(<Scoreboard score={-2} />);
@@ -70,6 +87,21 @@ describe('FeedbackLine', () => {
     expect(feedbackText({ ...base, outcome: 'wrong', points: -1, correctAnswer: 56 })).toBe('Answer: 56 · −1');
     expect(feedbackText({ ...base, outcome: 'skipped', points: 0, correctAnswer: 56 })).toBe('Answer: 56 · 0');
     expect(feedbackText({ ...base, outcome: 'timed_out', points: 0, correctAnswer: 56 })).toBe('Answer: 56 · 0');
+  });
+  it('shows the correct answer large after a miss, with the row height reserved so nothing moves (playtest 1, finding 2)', async () => {
+    await render(<FeedbackLine feedback={null} />);
+    const emptyHeight = StyleSheet.flatten(screen.getByTestId('feedback-line').props.style).minHeight;
+    await screen.rerender(<FeedbackLine feedback={{ ...base, outcome: 'wrong', points: -1, correctAnswer: 56 }} />);
+    const number = screen.getByText('56', { includeHiddenElements: true });
+    expect(StyleSheet.flatten(number.props.style).fontSize).toBe(theme.typography.sizes.answerDigit);
+    expect(screen.getByText('Answer:', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('· −1', { includeHiddenElements: true })).toBeTruthy();
+    expect(StyleSheet.flatten(screen.getByTestId('feedback-line').props.style).minHeight).toBe(emptyHeight);
+    expect(emptyHeight).toBeGreaterThanOrEqual(theme.typography.sizes.answerDigit);
+  });
+  it('a right answer still shows "+3" at the score size', async () => {
+    await render(<FeedbackLine feedback={{ ...base, outcome: 'right', points: 3, correctAnswer: 56 }} />);
+    expect(StyleSheet.flatten(screen.getByText('+3', { includeHiddenElements: true }).props.style).fontSize).toBe(theme.typography.sizes.scoreHud);
   });
   it('announces the outcome politely', async () => {
     await render(<FeedbackLine feedback={{ ...base, outcome: 'wrong', points: -1, correctAnswer: 56 }} />);

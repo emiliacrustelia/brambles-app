@@ -33,6 +33,9 @@ const factory = (t: Theme) => {
     submit: { backgroundColor: t.colors.accent },
     // Disabled is shown by a dashed outline and a muted glyph as well as the accessibility state.
     disabled: { borderStyle: 'dashed', opacity: 0.55 },
+    // ✓ stays easy to find before the first digit (playtest 1, finding 1): the dashed outline and
+    // the accessibility state still show it is disabled.
+    submitDisabled: { opacity: 0.8 },
   });
 };
 
@@ -63,7 +66,7 @@ export function ChunkyRoundedKey({ kind, digit, index, onPress, disabled, access
       testID={`key-${kind === 'digit' ? digit : kind}`}
     >
       <View pointerEvents="none" style={[s.shadow, corners]} />
-      <Animated.View pointerEvents="none" style={[s.face, corners, kind === 'submit' && s.submit, disabled && s.disabled, animated]}>
+      <Animated.View pointerEvents="none" style={[s.face, corners, kind === 'submit' && s.submit, disabled && s.disabled, disabled && kind === 'submit' && s.submitDisabled, animated]}>
         <Text variant="numeral" size="key" maxFontSizeMultiplier={1.3} tone={kind === 'submit' ? 'textOnAccent' : 'text'}>
           {text}
         </Text>
