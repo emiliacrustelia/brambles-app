@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Permission and native-config allowlist (A38, PLAN §6.12, §13.8, threat assessment §6.2).
 //
-// Runs on `npx expo prebuild --clean --no-install` output, and later on the built AAB/APK/IPA
-// once they are unpacked. Android: the effective permission set (app manifest plus the manifests
+// Runs on `npx expo prebuild --clean --no-install` output, and on a built APK (`--apk`), whose
+// merged manifest is read with the Android SDK's aapt2 (A44 build verification, step 07). Android: the effective permission set (app manifest plus the manifests
 // of autolinked native libraries, minus tools:node="remove") must equal the allowlist; not
 // debuggable; no cleartext; only the launcher activity exported; FileProviders not exported.
 // iOS: no NS*UsageDescription, UIBackgroundModes, CADisableMinimumFrameDuration,
@@ -13,7 +13,10 @@
 //          [--android <AndroidManifest.xml>] [--ios <Info.plist>] [--entitlements <file>]
 //          [--xcode-project <project.pbxproj>]
 //          [--libraries <dir with native module folders, default node_modules>] [--no-libraries]
+//        node scripts/check-permissions.mjs --profile preview --apk <app.apk> [--aapt2 <path>]
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parsePlist } from './lib/plist.mjs';
@@ -58,7 +61,12 @@ function isAllowedPermission(name, dev) {
   return dev && DEV_ONLY.includes(name);
 }
 
-export function checkAndroid({ manifest, libraryManifests = [], profile }) {
+/**
+ * `merged`: the manifest is a build's final merged manifest (from an APK), so libraries are
+ * already folded in and `tools:node="remove"` entries are already gone. AD_ID must then be absent
+ * rather than marked for removal.
+ */
+export function checkAndroid({ manifest, libraryManifests = [], profile, merged = false }) {
   const problems = [];
   const dev = isDevProfile(profile);
   const own = manifestPermissions(manifest);
@@ -69,7 +77,11 @@ export function checkAndroid({ manifest, libraryManifests = [], profile }) {
       if (!p.removed && !removed.has(p.name)) effective.add(p.name);
     }
   }
-  if (!removed.has('com.google.android.gms.permission.AD_ID')) {
+  if (merged) {
+    if (effective.has('com.google.android.gms.permission.AD_ID')) {
+      problems.push('AD_ID is present in the built manifest');
+    }
+  } else if (!removed.has('com.google.android.gms.permission.AD_ID')) {
     problems.push('AD_ID is not blocked (tools:node="remove" missing for com.google.android.gms.permission.AD_ID)');
   }
   for (const name of [...effective].sort()) {
@@ -93,6 +105,9 @@ export function checkAndroid({ manifest, libraryManifests = [], profile }) {
       continue;
     }
     if (a['android:exported'] !== 'true') continue;
+    // AndroidX ProfileInstallReceiver is exported but guarded by DUMP, a permission only the
+    // system and the adb shell hold (developer decision, step 07). Nothing else gets this pass.
+    if (a['android:permission'] === 'android.permission.DUMP') continue;
     const launcher =
       kind === 'activity' &&
       /android\.intent\.action\.MAIN/.test(body) &&
@@ -161,6 +176,67 @@ export function checkIos({ infoPlist, entitlements, profile, xcodeProject }) {
   return problems;
 }
 
+// ---------------------------------------------------------------- APK (aapt2)
+
+/** aapt2 prints booleans as `true`/`false` or as a typed value `(type 0x12)0xffffffff`. */
+function aaptValue(raw) {
+  const quoted = raw.match(/^"((?:[^"\\]|\\.)*)"/);
+  if (quoted) return quoted[1];
+  const typed = raw.match(/^\(type 0x12\)0x([0-9a-f]+)/i);
+  if (typed) return /^0+$/.test(typed[1]) ? 'false' : 'true';
+  return raw.split(/\s/)[0];
+}
+
+/**
+ * Turns `aapt2 dump xmltree --file AndroidManifest.xml <apk>` output into plain XML that
+ * `checkAndroid` reads. Attribute names become `android:<name>` for the Android namespace.
+ */
+export function xmltreeToXml(text) {
+  const out = [];
+  const open = []; // [indent, tag]
+  let pending = null; // { indent, tag, attrs }
+  const flush = () => {
+    if (!pending) return;
+    out.push(`<${pending.tag}${pending.attrs.map(([k, v]) => ` ${k}="${v.replace(/"/g, '&quot;')}"`).join('')}>`);
+    open.push([pending.indent, pending.tag]);
+    pending = null;
+  };
+  const closeTo = (indent) => {
+    while (open.length && open[open.length - 1][0] >= indent) out.push(`</${open.pop()[1]}>`);
+  };
+  for (const line of text.split('\n')) {
+    const m = line.match(/^(\s*)([EA]): (.*)$/);
+    if (!m) continue;
+    const indent = m[1].length;
+    if (m[2] === 'E') {
+      flush();
+      closeTo(indent);
+      pending = { indent, tag: m[3].split(' ')[0], attrs: [] };
+    } else if (pending) {
+      const a = m[3].match(/^(?:(http:\/\/schemas\.android\.com\/apk\/res\/android|[^:=(]+):)?([\w.-]+)(?:\(0x[0-9a-f]+\))?=(.*)$/i);
+      if (!a) continue;
+      const prefix = a[1] === 'http://schemas.android.com/apk/res/android' ? 'android:' : a[1] ? `${a[1]}:` : '';
+      pending.attrs.push([prefix + a[2], aaptValue(a[3])]);
+    }
+  }
+  flush();
+  closeTo(-1);
+  return out.join('\n');
+}
+
+/** The newest aapt2 in the Android SDK (ANDROID_HOME, ANDROID_SDK_ROOT or ~/Library/Android/sdk). */
+export function findAapt2(env = process.env) {
+  const sdk = env.ANDROID_HOME ?? env.ANDROID_SDK_ROOT ?? join(homedir(), 'Library', 'Android', 'sdk');
+  const tools = join(sdk, 'build-tools');
+  if (!existsSync(tools)) return null;
+  const versions = readdirSync(tools).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  for (const v of versions.reverse()) {
+    const p = join(tools, v, 'aapt2');
+    if (existsSync(p)) return p;
+  }
+  return null;
+}
+
 // ---------------------------------------------------------------- CLI
 
 /** Android manifests of autolinked native modules under `dir` (top level and scoped). */
@@ -219,6 +295,23 @@ function main() {
     : findIosApp('ios');
   let checked = 0;
   const problems = [];
+
+  if (args.apk) {
+    const aapt2 = args.aapt2 ?? findAapt2();
+    if (!aapt2) {
+      console.error('check-permissions: aapt2 not found. Install Android SDK build-tools or pass --aapt2 <path>.');
+      process.exit(1);
+    }
+    const tree = execFileSync(aapt2, ['dump', 'xmltree', '--file', 'AndroidManifest.xml', args.apk], { encoding: 'utf8' });
+    for (const p of checkAndroid({ manifest: xmltreeToXml(tree), profile, merged: true })) problems.push(`apk: ${p}`);
+    const label = profile ?? 'development (no EAS_BUILD_PROFILE)';
+    if (problems.length) {
+      console.error(`check-permissions FAILED for ${args.apk} (profile ${label}):\n- ${problems.join('\n- ')}`);
+      process.exit(1);
+    }
+    console.log(`check-permissions OK for ${args.apk} (profile ${label}, merged manifest).`);
+    return;
+  }
 
   if (existsSync(androidPath)) {
     checked++;
