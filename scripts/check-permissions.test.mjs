@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { checkAndroid, checkIos, DEV_LAUNCHER_STRIP_PHASE } from './check-permissions.mjs';
+import { checkAndroid, checkIos, DEV_LAUNCHER_STRIP_PHASE, xmltreeToXml } from './check-permissions.mjs';
 
 const F = join(import.meta.dirname, '__fixtures__', 'permissions');
 const read = (f) => readFileSync(join(F, f), 'utf8');
@@ -136,5 +136,53 @@ describe('check-permissions: iOS', () => {
     );
     const problems = checkIos({ infoPlist, entitlements: bad, profile: 'production', xcodeProject });
     assert.equal(problems.filter((p) => p.startsWith('entitlement')).length, 4, problems.join('\n'));
+  });
+});
+
+// Built-APK mode (step 07): the merged manifest as aapt2 prints it. The development fixture is the
+// real `aapt2 dump xmltree` output of the 2026-12-07 development build (b681df5f).
+describe('check-permissions: built APK (aapt2 merged manifest)', () => {
+  const devTree = read('apk-development.xmltree.txt');
+  const devXml = xmltreeToXml(devTree);
+
+  it('reads permissions, booleans and nested intent filters from aapt2 output', () => {
+    assert.match(devXml, /<uses-permission android:name="android.permission.VIBRATE">/);
+    assert.match(devXml, /<application [^>]*android:debuggable="true"/);
+    assert.match(devXml, /android:name="android.intent.category.LAUNCHER"/);
+    assert.equal(xmltreeToXml('  E: application (line=1)\n    A: http://schemas.android.com/apk/res/android:debuggable(0x0101000f)=(type 0x12)0xffffffff\n'),
+      '<application android:debuggable="true">\n</application>');
+    assert.equal(xmltreeToXml('  E: application (line=1)\n    A: http://schemas.android.com/apk/res/android:debuggable(0x0101000f)=(type 0x12)0x0\n'),
+      '<application android:debuggable="false">\n</application>');
+  });
+
+  it('fails the development APK as a preview build: network permissions, debuggable, cleartext, dev scheme', () => {
+    const problems = checkAndroid({ manifest: devXml, profile: 'preview', merged: true });
+    for (const needle of ['android.permission.INTERNET', 'android.permission.WAKE_LOCK', 'android.permission.CHANGE_WIFI_MULTICAST_STATE', 'debuggable', 'usesCleartextTraffic', 'exp+mathfacts']) {
+      assert.ok(problems.some((p) => p.includes(needle)), `${needle} not reported:\n${problems.join('\n')}`);
+    }
+  });
+
+  it('in merged mode AD_ID must be absent, not marked for removal', () => {
+    const minimal = '<manifest>\n<uses-permission android:name="android.permission.VIBRATE">\n</uses-permission>\n<application>\n</application>\n</manifest>';
+    assert.deepEqual(checkAndroid({ manifest: minimal, profile: 'production', merged: true }), []);
+    const withAdId = minimal.replace('<application>', '<uses-permission android:name="com.google.android.gms.permission.AD_ID">\n</uses-permission>\n<application>');
+    const problems = checkAndroid({ manifest: withAdId, profile: 'production', merged: true });
+    assert.ok(problems.some((p) => p.includes('AD_ID')), problems.join('\n'));
+  });
+});
+
+describe('check-permissions: exported components guarded by DUMP', () => {
+  const app = (component) =>
+    `<manifest>\n<uses-permission android:name="android.permission.VIBRATE">\n</uses-permission>\n<application>\n${component}\n</application>\n</manifest>`;
+  it('allows an exported receiver guarded by android.permission.DUMP (AndroidX ProfileInstallReceiver)', () => {
+    const xml = app('<receiver android:name="androidx.profileinstaller.ProfileInstallReceiver" android:permission="android.permission.DUMP" android:exported="true">\n</receiver>');
+    assert.deepEqual(checkAndroid({ manifest: xml, profile: 'preview', merged: true }), []);
+  });
+  it('still fails an exported receiver with any other or no guarding permission', () => {
+    for (const guard of ['', ' android:permission="android.permission.BIND_JOB_SERVICE"']) {
+      const xml = app(`<receiver android:name="x.Receiver"${guard} android:exported="true">\n</receiver>`);
+      const problems = checkAndroid({ manifest: xml, profile: 'preview', merged: true });
+      assert.ok(problems.some((p) => p.includes('x.Receiver')), problems.join('\n'));
+    }
   });
 });

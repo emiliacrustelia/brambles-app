@@ -4,7 +4,7 @@ CI checks, each tested with Node's test runner (`npm run test:scripts`):
 
 | Script | Checks |
 | --- | --- |
-| `check-permissions.mjs` | Android permissions, exported components, cleartext; iOS Info.plist keys and entitlements (A38). Run after `npx expo prebuild --clean --no-install` with `--profile`. |
+| `check-permissions.mjs` | Android permissions, exported components, cleartext; iOS Info.plist keys and entitlements (A38). Run after `npx expo prebuild --clean --no-install` with `--profile`, or on a built APK with `--profile <p> --apk <file>` (reads the merged manifest with the Android SDK's `aapt2`; catches permissions that library manifests add at Gradle merge time). |
 | `check-deps.mjs` | Direct-dependency and native-module allowlists (`allowlists/`), banned SDKs, known-bad transitive packages (A36). |
 | `check-lockfile.mjs` | Registry URLs and sha512 integrity for every lockfile entry. |
 | `check-contracts.mjs` | Contract files change only with a `docs/CONTRACTS.md` changelog row. |
