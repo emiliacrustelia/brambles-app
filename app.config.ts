@@ -48,7 +48,7 @@ const config: ExpoConfig = {
       projectId: '002a6216-cec1-4fbb-ab15-02d057afb0ae',
     },
   },
-  version: '0.1.0',
+  version: '0.2.0',
   scheme: 'mathfacts',
   orientation: 'portrait',
   icon: './assets/icon.png',
