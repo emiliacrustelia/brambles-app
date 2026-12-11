@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { openAppDatabase } from '@/db/client';
 import type { WallClock } from '@/engine/ports';
 import { appStateAdapter } from '@/platform/appState';
+import { shareAdapter } from '@/platform/share';
 import { systemWallClock } from '@/platform/wallClock';
 import type { AppStateAdapter } from '@/platform/types';
 import { useAppFonts } from '@/theme/fonts';
@@ -32,6 +33,7 @@ export interface AppStartupProps {
   readonly appState?: AppStateAdapter;
   readonly wallClock?: WallClock;
   readonly onReady?: () => void;
+  readonly sweepExports?: () => Promise<number>;
 }
 
 export function AppStartup({
@@ -40,6 +42,7 @@ export function AppStartup({
   appState = appStateAdapter,
   wallClock = systemWallClock,
   onReady = hideSplash,
+  sweepExports,
 }: AppStartupProps) {
   const [fontsLoaded, fontError] = useAppFonts();
   const fontsSettled = fontsLoaded || fontError !== null;
@@ -59,6 +62,7 @@ export function AppStartup({
       waitForFonts: () => fonts.promise,
       wallClock,
       appState,
+      sweepExports: sweepExports ?? shareAdapter.sweepExports,
     }).then((r) => {
       if (r.ok) unbind = r.unbind;
       if (live) setResult(r);
