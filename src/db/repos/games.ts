@@ -18,7 +18,7 @@ import type {
   WriteQueue,
 } from '../types';
 
-interface GameRow {
+export interface GameRow {
   id: number;
   profile_id: number;
   card_id: number | null;
@@ -45,7 +45,7 @@ interface GameRow {
   versus_result: string | null;
 }
 
-function toGame(r: GameRow): Game {
+export function toGame(r: GameRow): Game {
   return {
     id: r.id,
     profileId: r.profile_id,
