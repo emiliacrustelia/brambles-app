@@ -55,6 +55,7 @@ export default function ChildHomeScreen() {
         notices={mine}
         onCloseNotice={(nid) => appStore.getState().dismissNotice(nid)}
         onProgress={() => router.push({ pathname: '/child/[profileId]/progress', params: { profileId: String(id) } })}
+        onFactMaps={() => router.push({ pathname: '/child/[profileId]/progress/facts', params: { profileId: String(id) } })}
         canSwitch={data.count >= 2}
         onPlay={async (card) => {
           appStore.getState().setActiveProfile(id);
