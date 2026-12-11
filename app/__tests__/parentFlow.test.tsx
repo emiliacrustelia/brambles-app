@@ -73,7 +73,7 @@ describe('parent flow through the real repositories', () => {
     await fireEvent.press(screen.getByLabelText('Save for later'));
     await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/parent'));
     expect(db.prepare('SELECT profile_id, config_key FROM game_card').all()).toEqual([
-      { profile_id: id, config_key: 'r1|sprint|d=240|f=off|ops=add+sub+mul+div' },
+      { profile_id: id, config_key: 'r1|sprint|d=240|f=gentle|ops=add+sub+mul+div' },
     ]);
 
     await fireEvent.press(screen.getByLabelText('Start now'));
@@ -81,7 +81,7 @@ describe('parent flow through the real repositories', () => {
     // The same setup reuses its card (A2); the game row is in_progress for that card.
     expect(db.prepare('SELECT COUNT(*) AS n FROM game_card').get()).toEqual({ n: 1 });
     const game = db.prepare('SELECT status, profile_id, config_key FROM game').get();
-    expect(game).toEqual({ status: 'in_progress', profile_id: id, config_key: 'r1|sprint|d=240|f=off|ops=add+sub+mul+div' });
+    expect(game).toEqual({ status: 'in_progress', profile_id: id, config_key: 'r1|sprint|d=240|f=gentle|ops=add+sub+mul+div' });
     await screen.unmount();
 
     await renderWith(<ChildHomeScreen />);

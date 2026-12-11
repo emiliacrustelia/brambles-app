@@ -13,13 +13,25 @@ async function renderForm(extra: Partial<React.ComponentProps<typeof SetupForm>>
 }
 
 describe('setup form', () => {
+  it('Practice focus: Gentle by default with its line; Off and Strong show theirs and reach the config (§4.5)', async () => {
+    const { onStart } = await renderForm();
+    expect(screen.getByText('Practice focus')).toBeTruthy();
+    expect(screen.getByText('More practice on tricky facts; most answers stay right')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Strong'));
+    expect(screen.getByText('Even more tricky facts; expect more misses')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Off'));
+    expect(screen.getByText('Every fact equally often')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Start now'));
+    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ focus: 'off' }));
+  });
+
   it('shows the summary and the best for the exact setup', async () => {
     await renderForm();
     expect(screen.getByText('Right +3 · Skip 0 · Wrong −1')).toBeTruthy();
     expect(await screen.findByText('Best for this setup: 50')).toBeTruthy();
   });
 
-  it('Start now and Save for later hand back the validated config with focus off', async () => {
+  it('Start now and Save for later hand back the validated config with focus Gentle (the default)', async () => {
     const { onStart, onSave } = await renderForm();
     await fireEvent.press(screen.getByLabelText('More minutes'));
     await fireEvent.press(screen.getByLabelText('Start now'));
@@ -27,7 +39,7 @@ describe('setup form', () => {
       mode: 'sprint',
       durationSec: 240,
       ops: ['add', 'sub', 'mul', 'div'],
-      focus: 'off',
+      focus: 'gentle',
     });
     await fireEvent.press(screen.getByLabelText('Save for later'));
     expect(onSave).toHaveBeenCalledTimes(1);
@@ -78,7 +90,7 @@ describe('setup form', () => {
       mode: 'versus',
       npc: { preset: 'custom', accuracyPct: 65, skipPct: 5, avgSec: 3.5 },
       ops: ['add', 'sub', 'mul', 'div'],
-      focus: 'off',
+      focus: 'gentle',
     });
   });
 

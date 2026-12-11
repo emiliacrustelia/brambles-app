@@ -1,4 +1,4 @@
-// Game setup (§8.2). Practice focus is hidden in Increment 1: cards are saved with focus 'off'.
+// Game setup (§8.2). New cards default to Practice focus Gentle (§4.5); Increment 1 cards keep 'off'.
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, Appearance } from 'react-native';

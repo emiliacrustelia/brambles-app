@@ -1,5 +1,5 @@
 # Nightly checks (PLAN §6.12, §13.8, §5.5): the dependency audit (new advisories against the
-# committed lockfile) and the NPC Monte Carlo acceptance test with a random seed.
+# committed lockfile) and the NPC and adaptive-practice Monte Carlo tests with a random seed.
 name: Nightly audit
 
 on:
@@ -52,3 +52,22 @@ jobs:
       - run: npm run test:engine -- --testPathPatterns src/engine/npc/npc.montecarlo
         env:
           NPC_MC_SEED: random
+
+  adaptive-montecarlo:
+    # §4.9: CI runs a fixed seed; this one draws a fresh seed each night. A failing run names its
+    # seed in the suite title; replay it with ADAPTIVE_MC_SEED=<seed>. The results table is printed.
+    # Criteria 1 and 6 for some learner profiles are known shortfalls (calibration targets for
+    # playtest round 2, developer decision 2026-12-11); on random seeds they are skipped and only logged.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26.14.0'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:engine -- --testPathPatterns src/engine/adaptive/selector.montecarlo
+        env:
+          ADAPTIVE_MC_SEED: random

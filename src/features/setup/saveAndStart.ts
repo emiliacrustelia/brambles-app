@@ -3,9 +3,11 @@
 // theme and begins the live session around `startCard`.
 import * as Crypto from 'expo-crypto';
 import type { GameCard, Repos } from '@/db/types';
+import type { FactStatsSnapshot } from '@/engine/selector';
 import { configKey, validateConfig } from '@/engine/config';
 import { RULES_VERSION, type GameConfig } from '@/engine/game/types';
 import { AppError } from '@/errors/codes';
+import { loadFactStats } from '@/state/sessionStore';
 import type { ThemeId } from '@/theme/themes';
 
 /**
@@ -23,11 +25,18 @@ export interface StartedCard {
   readonly seed: number;
   /** `game.started_at`, the fact-stats snapshot's `startedAt` (§4.8). */
   readonly startedAt: number;
+  /**
+   * The fact-stats snapshot (§4.8): Q9 and Q10 for the chosen operations on Gentle and Strong,
+   * empty on Off. Loaded right after the game row is inserted, before the countdown, so it holds
+   * exactly the attempts stored before this game's first attempt.
+   */
+  readonly stats: FactStatsSnapshot;
 }
 
 /**
  * Marks the card played and inserts the `in_progress` game row with a random 32-bit seed (§3.2)
- * and the theme resolved for this game (A35, recorded for playtest analysis).
+ * and the theme resolved for this game (A35, recorded for playtest analysis), then loads the
+ * fact-stats snapshot for the adaptive selector (§4.8).
  */
 export async function startCard(
   repos: Repos,
@@ -47,5 +56,6 @@ export async function startCard(
     appVersion,
     themeId,
   });
-  return { gameId: started.id, seed, startedAt: started.startedAt };
+  const stats = await loadFactStats(repos.queries, card.profileId, card.config, started.startedAt);
+  return { gameId: started.id, seed, startedAt: started.startedAt, stats };
 }

@@ -7,7 +7,7 @@
 // replaces the old one; the timer is cleared when the game finishes, is abandoned or ends.
 // Changes here need the `human-reviewed` label.
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import type { Repos } from '@/db/types';
+import type { QueriesRepo, Repos } from '@/db/types';
 import { createGame, defaultDeps, step } from '@/engine/game/step';
 import type { EngineDeps, GameConfig, GameOptions } from '@/engine/game/types';
 import type { FactStatsSnapshot } from '@/engine/selector';
@@ -114,7 +114,29 @@ export function beginSession(
   store.setState({ themeId: args.themeId });
 }
 
-/** Increment 1 has no adaptive practice: the shuffle bag ignores the snapshot (§4.8). */
+/** The empty snapshot: the shuffle bag (focus Off) ignores the rows (§4.8). */
 export function emptyFactStats(startedAt: number): FactStatsSnapshot {
   return { startedAt, byOp: {} };
+}
+
+/**
+ * The fact-stats snapshot for a game (§4.8 "Snapshot and replay"): Q9 and Q10 once per chosen
+ * operation, run before the countdown, so it reflects exactly the attempts stored before the
+ * game's first attempt. `startedAt` is `game.started_at`. Focus Off needs no rows (the bag ignores
+ * them), so it skips the queries.
+ */
+export async function loadFactStats(
+  queries: Pick<QueriesRepo, 'factRows' | 'paceRows'>,
+  profileId: number,
+  config: GameConfig,
+  startedAt: number,
+): Promise<FactStatsSnapshot> {
+  if (config.focus === 'off') return emptyFactStats(startedAt);
+  const entries = await Promise.all(
+    config.ops.map(async (op) => {
+      const [facts, pace] = await Promise.all([queries.factRows(profileId, op), queries.paceRows(profileId, op)]);
+      return [op, { facts, pace }] as const;
+    }),
+  );
+  return { startedAt, byOp: Object.fromEntries(entries) };
 }

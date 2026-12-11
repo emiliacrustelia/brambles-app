@@ -1,7 +1,8 @@
 // Game setup state and validation (§8.2 Game setup, S8, S15, A24). Pure functions.
-// Increment 1 saves cards with focus 'off': the adaptive selector ships in Increment 2.
+// New cards default to Practice focus Gentle (§4.5, A25); cards saved in Increment 1 keep 'off'
+// in their stored config, so their config keys and records stay valid.
 import { NPC_AVG_MAX_SEC, NPC_AVG_MIN_SEC, NPC_AVG_STEP_SEC, NPC_PCT_STEP, configKey } from '@/engine/config';
-import type { GameConfig, Mode, NpcConfig, NpcPreset, Op } from '@/engine/game/types';
+import type { Focus, GameConfig, Mode, NpcConfig, NpcPreset, Op } from '@/engine/game/types';
 import { OP_SYMBOL } from '@/ui/game/problemText';
 import { en } from '@/i18n/en';
 
@@ -39,7 +40,13 @@ export interface SetupState {
   /** Used only while `npc` is 'custom'; kept when the parent switches away and back. */
   readonly customNpc: CustomNpcValues;
   readonly ops: readonly Op[];
+  /** Practice focus (§4.5): Gentle by default for new cards. */
+  readonly focus: Focus;
 }
+
+/** The Practice focus control's choices, in display order (§8.2). */
+export const FOCUS_CHOICES: readonly Focus[] = ['off', 'gentle', 'strong'];
+export const FOCUS_DEFAULT: Focus = 'gentle';
 
 export const DEFAULT_SETUP: SetupState = {
   mode: 'sprint',
@@ -48,6 +55,7 @@ export const DEFAULT_SETUP: SetupState = {
   npc: 'medium',
   customNpc: CUSTOM_NPC_DEFAULT,
   ops: OPS,
+  focus: FOCUS_DEFAULT,
 };
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(n)));
@@ -91,7 +99,7 @@ export function wouldRemoveLastOp(s: SetupState, op: Op): boolean {
 
 export function toConfig(s: SetupState): GameConfig {
   const ops = OPS.filter((o) => s.ops.includes(o));
-  const base = { ops, focus: 'off' as const };
+  const base = { ops, focus: s.focus };
   switch (s.mode) {
     case 'sprint':
       return { ...base, mode: 'sprint', durationSec: clamp(s.sprintMinutes, SPRINT_MIN, SPRINT_MAX) * 60 };

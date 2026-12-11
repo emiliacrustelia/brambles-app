@@ -38,8 +38,10 @@ describe('createGame', () => {
     expect(() => createGame(sprint, { gameId: 1, seed: 1.5 }, STATS, 0, { wrongAnswerHoldMs: 1200 })).toThrow(AppError);
   });
 
-  it('uses the bag for Gentle and Strong until the adaptive selector lands (inc2-01)', () => {
-    expect(newGame({ ...sprint, focus: 'gentle' }).selector.kind).toBe('bag');
+  it('uses the bag on Off and the adaptive selector on Gentle and Strong (A25)', () => {
+    expect(newGame({ ...sprint, focus: 'off' }).selector.kind).toBe('bag');
+    expect(newGame({ ...sprint, focus: 'gentle' }).selector.kind).toBe('adaptive');
+    expect(newGame({ ...sprint, focus: 'strong' }).selector.kind).toBe('adaptive');
   });
 });
 
