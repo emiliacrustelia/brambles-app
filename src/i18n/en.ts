@@ -231,7 +231,7 @@ export const en = {
     twentyProblems: '20 problems',
     screenReaderHint: 'With a screen reader, 10 seconds or more is a good start.',
     opponent: 'Opponent',
-    opponentNames: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
+    opponentNames: { easy: 'Easy', medium: 'Medium', hard: 'Hard', custom: 'Custom' },
     opponentLines: {
       easy: 'Takes about 6 s. Right about 4 in 10. Skips often.',
       medium: 'Takes about 4 s. Right about 6 in 10. Sometimes skips.',
@@ -252,6 +252,21 @@ export const en = {
     version: 'App version',
     lock: 'Lock parent area',
     noChildren: 'No children yet.',
+  },
+  // Custom opponent (S18, A12): steppers, description and the note where a setup is described.
+  customNpc: {
+    accuracy: 'Accuracy',
+    skip: 'Skips',
+    average: 'Average time',
+    percent: (n: number) => `${n} %`,
+    moreOf: (what: string) => `More ${what}`,
+    lessOf: (what: string) => `Less ${what}`,
+    slowest: (sec: string) => `Slowest: ${sec}`,
+    description: (avg: string, accuracyPct: number, skipPct: number) =>
+      `Takes about ${avg}. Right about ${accuracyPct} % of the time. Skips about ${skipPct} %.`,
+    /** Short note in card titles and history ("Versus · Custom 60 % right, 10 % skips, 4 s"). */
+    cardDetail: (accuracyPct: number, skipPct: number, avg: string) =>
+      `Custom ${accuracyPct} % right, ${skipPct} % skips, ${avg}`,
   },
 } as const;
 

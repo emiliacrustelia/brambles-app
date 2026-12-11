@@ -1,7 +1,7 @@
 // Game setup form (§8.2). Controls only; the screen supplies persistence and navigation.
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import type { GameConfig, Mode, NpcPreset } from '@/engine/game/types';
+import type { GameConfig, Mode } from '@/engine/game/types';
 import { en } from '@/i18n/en';
 import { useTheme } from '@/theme/useTheme';
 import { OP_SYMBOL } from '@/ui/game/problemText';
@@ -13,8 +13,18 @@ import { Text } from '@/ui/primitives/Text';
 import {
   COUNTDOWN_MAX,
   COUNTDOWN_MIN,
+  CUSTOM_AVG_MAX,
+  CUSTOM_AVG_MIN,
+  CUSTOM_AVG_STEP,
+  CUSTOM_PCT_MAX,
+  CUSTOM_PCT_MIN,
+  CUSTOM_PCT_STEP,
   DEFAULT_SETUP,
-  NPC_PRESETS,
+  NPC_CHOICES,
+  type NpcChoice,
+  describeCustomNpc,
+  formatSec,
+  slowestSec,
   OPS,
   SPRINT_MAX,
   SPRINT_MIN,
@@ -108,11 +118,60 @@ export function SetupForm({ nickname, screenReaderOn, loadBest, onStart, onSave 
           <Text>{en.setup.opponent}</Text>
           <Segmented
             label={en.setup.opponent}
-            options={NPC_PRESETS.map((p) => ({ value: p, label: en.setup.opponentNames[p] }))}
+            options={NPC_CHOICES.map((p) => ({ value: p, label: en.setup.opponentNames[p] }))}
             value={s.npc}
-            onChange={(npc: NpcPreset) => setS({ ...s, npc })}
+            onChange={(npc: NpcChoice) => setS({ ...s, npc })}
           />
-          <Text tone="textMuted">{en.setup.opponentLines[s.npc]}</Text>
+          {s.npc === 'custom' ? (
+            <View style={{ gap: t.spacing.md }}>
+              <View style={{ gap: t.spacing.sm }}>
+                <Text>{en.customNpc.accuracy}</Text>
+                <Stepper
+                  label={en.customNpc.accuracy}
+                  value={s.customNpc.accuracyPct}
+                  min={CUSTOM_PCT_MIN}
+                  max={CUSTOM_PCT_MAX}
+                  step={CUSTOM_PCT_STEP}
+                  onChange={(v) => setS({ ...s, customNpc: { ...s.customNpc, accuracyPct: v } })}
+                  valueLabel={en.customNpc.percent(s.customNpc.accuracyPct)}
+                  decreaseLabel={en.customNpc.lessOf(en.customNpc.accuracy.toLowerCase())}
+                  increaseLabel={en.customNpc.moreOf(en.customNpc.accuracy.toLowerCase())}
+                />
+              </View>
+              <View style={{ gap: t.spacing.sm }}>
+                <Text>{en.customNpc.skip}</Text>
+                <Stepper
+                  label={en.customNpc.skip}
+                  value={s.customNpc.skipPct}
+                  min={CUSTOM_PCT_MIN}
+                  max={CUSTOM_PCT_MAX}
+                  step={CUSTOM_PCT_STEP}
+                  onChange={(v) => setS({ ...s, customNpc: { ...s.customNpc, skipPct: v } })}
+                  valueLabel={en.customNpc.percent(s.customNpc.skipPct)}
+                  decreaseLabel={en.customNpc.lessOf(en.customNpc.skip.toLowerCase())}
+                  increaseLabel={en.customNpc.moreOf(en.customNpc.skip.toLowerCase())}
+                />
+              </View>
+              <View style={{ gap: t.spacing.sm }}>
+                <Text>{en.customNpc.average}</Text>
+                <Stepper
+                  label={en.customNpc.average}
+                  value={s.customNpc.avgSec}
+                  min={CUSTOM_AVG_MIN}
+                  max={CUSTOM_AVG_MAX}
+                  step={CUSTOM_AVG_STEP}
+                  onChange={(v) => setS({ ...s, customNpc: { ...s.customNpc, avgSec: v } })}
+                  valueLabel={formatSec(s.customNpc.avgSec)}
+                  decreaseLabel={en.customNpc.lessOf('time')}
+                  increaseLabel={en.customNpc.moreOf('time')}
+                />
+                <Text tone="textMuted">{en.customNpc.slowest(formatSec(slowestSec(s.customNpc.avgSec)))}</Text>
+              </View>
+              <Text tone="textMuted">{describeCustomNpc(s.customNpc)}</Text>
+            </View>
+          ) : (
+            <Text tone="textMuted">{en.setup.opponentLines[s.npc]}</Text>
+          )}
         </View>
       ) : null}
 
