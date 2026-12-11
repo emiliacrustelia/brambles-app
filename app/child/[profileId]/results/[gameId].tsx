@@ -23,6 +23,7 @@ export default function Results() {
       fromHistory={from === 'history'}
       onBack={() => router.back()}
       onDone={() => router.replace({ pathname: '/child/[profileId]', params: { profileId: String(pid) } })}
+      onFactMap={() => router.push({ pathname: '/child/[profileId]/progress/facts', params: { profileId: String(pid) } })}
       onPlayAgain={async (cardId) => {
         const id = await playAgain(services, cardId);
         if (id !== null) router.replace({ pathname: '/play/[gameId]', params: { gameId: String(id) } });
