@@ -177,6 +177,7 @@ export const en = {
     lock: 'Lock',
     childList: 'Children',
     backToChild: 'Back to the child area',
+    data: 'Data',
   },
   profileForm: {
     titleNew: 'Add a child',
@@ -252,6 +253,17 @@ export const en = {
     version: 'App version',
     lock: 'Lock parent area',
     noChildren: 'No children yet.',
+  },
+  backup: {
+    title: 'Data',
+    exportJson: 'Export backup (JSON)',
+    notice: 'The backup file includes every child, game and answer. Once you share it, the file leaves this app and the app cannot take it back.',
+    confirmHint: 'Solve the challenge to continue.',
+    working: 'Preparing the backup…',
+    done: 'Backup shared. The temporary copy in this app has been deleted.',
+    failed: 'The backup could not be made. Nothing was shared.',
+    shareTitle: 'Math Facts backup',
+    back: 'Back',
   },
 } as const;
 

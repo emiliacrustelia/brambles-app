@@ -1,7 +1,7 @@
 // Startup sequence (PLAN §8.2 Startup, §6.7, §6.11 "Startup sweep"), run by app/_layout.tsx while
 // the splash shows. The order is fixed:
 //   1. open the database and migrate (a failure stops here: safe mode, typed code only);
-//   2. sweep games left `in_progress` to `abandoned`;
+//   2. sweep games left `in_progress` to `abandoned`, and delete leftover export files (A43);
 //   3. wait for the bundled fonts (a font error only changes the typeface);
 //   4. load the persisted gate cooldown and bind the gate to AppState (A15, A39);
 //   5. read `last_profile_id`.
@@ -23,6 +23,8 @@ export interface StartupDeps {
   readonly waitForFonts: () => Promise<void>;
   readonly wallClock: WallClock;
   readonly appState: AppStateAdapter;
+  /** Launch sweep of leftover export files in the cache directory (A43). Never throws. */
+  readonly sweepExports?: () => Promise<number>;
 }
 
 export type StartupResult =
@@ -42,6 +44,7 @@ export async function runStartup(deps: StartupDeps): Promise<StartupResult> {
   let unbind: (() => void) | null = null;
   try {
     await repos.games.sweepInProgress();
+    await deps.sweepExports?.().catch(() => 0);
     await deps.waitForFonts();
     const services = createServices(repos, deps.wallClock);
     await services.appStore.getState().loadCooldown();

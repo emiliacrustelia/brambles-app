@@ -1,4 +1,4 @@
-// Parent dashboard (§8.2). Progress and Data rows arrive in later increments.
+// Parent dashboard (§8.2). The Progress row arrives in a later increment.
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { useServices } from '@/features/services';
@@ -68,6 +68,7 @@ export default function ParentDashboard() {
         </>
       ) : null}
       <Button label={en.parent.settings} onPress={() => router.push('/parent/settings')} />
+      <Button label={en.parent.data} onPress={() => router.push('/parent/data')} />
       <Button
         label={en.parent.lock}
         variant="quiet"

@@ -120,4 +120,12 @@ describe('runStartup', () => {
     const r = await runStartup({ ...deps, waitForFonts: () => Promise.reject(new Error('Maya secret')) });
     expect(r).toEqual({ ok: false, code: 'DB_OPEN_FAILED' });
   });
+
+  it('sweeps leftover export files at launch, after the game sweep, and survives a failing sweep (A43)', async () => {
+    const { calls, deps } = setup({ sweepExports: async () => (calls.push('sweepExports'), 2) });
+    expect((await runStartup(deps)).ok).toBe(true);
+    expect(calls.slice(0, 3)).toEqual(['migrate', 'sweep', 'sweepExports']);
+    const failing = setup({ sweepExports: () => Promise.reject(new Error('x')) });
+    expect((await runStartup(failing.deps)).ok).toBe(true);
+  });
 });
