@@ -4,7 +4,7 @@ import type { WallClock } from '@/engine/ports';
 import { guard, type SqlDriver } from '../driver';
 import type { AttemptsRepo, StoredAttempt, WriteQueue } from '../types';
 
-interface AttemptRow {
+export interface AttemptRow {
   id: number;
   game_id: number;
   profile_id: number;
@@ -27,7 +27,7 @@ interface AttemptRow {
   created_at: number;
 }
 
-function toAttempt(r: AttemptRow): StoredAttempt {
+export function toAttempt(r: AttemptRow): StoredAttempt {
   return {
     id: r.id,
     gameId: r.game_id,

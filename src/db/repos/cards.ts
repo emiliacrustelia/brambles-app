@@ -4,7 +4,7 @@ import type { WallClock } from '@/engine/ports';
 import { guard, type SqlDriver } from '../driver';
 import type { CardInput, CardsRepo, GameCard, WriteQueue } from '../types';
 
-interface CardRow {
+export interface CardRow {
   id: number;
   profile_id: number;
   mode: string;
@@ -14,9 +14,9 @@ interface CardRow {
   last_played_at: number | null;
 }
 
-const COLUMNS = `id, profile_id, mode, config_json, config_key, created_at, last_played_at`;
+export const CARD_COLUMNS = `id, profile_id, mode, config_json, config_key, created_at, last_played_at`;
 
-function toCard(r: CardRow): GameCard {
+export function toCard(r: CardRow): GameCard {
   return {
     id: r.id,
     profileId: r.profile_id,
@@ -34,7 +34,7 @@ export function createCardsRepo(db: SqlDriver, queue: WriteQueue, wallClock: Wal
       guard(async () =>
         (
           await db.all<CardRow>(
-            `SELECT ${COLUMNS} FROM game_card WHERE profile_id = ?
+            `SELECT ${CARD_COLUMNS} FROM game_card WHERE profile_id = ?
              ORDER BY last_played_at IS NULL, last_played_at DESC, created_at DESC, id DESC`,
             [profileId],
           )
@@ -43,7 +43,7 @@ export function createCardsRepo(db: SqlDriver, queue: WriteQueue, wallClock: Wal
 
     get: (id) =>
       guard(async () => {
-        const row = await db.get<CardRow>(`SELECT ${COLUMNS} FROM game_card WHERE id = ?`, [id]);
+        const row = await db.get<CardRow>(`SELECT ${CARD_COLUMNS} FROM game_card WHERE id = ?`, [id]);
         return row ? toCard(row) : null;
       }),
 
@@ -56,7 +56,7 @@ export function createCardsRepo(db: SqlDriver, queue: WriteQueue, wallClock: Wal
           [input.profileId, input.config.mode, JSON.stringify(input.config), input.configKey, wallClock.now()],
         );
         const row = await db.get<CardRow>(
-          `SELECT ${COLUMNS} FROM game_card WHERE profile_id = ? AND config_key = ?`,
+          `SELECT ${CARD_COLUMNS} FROM game_card WHERE profile_id = ? AND config_key = ?`,
           [input.profileId, input.configKey],
         );
         return toCard(row!);

@@ -86,6 +86,12 @@ export interface HeatMapCellProps {
   col: number;
   /** Cell edge in points. */
   size: number;
+  /**
+   * C7 v2: the cell whose detail the fact map shows (§8.2 Fact maps). Variants mark it with a
+   * shape cue (outline or border), never colour alone (§10.2), and expose
+   * `accessibilityState.selected`. Absent means false.
+   */
+  selected?: boolean;
   onPress?: () => void;
   accessibilityLabel: string;
 }

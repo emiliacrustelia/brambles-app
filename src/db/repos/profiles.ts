@@ -9,7 +9,7 @@ import type { NewProfile, Profile, ProfilePatch, ProfilesRepo, ProfileWriteResul
 
 export const MAX_PROFILES = 8;
 
-interface ProfileRow {
+export interface ProfileRow {
   id: number;
   nickname: string;
   colour: string;
@@ -22,9 +22,9 @@ interface ProfileRow {
   created_at: number;
 }
 
-const COLUMNS = `id, nickname, colour, glyph, theme_pref, light_theme, sound_on, haptics_on, sort_order, created_at`;
+export const PROFILE_COLUMNS = `id, nickname, colour, glyph, theme_pref, light_theme, sound_on, haptics_on, sort_order, created_at`;
 
-function toProfile(r: ProfileRow): Profile {
+export function toProfile(r: ProfileRow): Profile {
   return {
     id: r.id,
     nickname: r.nickname,
@@ -41,7 +41,7 @@ function toProfile(r: ProfileRow): Profile {
 
 export function createProfilesRepo(db: SqlDriver, queue: WriteQueue, wallClock: WallClock): ProfilesRepo {
   const load = async (id: number): Promise<Profile | null> => {
-    const row = await db.get<ProfileRow>(`SELECT ${COLUMNS} FROM profile WHERE id = ?`, [id]);
+    const row = await db.get<ProfileRow>(`SELECT ${PROFILE_COLUMNS} FROM profile WHERE id = ?`, [id]);
     return row ? toProfile(row) : null;
   };
 
@@ -57,7 +57,7 @@ export function createProfilesRepo(db: SqlDriver, queue: WriteQueue, wallClock: 
   return {
     list: () =>
       guard(async () =>
-        (await db.all<ProfileRow>(`SELECT ${COLUMNS} FROM profile ORDER BY sort_order, id`)).map(toProfile),
+        (await db.all<ProfileRow>(`SELECT ${PROFILE_COLUMNS} FROM profile ORDER BY sort_order, id`)).map(toProfile),
       ),
 
     get: (id) => guard(() => load(id)),

@@ -275,6 +275,35 @@ export interface SettingsRepo {
   remove(key: SettingKey): Promise<void>;
 }
 
+// ------------------------------------------------------------------------------- backup read (C5 v2)
+
+/**
+ * Every row a JSON backup, an undo snapshot or the CSV export needs (§7.5, A21, A39, A41, A43),
+ * read as one consistent snapshot. Rows use the same domain shapes as the repositories above; the
+ * export stream maps them to the §7.5 file format. Each list is ordered by id.
+ *
+ * `settings` holds only the backup whitelist (§7.5 check 5): gate state (`gate_failures`,
+ * `gate_locked_until`) and `restore_in_progress` are never read into a backup. An unset key, or a
+ * stored value that no longer parses, is absent.
+ */
+export interface BackupRows {
+  readonly profiles: readonly Profile[];
+  readonly gameCards: readonly GameCard[];
+  readonly games: readonly Game[];
+  readonly attempts: readonly StoredAttempt[];
+  readonly settings: Readonly<Partial<Pick<AppSettings, BackupSettingKey>>>;
+}
+
+/** Read side of backup and export (§7.5). Restore and Delete all arrive with Increment 4. */
+export interface BackupRepo {
+  /**
+   * Runs on the write queue, so it sees every write enqueued before it, and reads all tables in
+   * one transaction (a consistent snapshot). Rejects with a typed code only (`DB_WRITE_FAILED`
+   * when the read fails); never with row values (§6.13).
+   */
+  readAll(): Promise<BackupRows>;
+}
+
 // ------------------------------------------------------------------------------- query rows (§7.3, §4.8)
 
 /** Q1 results summary. */
@@ -372,6 +401,8 @@ export interface Repos {
   readonly attempts: AttemptsRepo;
   readonly settings: SettingsRepo;
   readonly queries: QueriesRepo;
+  /** C5 v2 (Increment 2): backup and export reads (§7.5). */
+  readonly backup: BackupRepo;
   readonly writeQueue: WriteQueue;
 }
 
