@@ -5,7 +5,7 @@
 import type { ColorSchemeName } from 'react-native';
 import type { GameCard } from '@/db/types';
 import { AppError } from '@/errors/codes';
-import { beginSession, emptyFactStats } from '@/state/sessionStore';
+import { beginSession } from '@/state/sessionStore';
 import { BUILT_THEMES, resolveTheme } from '@/theme/resolveTheme';
 import { getTheme } from '@/theme/themes';
 import type { Services } from '../services';
@@ -36,7 +36,7 @@ export async function startSession(services: Services, card: GameCard, options: 
       profileId: profile.id,
       sensory: { feedback: theme.feedback, soundOn: profile.soundOn, hapticsOn: profile.hapticsOn },
     },
-    stats: emptyFactStats(started.startedAt),
+    stats: started.stats,
     options: { wrongAnswerHoldMs: theme.motion.wrongAnswerHoldMs },
     themeId,
   });

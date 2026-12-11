@@ -18,10 +18,11 @@ import {
   toConfig,
   toggleOp,
   type SetupState,
+  FOCUS_CHOICES,
 } from './setupConfig';
 
 describe('setup validation', () => {
-  it('defaults: Sprint 3 min, Countdown 5 s, all operations, focus off', () => {
+  it('defaults: Sprint 3 min, Countdown 5 s, all operations, focus Gentle (§4.5)', () => {
     expect(DEFAULT_SETUP.sprintMinutes).toBe(3);
     expect(DEFAULT_SETUP.countdownSec).toBe(5);
     expect(DEFAULT_SETUP.ops).toEqual(['add', 'sub', 'mul', 'div']);
@@ -29,8 +30,16 @@ describe('setup validation', () => {
       mode: 'sprint',
       durationSec: 180,
       ops: ['add', 'sub', 'mul', 'div'],
-      focus: 'off',
+      focus: 'gentle',
     });
+  });
+
+  it('carries the chosen Practice focus into the config and its key (§2.6 f=)', () => {
+    for (const focus of FOCUS_CHOICES) {
+      expect(toConfig({ ...DEFAULT_SETUP, focus }).focus).toBe(focus);
+      expect(setupConfigKey({ ...DEFAULT_SETUP, focus })).toContain(`|f=${focus}|`);
+    }
+    expect(FOCUS_CHOICES).toEqual(['off', 'gentle', 'strong']);
   });
 
   it('Sprint length steps 3-10 min and stops at both ends', () => {
@@ -115,6 +124,33 @@ describe('saving and starting cards', () => {
     expect(game).toMatchObject({ status: 'in_progress', cardId: card.id, seed: 7, configKey: card.configKey, themeId: 'sunnySquares' });
     expect((await repos.cards.get(card.id))?.lastPlayedAt).not.toBeNull();
   });
+
+  it('loads the Q9/Q10 snapshot before play on Gentle, holding only earlier attempts (§4.8)', async () => {
+    const { repos, profileId } = await fixture();
+    const card = await saveCard(repos, profileId, toConfig({ ...DEFAULT_SETUP, ops: ['mul'] }));
+    const first = await startCard(repos, card, '0.1.0', 'sunnySquares', 7);
+    expect(first.stats).toEqual({ startedAt: first.startedAt, byOp: { mul: { facts: [], pace: [] } } });
+    await repos.attempts.insert(first.gameId, profileId, {
+      seq: 1, op: 'mul', factRow: 7, factCol: 8, leftOperand: 7, rightOperand: 8, correctAnswer: 56, givenAnswer: 56,
+      outcome: 'right', points: 3, shownAtMs: 0, responseMs: 2100, firstKeyMs: 1200, keyPresses: 3, afterCountdown: true, pick: 'new',
+    });
+    const second = await startCard(repos, card, '0.1.0', 'sunnySquares', 8);
+    expect(second.startedAt).toBe(second.stats.startedAt);
+    expect(Object.keys(second.stats.byOp)).toEqual(['mul']);
+    expect(second.stats.byOp.mul?.facts).toEqual([
+      expect.objectContaining({ fact_row: 7, fact_col: 8, outcome: 'right', response_ms: 2100, first_key_ms: 1200, key_presses: 3, after_countdown: 1 }),
+    ]);
+    expect(second.stats.byOp.mul?.pace).toHaveLength(1);
+  });
+
+  it('runs no queries on Off: the bag ignores the snapshot', async () => {
+    const { repos, profileId } = await fixture();
+    const factRows = jest.spyOn(repos.queries, 'factRows');
+    const card = await saveCard(repos, profileId, toConfig({ ...DEFAULT_SETUP, focus: 'off' }));
+    const started = await startCard(repos, card, '0.1.0', 'sunnySquares', 7);
+    expect(started.stats).toEqual({ startedAt: started.startedAt, byOp: {} });
+    expect(factRows).not.toHaveBeenCalled();
+  });
 });
 
 describe('custom opponent', () => {
@@ -127,7 +163,7 @@ describe('custom opponent', () => {
 
   it('formats the config key as in section 2.6 (one decimal)', () => {
     expect(setupConfigKey(custom({ accuracyPct: 90, skipPct: 20, avgSec: 2.5 }))).toMatch(
-      /^r\d+\|versus\|d=300\|npc=custom:acc=90,skip=20,avg=2\.5\|f=off\|ops=add\+sub\+mul\+div$/,
+      /^r\d+\|versus\|d=300\|npc=custom:acc=90,skip=20,avg=2\.5\|f=gentle\|ops=add\+sub\+mul\+div$/,
     );
     expect(setupConfigKey(custom({ avgSec: 10 }))).toContain('avg=10.0');
     expect(setupConfigKey(custom({ avgSec: 1 }))).toContain('avg=1.0');

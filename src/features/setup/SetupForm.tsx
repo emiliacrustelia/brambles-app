@@ -10,6 +10,7 @@ import { Chip } from '@/ui/primitives/Chip';
 import { Segmented } from '@/ui/primitives/Segmented';
 import { Stepper } from '@/ui/primitives/Stepper';
 import { Text } from '@/ui/primitives/Text';
+import { FocusControl } from './FocusControl';
 import {
   COUNTDOWN_MAX,
   COUNTDOWN_MIN,
@@ -197,6 +198,8 @@ export function SetupForm({ nickname, screenReaderOn, loadBest, onStart, onSave 
           </View>
         ) : null}
       </View>
+
+      <FocusControl value={s.focus} onChange={(focus) => setS({ ...s, focus })} />
 
       <View style={{ gap: t.spacing.xs }}>
         <Text>{en.setup.summary}</Text>

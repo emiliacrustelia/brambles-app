@@ -268,6 +268,16 @@ export const en = {
     cardDetail: (accuracyPct: number, skipPct: number, avg: string) =>
       `Custom ${accuracyPct} % right, ${skipPct} % skips, ${avg}`,
   },
+  // Practice focus (§4.5, §8.2 Game setup): parent-only control, one plain line per level.
+  focus: {
+    label: 'Practice focus',
+    names: { off: 'Off', gentle: 'Gentle', strong: 'Strong' },
+    lines: {
+      off: 'Every fact equally often',
+      gentle: 'More practice on tricky facts; most answers stay right',
+      strong: 'Even more tricky facts; expect more misses',
+    },
+  },
 } as const;
 
 export type Strings = typeof en;
