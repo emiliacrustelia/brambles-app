@@ -8,6 +8,7 @@ import { misses, resultsSummary, slowest, timeHistogram } from '../queries/resul
 import type { QueriesRepo, Repos } from '../types';
 import { SerialWriteQueue } from '../writeQueue';
 import { createAttemptsRepo } from './attempts';
+import { createBackupRepo } from './backup';
 import { createCardsRepo } from './cards';
 import { createGamesRepo } from './games';
 import { createProfilesRepo } from './profiles';
@@ -38,6 +39,7 @@ export function createRepos(db: SqlDriver, wallClock: WallClock): Repos {
     attempts: createAttemptsRepo(db, writeQueue, wallClock),
     settings: createSettingsRepo(db, writeQueue),
     queries: createQueries(db),
+    backup: createBackupRepo(db, writeQueue),
     writeQueue,
   };
 }
