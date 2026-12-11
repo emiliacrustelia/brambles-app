@@ -1,5 +1,6 @@
 // Chart legend with icons (PLAN §10.1): a swatch drawn with the same fill, hatch or dots as the
 // chart, an icon and a word, so no outcome depends on colour. Generic and theme-driven.
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import Svg, { Defs, Rect } from 'react-native-svg';
 import { useTheme } from '@/theme/useTheme';
@@ -11,7 +12,9 @@ export interface LegendItem {
   key: string;
   label: string;
   icon: string;
-  swatch: OutcomeFill;
+  swatch?: OutcomeFill;
+  /** Alternative to `swatch`: any drawing, hidden from screen readers (the legend speaks as one). */
+  node?: ReactNode;
 }
 
 const SWATCH = 16;
@@ -40,8 +43,8 @@ export function Legend({ items, label }: { items: readonly LegendItem[]; label: 
     >
       {items.map((i) => (
         <View key={i.key} style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.xs }}>
-          <Swatch swatch={i.swatch} id={`legend-${i.key}`} />
-          <Text variant="caption" importantForAccessibility="no">{`${i.icon} ${i.label}`}</Text>
+          {i.node ?? (i.swatch ? <Swatch swatch={i.swatch} id={`legend-${i.key}`} /> : null)}
+          <Text variant="caption" importantForAccessibility="no">{i.icon ? `${i.icon} ${i.label}` : i.label}</Text>
         </View>
       ))}
     </View>
