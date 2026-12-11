@@ -184,7 +184,7 @@ describe('custom opponent', () => {
   it('slowest is four times the average; the description is plain', () => {
     expect(slowestSec(2.5)).toBe(10);
     expect(describeCustomNpc({ accuracyPct: 60, skipPct: 10, avgSec: 2.5 })).toBe(
-      'Takes about 2.5 s. Right about 60 % of the time. Skips about 10 %.',
+      'Takes about 2.5 s. Right about 60 % of the ones it tries. Skips about 10 %.',
     );
   });
 
