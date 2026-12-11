@@ -26,7 +26,8 @@ describe('ProblemLine', () => {
     expect(spokenProblem('div', 56, 8)).toBe('56 divided by 8');
     await render(<ProblemLine op="div" left={56} right={8} />);
     expect(screen.getByLabelText('56 divided by 8')).toBeTruthy();
-    expect(screen.getByText('56 ÷ 8 =')).toBeTruthy();
+    expect(screen.getByText('56')).toBeTruthy();
+    expect(screen.getByText('8 =')).toBeTruthy();
   });
 });
 
@@ -201,5 +202,32 @@ describe('PlayLayout', () => {
   it('shows the pause overlay while paused', async () => {
     await render(<PlayLayout view={{ ...view, phase: 'paused' }} clock={new FakeClock()} {...handlers} />);
     expect(screen.getByTestId('pause-overlay')).toBeTruthy();
+  });
+});
+
+describe('ProblemLine operator legibility (playtest 1, finding 6)', () => {
+  it('draws a distinct glyph per operator, hidden from screen readers, with the spoken label unchanged', async () => {
+    const ops = ['add', 'sub', 'mul', 'div'] as const;
+    for (const op of ops) {
+      await render(<ProblemLine op={op} left={7} right={8} />);
+      const glyph = screen.getByTestId(`op-${op}`, { includeHiddenElements: true });
+      expect(glyph.props.importantForAccessibility).toBe('no');
+      expect(screen.getByLabelText(spokenProblem(op, 7, 8))).toBeTruthy();
+      for (const other of ops.filter((o) => o !== op)) {
+        expect(screen.queryByTestId(`op-${other}`, { includeHiddenElements: true })).toBeNull();
+      }
+      await screen.unmount();
+    }
+  });
+
+  it('the widest problem is one non-wrapping row of left number, operator and right number', async () => {
+    await render(<ProblemLine op="div" left={144} right={12} />);
+    const row = StyleSheet.flatten(screen.getByTestId('problem-row').props.style);
+    expect(row.flexDirection).toBe('row');
+    expect(row.flexWrap).toBe('nowrap');
+    expect(screen.getByText('144').props.numberOfLines).toBe(1);
+    expect(screen.getByText('12 =').props.numberOfLines).toBe(1);
+    expect(screen.getByText('144').props.adjustsFontSizeToFit).toBe(true);
+    expect(screen.getByLabelText('144 divided by 12')).toBeTruthy();
   });
 });
