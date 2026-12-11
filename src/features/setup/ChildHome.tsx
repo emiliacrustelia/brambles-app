@@ -22,12 +22,13 @@ export interface ChildHomeProps {
   onSwitch: () => void;
   onGrownUps: () => void;
   onProgress?: () => void;
+  onFactMaps?: () => void;
   /** One-time notices for this child (§8.2); `onCloseNotice` hides one. */
   notices?: readonly Notice[];
   onCloseNotice?: (id: number) => void;
 }
 
-export function ChildHome({ profile, cards, canSwitch, onPlay, onSwitch, onGrownUps, onProgress, notices = [], onCloseNotice }: ChildHomeProps) {
+export function ChildHome({ profile, cards, canSwitch, onPlay, onSwitch, onGrownUps, onProgress, onFactMaps, notices = [], onCloseNotice }: ChildHomeProps) {
   const t = useTheme();
   // Cards arrive recent-first (CardsRepo.listForProfile): the first played one is "Play again".
   const last = cards.find((c) => c.card.lastPlayedAt !== null);
@@ -105,6 +106,7 @@ export function ChildHome({ profile, cards, canSwitch, onPlay, onSwitch, onGrown
         </>
       )}
       {onProgress ? <Button label={en.childHome.progress} onPress={onProgress} /> : null}
+      {onFactMaps ? <Button label={en.factMap.open} onPress={onFactMaps} /> : null}
       {canSwitch ? <Button label={en.childHome.switchPlayer} onPress={onSwitch} /> : null}
       <Button label={en.childHome.grownUps} variant="quiet" onPress={onGrownUps} />
     </View>
