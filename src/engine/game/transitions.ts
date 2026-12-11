@@ -5,6 +5,7 @@
 // the state keeps exact timestamps.
 import { AppError } from '@/errors/codes';
 
+import { adaptiveSelector } from '../adaptive/selector';
 import { bagSelector } from '../bag';
 import { factFromId, factId } from '../facts';
 import type { NpcModel } from '../ports';
@@ -24,10 +25,9 @@ import type {
   VersusResult,
 } from './types';
 
-/** The selector implementation for a kind (§4.8). The adaptive selector arrives in inc2-01. */
+/** The selector implementation for a kind (§4.8): the bag on Off, adaptive on Gentle and Strong. */
 export function selectorFor(kind: SelectorKind): Selector<unknown> {
-  if (kind === 'bag') return bagSelector as Selector<unknown>;
-  throw new AppError('ASSERTION_FAILED');
+  return (kind === 'bag' ? bagSelector : adaptiveSelector) as Selector<unknown>;
 }
 
 /** Game time at monotonic `now` (A4): accumulated segments plus the running one, if any. */

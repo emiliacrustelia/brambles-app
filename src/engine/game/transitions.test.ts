@@ -10,9 +10,9 @@ const sprint: GameConfig = { mode: 'sprint', durationSec: 180, focus: 'off', ops
 const versus: GameConfig = { mode: 'versus', npc: { preset: 'hard' }, focus: 'off', ops: ['add'] };
 
 describe('transitions', () => {
-  it('selectorFor knows the bag; the adaptive selector is not built yet (inc2-01)', () => {
+  it('selectorFor returns the bag and the adaptive selector', () => {
     expect(selectorFor('bag').kind).toBe('bag');
-    expect(() => selectorFor('adaptive')).toThrow(AppError);
+    expect(selectorFor('adaptive').kind).toBe('adaptive');
   });
 
   it('gameTimeAt adds the running segment only while answering', () => {

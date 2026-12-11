@@ -11,7 +11,7 @@ import { factId } from '../facts';
 import { lognormalNpc } from '../npc/npc';
 import type { NpcModel } from '../ports';
 import { seedStream } from '../rng';
-import type { FactStatsSnapshot } from '../selector';
+import type { FactStatsSnapshot, SelectorKind } from '../selector';
 import { nextDeadline, processDue } from './deadlines';
 import { CONTINUE_AFTER_MS, COUNTDOWN_MS, MAX_ENTRY_DIGITS, overPauseCap } from './rules';
 import { abandon, continueOrFinish, pausedWallTotalAt, scoreProblem, selectorFor, startNpc, voidFact } from './transitions';
@@ -33,8 +33,8 @@ export const defaultDeps: EngineDeps = { npc: lognormalNpc };
 
 /**
  * A new game in Ready (§6.5). The config is re-validated (a bad config is a programming error
- * here: setup, cards and restore validate first). Practice focus Off uses the shuffle bag; until
- * the adaptive selector lands (inc2-01) Gentle and Strong use the bag too. The Versus NPC is
+ * here: setup, cards and restore validate first). Practice focus Off uses the shuffle bag (§3.2);
+ * Gentle and Strong use the adaptive selector (§4.3, A25) on the same 'child' stream. The Versus NPC is
  * calibrated at START, where `step` has its deps; `npc` stays null until then.
  */
 export const createGame: CreateGame = (
@@ -46,7 +46,7 @@ export const createGame: CreateGame = (
 ): GameState => {
   const v = validateConfig(config);
   if (!v.ok || !Number.isInteger(ids.seed)) throw new AppError('ASSERTION_FAILED');
-  const kind = 'bag' as const;
+  const kind: SelectorKind = v.config.focus === 'off' ? 'bag' : 'adaptive';
   const sel = selectorFor(kind).init({ config: v.config, stats, rng: seedStream(ids.seed, 'child') });
   return {
     rulesVersion: RULES_VERSION,
