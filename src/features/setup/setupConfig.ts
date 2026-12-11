@@ -1,7 +1,7 @@
 // Game setup state and validation (§8.2 Game setup, S8, S15, A24). Pure functions.
 // Increment 1 saves cards with focus 'off': the adaptive selector ships in Increment 2.
-import { configKey } from '@/engine/config';
-import type { GameConfig, Mode, NpcPreset, Op } from '@/engine/game/types';
+import { NPC_AVG_MAX_SEC, NPC_AVG_MIN_SEC, NPC_AVG_STEP_SEC, NPC_PCT_STEP, configKey } from '@/engine/config';
+import type { GameConfig, Mode, NpcConfig, NpcPreset, Op } from '@/engine/game/types';
 import { OP_SYMBOL } from '@/ui/game/problemText';
 import { en } from '@/i18n/en';
 
@@ -13,12 +13,31 @@ export const COUNTDOWN_MIN = 2;
 export const COUNTDOWN_MAX = 20;
 export const COUNTDOWN_DEFAULT = 5;
 export const NPC_PRESETS: readonly NpcPreset[] = ['easy', 'medium', 'hard'];
+/** The Opponent control's choices: the three presets plus Custom (S18, A12). */
+export type NpcChoice = NpcPreset | 'custom';
+export const NPC_CHOICES: readonly NpcChoice[] = [...NPC_PRESETS, 'custom'];
+
+export interface CustomNpcValues {
+  readonly accuracyPct: number;
+  readonly skipPct: number;
+  readonly avgSec: number;
+}
+export const CUSTOM_PCT_MIN = 0;
+export const CUSTOM_PCT_MAX = 100;
+export const CUSTOM_PCT_STEP = NPC_PCT_STEP;
+export const CUSTOM_AVG_MIN = NPC_AVG_MIN_SEC;
+export const CUSTOM_AVG_MAX = NPC_AVG_MAX_SEC;
+export const CUSTOM_AVG_STEP = NPC_AVG_STEP_SEC;
+/** Starting point when a parent first picks Custom: close to Medium. */
+export const CUSTOM_NPC_DEFAULT: CustomNpcValues = { accuracyPct: 60, skipPct: 10, avgSec: 4 };
 
 export interface SetupState {
   readonly mode: Mode;
   readonly sprintMinutes: number;
   readonly countdownSec: number;
-  readonly npc: NpcPreset;
+  readonly npc: NpcChoice;
+  /** Used only while `npc` is 'custom'; kept when the parent switches away and back. */
+  readonly customNpc: CustomNpcValues;
   readonly ops: readonly Op[];
 }
 
@@ -27,6 +46,7 @@ export const DEFAULT_SETUP: SetupState = {
   sprintMinutes: SPRINT_DEFAULT,
   countdownSec: COUNTDOWN_DEFAULT,
   npc: 'medium',
+  customNpc: CUSTOM_NPC_DEFAULT,
   ops: OPS,
 };
 
@@ -38,6 +58,23 @@ export function stepSprint(s: SetupState, delta: 1 | -1): SetupState {
 
 export function stepCountdown(s: SetupState, delta: 1 | -1): SetupState {
   return { ...s, countdownSec: clamp(s.countdownSec + delta, COUNTDOWN_MIN, COUNTDOWN_MAX) };
+}
+
+/** "slowest: 10 s" is four times the average (§5.1: the slowest answer is 4 × A). */
+export function slowestSec(avgSec: number): number {
+  return avgSec * 4;
+}
+
+const trim = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+export const formatSec = (n: number) => `${trim(n)} s`;
+
+/** Plain description of a custom opponent, in the style of the preset lines. */
+export function describeCustomNpc(c: CustomNpcValues): string {
+  return en.customNpc.description(formatSec(c.avgSec), c.accuracyPct, c.skipPct);
+}
+
+export function npcConfig(s: SetupState): NpcConfig {
+  return s.npc === 'custom' ? { preset: 'custom', ...s.customNpc } : { preset: s.npc };
 }
 
 /** Toggles an operation; the last selected one cannot be turned off (S8). */
@@ -61,7 +98,7 @@ export function toConfig(s: SetupState): GameConfig {
     case 'countdown':
       return { ...base, mode: 'countdown', perProblemSec: clamp(s.countdownSec, COUNTDOWN_MIN, COUNTDOWN_MAX) };
     case 'versus':
-      return { ...base, mode: 'versus', npc: { preset: s.npc } };
+      return { ...base, mode: 'versus', npc: npcConfig(s) };
   }
 }
 
@@ -84,6 +121,8 @@ export function cardTitle(c: GameConfig): string {
       ? `${c.durationSec / 60} min`
       : c.mode === 'countdown'
         ? `${c.perProblemSec} s`
-        : capitalise(c.npc.preset);
+        : c.npc.preset === 'custom'
+          ? en.customNpc.cardDetail(c.npc.accuracyPct, c.npc.skipPct, formatSec(c.npc.avgSec))
+          : capitalise(c.npc.preset);
   return `${en.modes[c.mode]} · ${detail} · ${opsLabel(c.ops)}`;
 }
