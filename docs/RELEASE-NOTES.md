@@ -62,6 +62,7 @@ A calm, fully offline math-facts game for one family's phones: a parent sets up 
 
 ### Known issues
 
+- **Not yet checked on a phone:** the airplane-mode run (device check 21) and the parent sign-off on this build are deferred to the first phone session (developer approved 2026-12-11). The APK passed the built-artifact permission check: no `INTERNET` or network-state permissions.
 - **iOS:** no build yet; every iOS device check is deferred until Apple enrollment completes.
 - **Leader pill corners:** the fix for occasional square corners on the Versus leader pill (#33) couldn't be reproduced on demand; watch for it in Versus.
 - **Screen readers:** no once-a-minute time announcement in Sprint and Versus yet (i3-03). Problems and feedback are announced.
