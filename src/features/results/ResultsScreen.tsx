@@ -6,7 +6,9 @@ import { startSession } from '@/features/play/startSession';
 import { useServices, type Services } from '@/features/services';
 import { useLoad } from '@/features/useLoad';
 import type { Game } from '@/db/types';
+import { buildHistogram, histogramSpec } from '@/engine/histogram';
 import { en } from '@/i18n/en';
+import { Histogram } from '@/ui/charts/Histogram';
 import { useTheme } from '@/theme/useTheme';
 import { formatScore } from '@/ui/game/problemText';
 import { Button } from '@/ui/primitives/Button';
@@ -23,6 +25,8 @@ export interface ResultsScreenProps {
   onDone: () => void;
   onBack: () => void;
   onPlayAgain: (cardId: number) => void;
+  /** Opens the fact map; the button shows only when given. */
+  onFactMap?: () => void;
 }
 
 /** Whether `game` is the profile's earliest completed game that ended below zero (explained once). */
@@ -42,20 +46,22 @@ export async function playAgain(services: Services, cardId: number): Promise<num
   return startSession(services, card, { appVersion: appVersion(), colorScheme: Appearance.getColorScheme() });
 }
 
-export function ResultsScreen({ game, fromHistory, onDone, onBack, onPlayAgain }: ResultsScreenProps) {
+export function ResultsScreen({ game, fromHistory, onDone, onBack, onPlayAgain, onFactMap }: ResultsScreenProps) {
   const { repos } = useServices();
   const t = useTheme();
   const largeText = useLargeText();
   const completed = game.status === 'completed' && game.score !== null;
   const { data } = useLoad(async () => {
     if (!completed) return null;
-    const [summary, slowest, misses, firstNegative] = await Promise.all([
+    const spec = histogramSpec(game.config.mode === 'countdown' ? { mode: 'countdown', perProblemSec: game.config.perProblemSec } : { mode: game.config.mode });
+    const [summary, slowest, misses, firstNegative, histRows] = await Promise.all([
       repos.queries.resultsSummary(game.id),
       repos.queries.slowest(game.id),
       repos.queries.misses(game.id),
       fromHistory ? Promise.resolve(false) : isFirstNegativeGame(repos, game),
+      repos.queries.timeHistogram(game.id, spec.binMs, spec.lastBin),
     ]);
-    return { counts: countsFrom(summary), slowest, misses, firstNegative };
+    return { counts: countsFrom(summary), slowest, misses, firstNegative, bins: buildHistogram(spec, histRows) };
   });
 
   const actions = fromHistory ? (
@@ -65,6 +71,7 @@ export function ResultsScreen({ game, fromHistory, onDone, onBack, onPlayAgain }
       {game.cardId !== null ? (
         <Button label={en.results.playAgain} variant="primary" onPress={() => onPlayAgain(game.cardId as number)} />
       ) : null}
+      {onFactMap ? <Button label={en.charts.factMap} variant="secondary" onPress={onFactMap} /> : null}
       <Button label={en.results.done} variant={game.cardId !== null ? 'secondary' : 'primary'} onPress={onDone} />
     </View>
   );
@@ -155,6 +162,11 @@ export function ResultsScreen({ game, fromHistory, onDone, onBack, onPlayAgain }
 
       {counts && counts.total > 0 ? (
         <>
+          {data ? (
+            <Card>
+              <Histogram bins={data.bins} />
+            </Card>
+          ) : null}
           <Card>
             <Text variant="strong" accessibilityRole="header">
               {en.results.slowest}
