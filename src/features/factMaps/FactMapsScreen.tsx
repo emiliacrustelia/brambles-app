@@ -59,6 +59,15 @@ export function FactMapsScreen({ profileId, initialOp = 'add', onBack }: FactMap
       ) : (
         <>
           {isEmptyMap(cells) ? <Text testID="fact-map-empty">{f.empty}</Text> : null}
+          <Text tone="textMuted" testID="fact-map-summary">
+            {f.mapSummary(
+              f.opNames[op],
+              cells.filter((c) => c.n > 0).length,
+              cells.filter((c) => c.status.kind === 'unreliable').length,
+            )}
+          </Text>
+          {/* Before the grid, so screen-reader and switch users reach the 48 pt list without passing 169 cells (§10.1). */}
+          <Button label={asList ? f.showMap : f.showList} variant="secondary" onPress={() => setAsList((v) => !v)} />
           {asList ? (
             <View testID="fact-map-list" accessibilityRole="list" style={{ gap: t.spacing.xs }}>
               {ordered.map((c) => (
@@ -83,19 +92,9 @@ export function FactMapsScreen({ profileId, initialOp = 'add', onBack }: FactMap
               ))}
             </View>
           ) : (
-            <View
-              accessible={false}
-              accessibilityLabel={f.mapSummary(
-                f.opNames[op],
-                cells.filter((c) => c.n > 0).length,
-                cells.filter((c) => c.status.kind === 'unreliable').length,
-              )}
-            >
-              <HeatMap op={op} cells={cells} selected={selected && selected.op === op ? selected : null} onSelect={onSelect} />
-            </View>
+            <HeatMap op={op} cells={cells} selected={selected && selected.op === op ? selected : null} onSelect={onSelect} />
           )}
           <HeatMapLegend op={op} />
-          <Button label={asList ? f.showMap : f.showList} variant="secondary" onPress={() => setAsList((v) => !v)} />
         </>
       )}
       <Button label={f.back} variant="quiet" onPress={onBack} />

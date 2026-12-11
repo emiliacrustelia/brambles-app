@@ -129,6 +129,17 @@ describe('FactMapsScreen', () => {
     expect(screen.getByText('7 × 8 = 56')).toBeTruthy();
   });
 
+  it('shows the map summary and puts Show as list before the first cell', async () => {
+    await seed();
+    await mount();
+    expect(screen.getByTestId('fact-map-summary')).toHaveTextContent(/fact map\. \d+ facts tried, \d+ often wrong\./);
+    const buttons = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel ?? '');
+    const toggle = buttons.indexOf('Show as list');
+    const firstCell = buttons.findIndex((l: string) => / times /.test(l));
+    expect(toggle).toBeGreaterThanOrEqual(0);
+    expect(firstCell).toBeGreaterThan(toggle);
+  });
+
   it('lists often wrong first, then slowest, then not tried', async () => {
     await seed();
     await mount();
