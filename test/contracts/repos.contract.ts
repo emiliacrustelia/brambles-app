@@ -429,6 +429,58 @@ export function describeRepoContract(name: string, makeHarness: () => Promise<Re
       });
     });
 
+    // ----------------------------------------------------------------------------- backup (C5 v2)
+
+    describe('backup read (C5 v2, §7.5)', () => {
+      it('reads an empty database as empty lists and no settings', async () => {
+        expect(await r.backup.readAll()).toEqual({ profiles: [], gameCards: [], games: [], attempts: [], settings: {} });
+      });
+
+      it('reads every row by id, the same shapes as the repositories, and only whitelisted settings', async () => {
+        const b = await newProfile('Ben');
+        const a = await newProfile('Ada');
+        await r.profiles.update(a.id, { sortOrder: -1 });
+        const card = await r.cards.upsert({ profileId: b.id, config: COUNTDOWN, configKey: COUNTDOWN_KEY });
+        const g1 = await newGame(b.id, { cardId: card.id, config: COUNTDOWN, configKey: COUNTDOWN_KEY });
+        await r.attempts.insert(g1.id, b.id, attemptRecord(2, { outcome: 'wrong', givenAnswer: 1, points: -1 }));
+        await r.attempts.insert(g1.id, b.id, attemptRecord(1));
+        await r.games.complete(g1.id, summary(2));
+        const g2 = await newGame(a.id);
+        await r.attempts.insert(g2.id, a.id, attemptRecord(1));
+        await r.settings.set('onboarding_done', true);
+        await r.settings.set('last_profile_id', a.id);
+        await r.settings.set('gate_failures', { misses: 2, lockouts: 1 });
+        await r.settings.set('gate_locked_until', 1_796_000_000_000);
+        await r.settings.set('restore_in_progress', true);
+
+        const rows = await r.backup.readAll();
+        // By id, not by sort_order: Ada sorts first in the profile list but has the higher id.
+        expect(rows.profiles).toEqual([await r.profiles.get(b.id), await r.profiles.get(a.id)]);
+        expect(rows.gameCards).toEqual([await r.cards.get(card.id)]);
+        expect(rows.games).toEqual([await r.games.get(g1.id), await r.games.get(g2.id)]);
+        // By id (insertion order), not by seq.
+        expect(rows.attempts.map((x) => [x.gameId, x.seq])).toEqual([
+          [g1.id, 2],
+          [g1.id, 1],
+          [g2.id, 1],
+        ]);
+        expect(rows.attempts).toEqual(
+          expect.arrayContaining([...(await r.attempts.listForGame(g1.id)), ...(await r.attempts.listForGame(g2.id))]),
+        );
+        // Gate state and the restore marker never go into a backup (§7.5 check 5).
+        expect(rows.settings).toEqual({ onboarding_done: true, last_profile_id: a.id });
+      });
+
+      it('runs after every write enqueued before it (§6.7)', async () => {
+        const p = await newProfile();
+        const g = await newGame(p.id);
+        const writes = [1, 2, 3].map((seq) => r.attempts.insert(g.id, p.id, attemptRecord(seq)));
+        const rows = await r.backup.readAll();
+        await Promise.all(writes);
+        expect(rows.attempts.map((x) => x.seq)).toEqual([1, 2, 3]);
+      });
+    });
+
     // ----------------------------------------------------------------------------- queries
 
     describe('queries (§7.3, §4.8)', () => {

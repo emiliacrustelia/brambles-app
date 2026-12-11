@@ -175,3 +175,57 @@ describe('profiles: parameters are bound, never concatenated', () => {
     expect(ok.ok && ok.profile.nickname).toBe(`a'); --`);
   });
 });
+
+describe('backup read (C5 v2, §7.5)', () => {
+  it('reads all tables inside one transaction and leaves none open', async () => {
+    const seen: string[] = [];
+    const { db, repos } = setup((d) => ({
+      ...d,
+      all: (sql, params) => {
+        seen.push(`outside:${sql.split(' FROM ')[1]?.split(/\s/)[0] ?? ''}`);
+        return d.all(sql, params);
+      },
+      transaction: (fn) =>
+        d.transaction((tx) =>
+          fn({
+            ...tx,
+            all: (sql, params) => {
+              seen.push(`tx:${sql.split(' FROM ')[1]?.split(/\s/)[0] ?? ''}`);
+              return tx.all(sql, params);
+            },
+          }),
+        ),
+    }));
+    await profileAndGame(repos);
+    seen.length = 0;
+    await repos.backup.readAll();
+    expect(seen).toEqual(['tx:profile', 'tx:game_card', 'tx:game', 'tx:attempt', 'tx:app_setting']);
+    expect(db.inTransaction).toBe(false);
+  });
+
+  it('treats an unparseable or wrongly typed whitelisted setting as absent', async () => {
+    const { db, repos } = setup();
+    db.prepare(`INSERT INTO app_setting (key, value) VALUES ('onboarding_done', '{not json'), ('last_profile_id', '"7"')`).run();
+    expect((await repos.backup.readAll()).settings).toEqual({});
+  });
+
+  it('a failing read rejects with a code and no row values, and does not block the queue', async () => {
+    const { db, repos } = setup((d) => ({
+      ...d,
+      transaction: (fn) =>
+        d.transaction((tx) =>
+          fn({
+            ...tx,
+            all: (sql, params) => (sql.includes('FROM attempt') ? Promise.reject(new Error('Maya 4242')) : tx.all(sql, params)),
+          }),
+        ),
+    }));
+    const { gameId } = await profileAndGame(repos);
+    const e = await repos.backup.readAll().catch((err: unknown) => err);
+    expect(e).toBeInstanceOf(AppError);
+    expect((e as AppError).code).toBe('DB_WRITE_FAILED');
+    expect(JSON.stringify(e)).not.toMatch(/Maya|4242/);
+    expect(db.inTransaction).toBe(false);
+    await expect(repos.games.abandon(gameId, 'user')).resolves.toBeUndefined();
+  });
+});

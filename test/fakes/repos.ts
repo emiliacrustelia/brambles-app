@@ -7,6 +7,8 @@
 import type {
   AppSettings,
   AttemptsRepo,
+  BackupRepo,
+  BackupRows,
   CardInput,
   CardsRepo,
   CompletedGame,
@@ -475,5 +477,36 @@ export function createInMemoryRepos(deps: { wallClock: WallClock }): InMemoryRep
     },
   };
 
-  return { profiles, cards, games, attempts, settings, queries, writeQueue, tables: t };
+  // ------------------------------------------------------------------------------- backup (C5 v2)
+
+  const backup: BackupRepo = {
+    readAll() {
+      return writeQueue.enqueue(async (): Promise<BackupRows> => {
+        const byId = <T extends { id: number }>(rows: T[]) => clone([...rows].sort((x, y) => x.id - y.id));
+        const read = (key: SettingKey): unknown => {
+          const raw = t.settings.get(key);
+          if (raw === undefined) return undefined;
+          try {
+            return JSON.parse(raw) as unknown;
+          } catch {
+            return undefined;
+          }
+        };
+        const onboarding = read('onboarding_done');
+        const lastProfile = read('last_profile_id');
+        return {
+          profiles: byId(t.profiles),
+          gameCards: byId(t.cards),
+          games: byId(t.games),
+          attempts: byId(t.attempts),
+          settings: {
+            ...(typeof onboarding === 'boolean' ? { onboarding_done: onboarding } : {}),
+            ...(typeof lastProfile === 'number' ? { last_profile_id: lastProfile } : {}),
+          },
+        };
+      });
+    },
+  };
+
+  return { profiles, cards, games, attempts, settings, queries, backup, writeQueue, tables: t };
 }
