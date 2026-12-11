@@ -261,9 +261,11 @@ export const en = {
     percent: (n: number) => `${n} %`,
     moreOf: (what: string) => `More ${what}`,
     lessOf: (what: string) => `Less ${what}`,
+    /** "Fewer skips": skips are countable. */
+    fewerOf: (what: string) => `Fewer ${what}`,
     slowest: (sec: string) => `Slowest: ${sec}`,
     description: (avg: string, accuracyPct: number, skipPct: number) =>
-      `Takes about ${avg}. Right about ${accuracyPct} % of the time. Skips about ${skipPct} %.`,
+      `Takes about ${avg}. Right about ${accuracyPct} % of the ones it tries. Skips about ${skipPct} %.`,
     /** Short note in card titles and history ("Versus · Custom 60 % right, 10 % skips, 4 s"). */
     cardDetail: (accuracyPct: number, skipPct: number, avg: string) =>
       `Custom ${accuracyPct} % right, ${skipPct} % skips, ${avg}`,

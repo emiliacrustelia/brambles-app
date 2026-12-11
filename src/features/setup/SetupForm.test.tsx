@@ -54,7 +54,7 @@ describe('setup form', () => {
     expect(screen.getByText(/10 seconds or more/)).toBeTruthy();
   });
 
-  it('Versus offers Easy, Medium, Hard with plain descriptions and and Custom', async () => {
+  it('Versus offers Easy, Medium, Hard with plain descriptions and Custom', async () => {
     await renderForm();
     await fireEvent.press(screen.getByLabelText('Versus'));
     expect(screen.getByText('Takes about 4 s. Right about 6 in 10. Sometimes skips.')).toBeTruthy();
@@ -68,9 +68,9 @@ describe('setup form', () => {
     await fireEvent.press(screen.getByLabelText('Versus'));
     await fireEvent.press(screen.getByLabelText('Custom'));
     expect(screen.getByText('Slowest: 16 s')).toBeTruthy();
-    expect(screen.getByText('Takes about 4 s. Right about 60 % of the time. Skips about 10 %.')).toBeTruthy();
+    expect(screen.getByText('Takes about 4 s. Right about 60 % of the ones it tries. Skips about 10 %.')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('More accuracy'));
-    await fireEvent.press(screen.getByLabelText('Less skips'));
+    await fireEvent.press(screen.getByLabelText('Fewer skips'));
     await fireEvent.press(screen.getByLabelText('Less time'));
     expect(screen.getByText('Slowest: 14 s')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Start now'));

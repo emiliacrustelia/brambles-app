@@ -148,7 +148,7 @@ export function SetupForm({ nickname, screenReaderOn, loadBest, onStart, onSave 
                   step={CUSTOM_PCT_STEP}
                   onChange={(v) => setS({ ...s, customNpc: { ...s.customNpc, skipPct: v } })}
                   valueLabel={en.customNpc.percent(s.customNpc.skipPct)}
-                  decreaseLabel={en.customNpc.lessOf(en.customNpc.skip.toLowerCase())}
+                  decreaseLabel={en.customNpc.fewerOf(en.customNpc.skip.toLowerCase())}
                   increaseLabel={en.customNpc.moreOf(en.customNpc.skip.toLowerCase())}
                 />
               </View>
