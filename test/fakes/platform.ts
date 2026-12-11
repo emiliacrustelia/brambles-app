@@ -13,6 +13,7 @@ import type {
   SoundAdapter,
   SoundClip,
 } from '@/platform/types';
+import { AppError } from '@/errors/codes';
 import { FakeClock, FakeWallClock } from './clock';
 
 export class FakeAppState implements AppStateAdapter {
@@ -88,6 +89,28 @@ export class FakeShare implements ShareAdapter {
   }
   async shareFile(uri: string, options: { mimeType: string; dialogTitle?: string }): Promise<void> {
     this.shared.push({ uri, ...options });
+  }
+
+  /** The fake cache `exports/` folder: file URI → contents. */
+  readonly files = new Map<string, string>();
+  /** Test control: the next `writeExportFile` rejects with EXPORT_WRITE_FAILED. */
+  failNextWrite = false;
+  async writeExportFile(fileName: string, contents: string): Promise<string> {
+    if (this.failNextWrite || fileName === '' || /[/\\]/.test(fileName)) {
+      this.failNextWrite = false;
+      throw new AppError('EXPORT_WRITE_FAILED');
+    }
+    const uri = `file:///cache/exports/${fileName}`;
+    this.files.set(uri, contents);
+    return uri;
+  }
+  async deleteExportFile(uri: string): Promise<void> {
+    this.files.delete(uri);
+  }
+  async sweepExports(): Promise<number> {
+    const n = this.files.size;
+    this.files.clear();
+    return n;
   }
 }
 

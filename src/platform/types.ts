@@ -58,6 +58,17 @@ export interface ShareAdapter {
   isAvailable(): Promise<boolean>;
   /** Resolves when the share sheet closes; the caller then deletes the file (A43). */
   shareFile(uri: string, options: { mimeType: string; dialogTitle?: string }): Promise<void>;
+  /**
+   * C8 v2: writes `contents` (UTF-8) to `<cache>/exports/<fileName>`, creating the folder, and
+   * resolves with the file URI for `shareFile`. Never the documents directory (A43). `fileName`
+   * is a plain name such as `mathfacts-attempts-2026-12-11.csv` (no path separators). Rejects
+   * with `AppError('EXPORT_WRITE_FAILED')` only; the contents are never logged (§6.13).
+   */
+  writeExportFile(fileName: string, contents: string): Promise<string>;
+  /** C8 v2: deletes one export file after the share sheet closes (A43). Idempotent: a missing file is fine. */
+  deleteExportFile(uri: string): Promise<void>;
+  /** C8 v2: launch sweep (A43): deletes every file left in `<cache>/exports/`; resolves with the count. Never throws. */
+  sweepExports(): Promise<number>;
 }
 
 /** A picked restore file (§7.5). Its name is never logged or stored (§6.13). */
