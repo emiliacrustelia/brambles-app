@@ -219,7 +219,7 @@ describe('results', () => {
     await showResults(id);
     await fireEvent.press(await screen.findByLabelText('Done'));
     expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: '/child/[profileId]', params: { profileId: String(profileId) } });
-    expect(screen.queryByLabelText('Fact map')).toBeNull();
+    expect(screen.getByLabelText('Fact map')).toBeTruthy();
 
     await fireEvent.press(screen.getByLabelText('Play again'));
     await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith(expect.objectContaining({ pathname: '/play/[gameId]' })));

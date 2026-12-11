@@ -1,5 +1,6 @@
 import { FakeWallClock } from '../../../test/fakes/clock';
 import { createInMemoryRepos } from '../../../test/fakes/repos';
+import { validateConfig } from '@/engine/config';
 import type { GameConfig } from '@/engine/game/types';
 import { saveCard, startCard } from './saveAndStart';
 import {
@@ -9,6 +10,8 @@ import {
   SPRINT_MAX,
   SPRINT_MIN,
   cardTitle,
+  describeCustomNpc,
+  slowestSec,
   setupConfigKey,
   stepCountdown,
   stepSprint,
@@ -111,5 +114,60 @@ describe('saving and starting cards', () => {
     const game = await repos.games.get(gameId);
     expect(game).toMatchObject({ status: 'in_progress', cardId: card.id, seed: 7, configKey: card.configKey, themeId: 'sunnySquares' });
     expect((await repos.cards.get(card.id))?.lastPlayedAt).not.toBeNull();
+  });
+});
+
+describe('custom opponent', () => {
+  const custom = (c: Partial<SetupState['customNpc']> = {}): SetupState => ({
+    ...DEFAULT_SETUP,
+    mode: 'versus',
+    npc: 'custom',
+    customNpc: { ...DEFAULT_SETUP.customNpc, ...c },
+  });
+
+  it('formats the config key as in section 2.6 (one decimal)', () => {
+    expect(setupConfigKey(custom({ accuracyPct: 90, skipPct: 20, avgSec: 2.5 }))).toMatch(
+      /^r\d+\|versus\|d=300\|npc=custom:acc=90,skip=20,avg=2\.5\|f=off\|ops=add\+sub\+mul\+div$/,
+    );
+    expect(setupConfigKey(custom({ avgSec: 10 }))).toContain('avg=10.0');
+    expect(setupConfigKey(custom({ avgSec: 1 }))).toContain('avg=1.0');
+  });
+
+  it('validates at every edge of the A12 grid', () => {
+    for (const accuracyPct of [0, 5, 95, 100])
+      for (const skipPct of [0, 5, 95, 100])
+        for (const avgSec of [1, 1.5, 9.5, 10])
+          expect(validateConfig(toConfig(custom({ accuracyPct, skipPct, avgSec }))).ok).toBe(true);
+  });
+
+  it('every step of every stepper is valid', () => {
+    for (let a = 0; a <= 100; a += 5) expect(validateConfig(toConfig(custom({ accuracyPct: a, skipPct: a }))).ok).toBe(true);
+    for (let a = 1; a <= 10; a += 0.5) expect(validateConfig(toConfig(custom({ avgSec: a }))).ok).toBe(true);
+  });
+
+  it('slowest is four times the average; the description is plain', () => {
+    expect(slowestSec(2.5)).toBe(10);
+    expect(describeCustomNpc({ accuracyPct: 60, skipPct: 10, avgSec: 2.5 })).toBe(
+      'Takes about 2.5 s. Right about 60 % of the ones it tries. Skips about 10 %.',
+    );
+  });
+
+  it('the card title carries the custom values', () => {
+    expect(cardTitle(toConfig(custom({ accuracyPct: 90, skipPct: 20, avgSec: 2.5 })))).toBe(
+      'Versus · Custom 90 % right, 20 % skips, 2.5 s · + − × ÷',
+    );
+  });
+
+  it('different values give different cards and records; identical values reuse the card', async () => {
+    const repos = createInMemoryRepos({ wallClock: new FakeWallClock() });
+    const created = await repos.profiles.create({ nickname: 'Maya', colour: 'sky', glyph: 'star' });
+    if (!created.ok) throw new Error('setup');
+    const profileId = created.profile.id;
+    const a = await saveCard(repos, profileId, toConfig(custom({ accuracyPct: 70 })));
+    const b = await saveCard(repos, profileId, toConfig(custom({ accuracyPct: 75 })));
+    const again = await saveCard(repos, profileId, toConfig(custom({ accuracyPct: 70 })));
+    expect(b.id).not.toBe(a.id);
+    expect(b.configKey).not.toBe(a.configKey);
+    expect(again.id).toBe(a.id);
   });
 });

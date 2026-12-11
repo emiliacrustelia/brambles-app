@@ -232,7 +232,7 @@ export const en = {
     twentyProblems: '20 problems',
     screenReaderHint: 'With a screen reader, 10 seconds or more is a good start.',
     opponent: 'Opponent',
-    opponentNames: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
+    opponentNames: { easy: 'Easy', medium: 'Medium', hard: 'Hard', custom: 'Custom' },
     opponentLines: {
       easy: 'Takes about 6 s. Right about 4 in 10. Skips often.',
       medium: 'Takes about 4 s. Right about 6 in 10. Sometimes skips.',
@@ -253,6 +253,87 @@ export const en = {
     version: 'App version',
     lock: 'Lock parent area',
     noChildren: 'No children yet.',
+  },
+  // Custom opponent (S18, A12): steppers, description and the note where a setup is described.
+  customNpc: {
+    accuracy: 'Accuracy',
+    skip: 'Skips',
+    average: 'Average time',
+    percent: (n: number) => `${n} %`,
+    moreOf: (what: string) => `More ${what}`,
+    lessOf: (what: string) => `Less ${what}`,
+    /** "Fewer skips": skips are countable. */
+    fewerOf: (what: string) => `Fewer ${what}`,
+    slowest: (sec: string) => `Slowest: ${sec}`,
+    description: (avg: string, accuracyPct: number, skipPct: number) =>
+      `Takes about ${avg}. Right about ${accuracyPct} % of the ones it tries. Skips about ${skipPct} %.`,
+    /** Short note in card titles and history ("Versus · Custom 60 % right, 10 % skips, 4 s"). */
+    cardDetail: (accuracyPct: number, skipPct: number, avg: string) =>
+      `Custom ${accuracyPct} % right, ${skipPct} % skips, ${avg}`,
+  },
+  charts: {
+    showTable: 'Show as table',
+    showChart: 'Show as chart',
+    legend: 'Key',
+    right: 'Right',
+    wrong: 'Wrong',
+    skipped: 'Skipped',
+    ranOut: 'Ran out',
+    iconRight: '✓',
+    iconWrong: '✕',
+    iconSkipped: '↷',
+    iconRanOut: '⏱',
+    // Time per problem (Results)
+    timeTitle: 'Time per problem',
+    timeRange: (fromMs: number, toMs: number | null) =>
+      toMs === null ? `${fromMs / 1000} s+` : `${fromMs / 1000}–${toMs / 1000} s`,
+    timeAxis: (fromMs: number, toMs: number | null) => (toMs === null ? `${fromMs / 1000}+` : `${fromMs / 1000}–${toMs / 1000}`),
+    timeAxisTitle: 'Seconds to answer',
+    timeColumn: 'Time',
+    timeSummary: (total: number, busiest: string | null, ranOut: number) =>
+      `Time per problem, ${plural(total, 'problem', 'problems')}.${busiest ? ` Most took ${busiest}.` : ''}${ranOut > 0 ? ` ${ranOut} ran out.` : ''}`,
+    timeBarLabel: (range: string, right: number, wrong: number, skipped: number) =>
+      `${range}: ${right} right, ${wrong} wrong, ${skipped} skipped`,
+    // Progress
+    pointsTitle: 'Points per game',
+    rangeLast10: 'Last 10',
+    rangeLast30: 'Last 30',
+    rangeAll: 'All',
+    rangeLabel: 'Games to show',
+    modePlural: { sprint: 'Sprints', countdown: 'Countdown games', versus: 'Versus games' },
+    pointsSummary: (windowText: string, n: number, first: number, last: number, best: number) =>
+      n === 1
+        ? `Points per game, ${windowText}: ${plural(first, 'point', 'points')}.`
+        : `Points per game, ${windowText}, from ${signed(first)} to ${signed(last)}, best ${signed(best)}.`,
+    windowText: (range: 'last10' | 'last30' | 'all', n: number, mode: string) =>
+      range === 'all' ? `all ${n} ${mode}` : `last ${n} ${mode}`,
+    bestLine: 'Best so far',
+    pointsLine: 'Points',
+    recordMarker: 'New record',
+    iconRecord: '★',
+    dashedBest: 'Dashed line: best so far',
+    bestMixed: 'Pick one setup to see the best-so-far line.',
+    setupFilter: 'Setup',
+    allSetups: 'All setups',
+    gameColumn: 'Game',
+    pointsColumn: 'Points',
+    bestColumn: 'Best so far',
+    noteColumn: 'Note',
+    gameNumber: (i: number) => `Game ${i}`,
+    outcomesTitle: 'Right, skipped and wrong per game',
+    outcomesSummary: (windowText: string, right: number, skipped: number, wrong: number) =>
+      `Right, skipped and wrong per game, ${windowText}. Latest game: ${right} right, ${skipped} skipped, ${wrong} wrong.`,
+    outcomeBarLabel: (i: number, right: number, skipped: number, wrong: number) =>
+      `Game ${i}: ${right} right, ${skipped} skipped, ${wrong} wrong`,
+    lifetimeTitle: 'All games so far',
+    lifetimeSummary: (right: number, skipped: number, wrong: number) =>
+      `${right} right, ${skipped} skipped, ${wrong} wrong`,
+    versusTitle: 'Versus results',
+    versusWins: 'Won',
+    versusLosses: 'Computer got more',
+    versusTies: 'Ties',
+    versusLast50: 'Counts cover the latest 50 games.',
+    factMap: 'Fact map',
   },
   backup: {
     title: 'Data',

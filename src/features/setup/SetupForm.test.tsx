@@ -54,12 +54,39 @@ describe('setup form', () => {
     expect(screen.getByText(/10 seconds or more/)).toBeTruthy();
   });
 
-  it('Versus offers Easy, Medium, Hard with plain descriptions and no Custom', async () => {
+  it('Versus offers Easy, Medium, Hard with plain descriptions and Custom', async () => {
     await renderForm();
     await fireEvent.press(screen.getByLabelText('Versus'));
     expect(screen.getByText('Takes about 4 s. Right about 6 in 10. Sometimes skips.')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Hard'));
     expect(screen.getByText(/Rarely skips/)).toBeTruthy();
-    expect(screen.queryByLabelText('Custom')).toBeNull();
+    expect(screen.getByLabelText('Custom')).toBeTruthy();
+  });
+
+  it('Custom shows three steppers, the slowest line and hands back exactly those values', async () => {
+    const { onStart } = await renderForm();
+    await fireEvent.press(screen.getByLabelText('Versus'));
+    await fireEvent.press(screen.getByLabelText('Custom'));
+    expect(screen.getByText('Slowest: 16 s')).toBeTruthy();
+    expect(screen.getByText('Takes about 4 s. Right about 60 % of the ones it tries. Skips about 10 %.')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('More accuracy'));
+    await fireEvent.press(screen.getByLabelText('Fewer skips'));
+    await fireEvent.press(screen.getByLabelText('Less time'));
+    expect(screen.getByText('Slowest: 14 s')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Start now'));
+    expect(onStart).toHaveBeenCalledWith({
+      mode: 'versus',
+      npc: { preset: 'custom', accuracyPct: 65, skipPct: 5, avgSec: 3.5 },
+      ops: ['add', 'sub', 'mul', 'div'],
+      focus: 'off',
+    });
+  });
+
+  it('the steppers stop at the ends of the range', async () => {
+    await renderForm();
+    await fireEvent.press(screen.getByLabelText('Versus'));
+    await fireEvent.press(screen.getByLabelText('Custom'));
+    for (let i = 0; i < 25; i++) await fireEvent.press(screen.getByLabelText('More accuracy'));
+    expect(screen.getByText('100 %')).toBeTruthy();
   });
 });
