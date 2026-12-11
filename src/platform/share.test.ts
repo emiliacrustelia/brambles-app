@@ -4,6 +4,7 @@ import { shareAdapter } from './share';
 
 const mockFs = new Map<string, string>();
 const mockDirs = new Set<string>();
+let mockFailWrite = false;
 
 jest.mock('expo-sharing', () => ({
   isAvailableAsync: jest.fn(async () => true),
@@ -23,6 +24,7 @@ jest.mock('expo-file-system', () => {
       mockFs.set(this.uri, '');
     }
     async write(c: string) {
+      if (mockFailWrite) throw new Error('disk full');
       mockFs.set(this.uri, c);
     }
     delete() {
@@ -53,6 +55,7 @@ jest.mock('expo-file-system', () => {
 beforeEach(() => {
   mockFs.clear();
   mockDirs.clear();
+  mockFailWrite = false;
 });
 
 describe('shareAdapter', () => {
@@ -83,5 +86,22 @@ describe('shareAdapter', () => {
     expect(await shareAdapter.sweepExports()).toBe(2);
     expect(mockFs.size).toBe(0);
     expect(await shareAdapter.sweepExports()).toBe(0);
+  });
+
+  it('deletes a partial file when the write fails (A43)', async () => {
+    mockFailWrite = true;
+    await expect(shareAdapter.writeExportFile('mathfacts-backup-2026-12-11.json', '{}')).rejects.toMatchObject({
+      code: 'EXPORT_WRITE_FAILED',
+    });
+    expect([...mockFs.keys()]).toEqual([]);
+  });
+
+  it('never deletes a file outside the exports folder', async () => {
+    mockFs.set('file:///documents/keep.json', 'x');
+    mockFs.set('file:///cache/other/keep.json', 'x');
+    await shareAdapter.deleteExportFile('file:///documents/keep.json');
+    await shareAdapter.deleteExportFile('file:///cache/other/keep.json');
+    await shareAdapter.deleteExportFile('file:///cache/exports-evil/keep.json');
+    expect(mockFs.size).toBe(2);
   });
 });

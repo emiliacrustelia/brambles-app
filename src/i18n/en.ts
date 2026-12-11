@@ -260,7 +260,7 @@ export const en = {
     notice: 'The backup file includes every child, game and answer. Once you share it, the file leaves this app and the app cannot take it back.',
     confirmHint: 'Solve the challenge to continue.',
     working: 'Preparing the backup…',
-    done: 'Backup shared. The temporary copy in this app has been deleted.',
+    done: 'The share sheet has closed. The temporary copy in this app has been deleted.',
     failed: 'The backup could not be made. Nothing was shared.',
     shareTitle: 'Math Facts backup',
     back: 'Back',

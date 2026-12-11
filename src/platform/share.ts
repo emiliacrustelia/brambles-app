@@ -24,19 +24,28 @@ export const shareAdapter: ShareAdapter = {
 
   async writeExportFile(fileName, contents) {
     if (!PLAIN_NAME.test(fileName) || fileName.includes('..')) throw new AppError('EXPORT_WRITE_FAILED');
+    let file: File | undefined;
     try {
       const dir = exportDir();
       dir.create({ idempotent: true, intermediates: true });
-      const file = new File(dir, fileName);
+      file = new File(dir, fileName);
       file.create({ overwrite: true });
       await file.write(contents);
       return file.uri;
     } catch {
+      // A43: never leave a partial copy of the child's data behind.
+      try {
+        if (file?.exists) file.delete();
+      } catch {
+        // The launch sweep removes it.
+      }
       throw new AppError('EXPORT_WRITE_FAILED');
     }
   },
 
   async deleteExportFile(uri) {
+    // Only ever deletes inside <cache>/exports/; any other URI is ignored.
+    if (!uri.startsWith(`${exportDir().uri.replace(/\/+$/, '')}/`)) return;
     try {
       const file = new File(uri);
       if (file.exists) file.delete();
