@@ -16,7 +16,8 @@ const factory = (t: Theme) =>
     row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: t.spacing.sm },
     shape: {
       minWidth: t.layout.minTapTarget * 3,
-      height: 68,
+      // Tall enough for the answer digits at this theme's size, plus room to breathe.
+      height: Math.round(t.typography.sizes.answerDigit * t.typography.lineHeight.body) + t.spacing.lg,
       paddingHorizontal: t.spacing.lg,
       flexDirection: 'row',
       alignItems: 'center',
@@ -31,8 +32,8 @@ const factory = (t: Theme) =>
     },
     right: { borderColor: t.colors.status.correct },
     wrong: { borderColor: t.colors.status.wrong, borderStyle: 'dashed' },
-    caret: { width: 2, height: 36, marginLeft: t.spacing.xs, backgroundColor: t.colors.accent },
-    mark: { width: 32, alignItems: 'center' },
+    caret: { width: t.borderWidths.outline, height: t.typography.sizes.answerDigit, marginLeft: t.spacing.xs, backgroundColor: t.colors.accent },
+    mark: { width: t.spacing.xxl, alignItems: 'center' },
   });
 
 function Mark({ state }: Pick<AnswerSlotProps, 'state'>) {

@@ -6,6 +6,7 @@ import Svg, { Ellipse } from 'react-native-svg';
 import { useTheme } from '@/theme/useTheme';
 import type { CountdownProgressProps } from '../types';
 
+// Drawing units of the viewBox (the SVG scales to the screen width), as in StarPath.
 const CELL = 24;
 
 export function PebblePath({ current, total, accessibilityLabel }: CountdownProgressProps) {

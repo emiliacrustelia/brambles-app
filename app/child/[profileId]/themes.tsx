@@ -2,7 +2,8 @@
 // this screen at once. Also reachable from profile edit.
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Appearance } from 'react-native';
+import { useColorScheme } from 'react-native';
+import { log } from '@/platform/log';
 import { Screen } from '@/ui/primitives/Screen';
 import { useServices } from '@/features/services';
 import { ThemePicker } from '@/features/themes/ThemePicker';
@@ -20,16 +21,26 @@ export default function ThemePickerScreen() {
   const id = parseId(profileId);
   const services = useServices();
   const { data: profile, loading } = useLoad(async () => (id === null ? null : services.repos.profiles.get(id)));
+  const scheme = useColorScheme();
   const [local, setLocal] = useState<{ themePref: ThemePref; lightTheme: LightThemeId } | null>(null);
+  const [saving, setSaving] = useState(false);
 
   if (id === null) return <Redirect href="/" />;
   if (loading) return <Screen plain>{null}</Screen>;
   if (profile === null) return <Redirect href="/" />;
 
   const current = local ?? { themePref: profile.themePref, lightTheme: profile.lightTheme };
+  // One save at a time; a failure is logged by code only and the screen keeps what it showed.
   const choose = async (choice: ThemeChoice) => {
-    const next = await saveThemeChoice(services, { id, ...current }, choice, Appearance.getColorScheme());
-    setLocal(next);
+    if (saving) return;
+    setSaving(true);
+    try {
+      const result = await saveThemeChoice(services, { id, soundOn: profile.soundOn, ...current }, choice, scheme);
+      if (result.ok) setLocal({ themePref: result.themePref, lightTheme: result.lightTheme });
+      else log('warn', result.code);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -37,7 +48,8 @@ export default function ThemePickerScreen() {
       <ThemePicker
         pref={current.themePref}
         lightTheme={current.lightTheme}
-        colorScheme={Appearance.getColorScheme()}
+        colorScheme={scheme}
+        busy={saving}
         onPick={(pref) => void choose({ kind: 'pref', pref })}
         onPickLight={(light) => void choose({ kind: 'light', light })}
         onBack={() => router.back()}

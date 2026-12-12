@@ -36,7 +36,7 @@ const factory = (t: Theme) =>
     row: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm },
     mark: {
       minWidth: t.layout.minTapTarget - 16,
-      height: 36,
+      height: t.layout.minTapTarget - t.spacing.md,
       paddingHorizontal: t.spacing.sm,
       alignItems: 'center',
       justifyContent: 'center',
@@ -52,6 +52,8 @@ const factory = (t: Theme) =>
     engraved: { color: t.colors.textMuted, textShadowColor: t.colors.raised, textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 0 },
   });
 
+// The tick's own drawing box: path coordinates, its length for the dash, and the box size.
+const TICK_BOX = 22;
 const CHECK = 'M4 11 L9 16 L18 5';
 const CHECK_LENGTH = 24;
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -98,7 +100,7 @@ function Feedback({ kind, outcome, correctAnswer, givenAnswer }: AnswerFeedbackP
       testID="answer-feedback"
     >
       {tick ? (
-        <Svg width={22} height={22} viewBox="0 0 22 22" importantForAccessibility="no-hide-descendants">
+        <Svg width={TICK_BOX} height={TICK_BOX} viewBox={`0 0 ${TICK_BOX} ${TICK_BOX}`} importantForAccessibility="no-hide-descendants">
           <AnimatedPath
             testID="pencil-tick"
             d={CHECK}

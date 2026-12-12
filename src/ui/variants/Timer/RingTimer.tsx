@@ -13,33 +13,35 @@ import type { TimerProps } from '../types';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-const SIZE = 56;
-const VIEW = 56;
+/** The ring is a little larger than the minimum tap target so the stroke has room. */
+const ringSize = (t: Theme) => t.layout.minTapTarget + t.spacing.sm;
 
 const factory = (t: Theme) =>
   StyleSheet.create({
-    box: { width: SIZE, height: SIZE, minWidth: t.layout.minTapTarget, minHeight: t.layout.minTapTarget, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
-    // A small bar in the middle of the ring: the pause glyph, so the ring reads as a control.
-    glyph: { position: 'absolute', flexDirection: 'row', gap: 4 },
-    bar: { width: 4, height: 14, borderRadius: 2, backgroundColor: t.colors.textMuted },
+    box: { width: ringSize(t), height: ringSize(t), alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
+    // Two small bars in the middle of the ring: the pause glyph, so the ring reads as a control.
+    glyph: { position: 'absolute', flexDirection: 'row', gap: t.spacing.xs },
+    bar: { width: t.spacing.xs, height: t.spacing.lg, borderRadius: t.spacing.xxs, backgroundColor: t.colors.textMuted },
   });
 
 export function RingTimer({ progress, onPausePress, accessibilityLabel }: TimerProps) {
   const s = useThemedStyles(factory);
-  const { colors, borderWidths } = useTheme();
+  const theme = useTheme();
+  const { colors, borderWidths } = theme;
+  const size = ringSize(theme);
   const stroke = borderWidths.outline + 2;
-  const r = (VIEW - stroke) / 2;
+  const r = (size - stroke) / 2;
   const circumference = 2 * Math.PI * r;
   const animatedProps = useAnimatedProps(() => ({ strokeDashoffset: circumference * (1 - progress.get()) }));
 
   const drawing = (
     <>
-      <Svg width={SIZE} height={SIZE} viewBox={`0 0 ${VIEW} ${VIEW}`} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        <Circle cx={VIEW / 2} cy={VIEW / 2} r={r} stroke={colors.sunken} strokeWidth={stroke} fill="none" />
+      <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.sunken} strokeWidth={stroke} fill="none" />
         <AnimatedCircle
           testID="ring-arc"
-          cx={VIEW / 2}
-          cy={VIEW / 2}
+          cx={size / 2}
+          cy={size / 2}
           r={r}
           stroke={colors.progressFill}
           strokeWidth={stroke}
@@ -48,7 +50,7 @@ export function RingTimer({ progress, onPausePress, accessibilityLabel }: TimerP
           strokeDasharray={`${circumference} ${circumference}`}
           animatedProps={animatedProps}
           rotation={-90}
-          origin={`${VIEW / 2}, ${VIEW / 2}`}
+          origin={`${size / 2}, ${size / 2}`}
         />
       </Svg>
       {onPausePress ? (
@@ -72,7 +74,7 @@ export function RingTimer({ progress, onPausePress, accessibilityLabel }: TimerP
       style={s.box}
       accessibilityRole="button"
       accessibilityLabel={en.play.pause}
-      accessibilityHint={accessibilityLabel}
+      accessibilityHint={en.themePicker.ringHint(accessibilityLabel)}
       onPress={onPausePress}
       testID="ring-timer"
     >

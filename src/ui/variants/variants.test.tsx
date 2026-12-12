@@ -28,22 +28,44 @@ function TimerCase() {
   return <Timer totalMs={1000} remainingMs={500} running progress={progress} accessibilityLabel="1 second left" />;
 }
 
+// The testID each theme's own implementation carries, so a theme rendering another theme's
+// component (a leftover placeholder) fails here.
+const TIMER_ID = { bar: 'bar-timer', pebbles: 'pebble-timer', ring: 'ring-timer' } as const;
+const SLOT_ID = { digitSquares: 'answer-slot', stoneSlot: 'stone-slot', pill: 'pill-slot' } as const;
+const PROGRESS_ID = { starPath: 'star-path', pebblePath: 'pebble-path', counter: 'counter-progress' } as const;
+const KEY_ID = { chunkyRounded: 'key-7', square: 'key-face-7', pebble: 'key-face-7', circle: 'key-face-7' } as const;
+
 describe.each(themeOrder)('every variant component renders for %s', (id) => {
-  const cases: [string, () => ReactNode][] = [
-    ['AnswerSlot', () => <AnswerSlot entry="12" state="idle" />],
-    ['Timer', () => <TimerCase />],
-    ['Key', () => <Key kind="digit" digit={7} index={6} onPress={jest.fn()} accessibilityLabel="7" />],
-    ['Keypad', () => <Keypad onDigit={jest.fn()} onBackspace={jest.fn()} onSubmit={jest.fn()} submitDisabled />],
-    ['CountdownProgress', () => <CountdownProgress current={8} total={20} accessibilityLabel="Problem 8 of 20" />],
-    ['HeatMapCell', () => <HeatMapCell status={{ kind: 'notTried', n: 0 }} op="mul" row={2} col={3} size={24} accessibilityLabel="2 times 3" />],
-    ['AnswerFeedback', () => <AnswerFeedback outcome="wrong" points={-1} correctAnswer={56} givenAnswer={54} />],
-    ['ScreenBackground', () => <ScreenBackground />],
-    ['Decorations', () => <Decorations />],
-    ['OpponentBadge', () => <OpponentBadge context="scoreboard" />],
+  const v = themes[id].variants;
+  const cases: [string, () => ReactNode, string | null][] = [
+    ['AnswerSlot', () => <AnswerSlot entry="12" state="idle" />, SLOT_ID[v.answerSlot]],
+    ['Timer', () => <TimerCase />, TIMER_ID[v.timerStyle]],
+    ['Key', () => <Key kind="digit" digit={7} index={6} onPress={jest.fn()} accessibilityLabel="7" />, KEY_ID[v.keyShape]],
+    ['Keypad', () => <Keypad onDigit={jest.fn()} onBackspace={jest.fn()} onSubmit={jest.fn()} submitDisabled />, 'keypad'],
+    ['CountdownProgress', () => <CountdownProgress current={8} total={20} accessibilityLabel="Problem 8 of 20" />, PROGRESS_ID[v.progressStyle]],
+    ['HeatMapCell', () => <HeatMapCell status={{ kind: 'notTried', n: 0 }} op="mul" row={2} col={3} size={24} accessibilityLabel="2 times 3" />, null],
+    ['AnswerFeedback', () => <AnswerFeedback outcome="wrong" points={-1} correctAnswer={56} givenAnswer={54} />, 'answer-feedback'],
+    ['ScreenBackground', () => <ScreenBackground />, null],
+    ['Decorations', () => <Decorations />, v.decoration === 'doodles' ? 'doodles' : null],
+    ['OpponentBadge', () => <OpponentBadge context="scoreboard" />, 'opponent-badge'],
   ];
-  it.each(cases)('%s', async (_name, make) => {
+  it.each(cases)('%s', async (_name, make, testId) => {
     await render(<As id={id}>{make()}</As>);
-    expect(screen.toJSON()).not.toBeUndefined();
+    if (testId === null && _name === 'Decorations') {
+      expect(screen.toJSON()).toBeNull();
+      return;
+    }
+    expect(screen.toJSON()).not.toBeNull();
+    if (testId !== null) expect(screen.getByTestId(testId, { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('the opponent badge carries this theme\'s opponent name', async () => {
+    await render(
+      <As id={id}>
+        <OpponentBadge context="scoreboard" />
+      </As>,
+    );
+    expect(screen.getByLabelText(v.opponent.name)).toBeTruthy();
   });
 });
 

@@ -95,4 +95,29 @@ describe('ThemeProvider', () => {
     );
     expect(screen.getByTestId('id').props.children).toBe('squaredPaper');
   });
+
+  it('lockTheme keeps one identity, so a later lock can only freeze the theme on screen (A35)', async () => {
+    const scheme = jest.mocked(useColorScheme as never as jest.Mock);
+    scheme.mockReturnValue('light');
+    const seen: (() => void)[] = [];
+    function Capture() {
+      const { lockTheme } = useThemeControls();
+      seen.push(lockTheme);
+      return null;
+    }
+    const tree = () => (
+      <ThemeProvider pref="auto" lightTheme="cairn">
+        <Capture />
+        <Probe />
+      </ThemeProvider>
+    );
+    const view = await render(tree());
+    scheme.mockReturnValue('dark');
+    await view.rerender(tree());
+    expect(screen.getByTestId('id').props.children).toBe('lanternHour');
+    expect(new Set(seen).size).toBe(1);
+    await act(async () => screen.getByTestId('lock').props.onPress());
+    expect(screen.getByTestId('id').props.children).toBe('lanternHour');
+    expect(screen.getByTestId('locked').props.children).toBe('true');
+  });
 });

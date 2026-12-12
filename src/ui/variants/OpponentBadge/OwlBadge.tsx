@@ -13,7 +13,7 @@ const factory = (t: Theme) => StyleSheet.create({ row: { flexDirection: 'row', a
 export function OwlBadge({ context }: OpponentBadgeProps) {
   const theme = useTheme();
   const s = useThemedStyles(factory);
-  const size = context === 'results' ? 40 : 24;
+  const size = context === 'results' ? theme.layout.minTapTarget - theme.spacing.sm : theme.spacing.xl;
   const { colors } = theme;
   return (
     <View style={s.row} accessible accessibilityLabel={theme.variants.opponent.name} testID="opponent-badge">

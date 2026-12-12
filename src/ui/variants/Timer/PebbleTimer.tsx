@@ -18,7 +18,7 @@ export function pebbleCount(totalMs: number): number {
 
 const factory = (t: Theme) =>
   StyleSheet.create({
-    row: { flexDirection: 'row', gap: t.spacing.xs, height: 22, alignItems: 'stretch' },
+    row: { flexDirection: 'row', gap: t.spacing.xs, height: t.spacing.xl, alignItems: 'stretch' },
     cell: { flex: 1, borderRadius: t.radii.pill },
     hollow: {
       ...StyleSheet.absoluteFill,

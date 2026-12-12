@@ -110,7 +110,11 @@ describe('timers', () => {
       </As>,
     );
     const arc = screen.getByTestId('ring-arc', { includeHiddenElements: true });
-    expect(Number(arc.props.strokeDashoffset)).toBeGreaterThan(0);
+    // strokeDashoffset is circumference x (1 - progress), with r from the ring's own geometry.
+    const theme = themes.lanternHour;
+    const size = theme.layout.minTapTarget + theme.spacing.sm;
+    const r = (size - (theme.borderWidths.outline + 2)) / 2;
+    expect(Number(arc.props.strokeDashoffset)).toBeCloseTo(2 * Math.PI * r * (1 - 0.25), 6);
     expect(arc.props).not.toHaveProperty('width');
     await fireEvent.press(screen.getByRole('button', { name: 'Pause' }));
     expect(onPause).toHaveBeenCalledTimes(1);

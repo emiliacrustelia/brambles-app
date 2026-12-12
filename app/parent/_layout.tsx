@@ -27,7 +27,12 @@ export default function ParentLayout() {
   const [, recheck] = useState(0);
   const unlocked = appStore.getState().isUnlocked();
 
-  // Leaving parent/* locks.
+  // Leaving parent/* locks, including a push into the child area (the theme picker): Back from
+  // there then lands on the gate, not on an unlocked parent screen (A15).
+  const inParent = pathname === '/parent' || pathname.startsWith('/parent/');
+  useEffect(() => {
+    if (!inParent) appStore.getState().lock();
+  }, [inParent, appStore]);
   useEffect(() => {
     return () => appStore.getState().lock();
   }, [appStore]);
@@ -53,7 +58,7 @@ export default function ParentLayout() {
     return () => clearTimeout(id);
   }, [until, appStore, wallClock]);
 
-  if (!unlocked) {
+  if (!unlocked && inParent) {
     return <Redirect href={{ pathname: '/gate', params: { returnTo: pathname } }} />;
   }
   return (

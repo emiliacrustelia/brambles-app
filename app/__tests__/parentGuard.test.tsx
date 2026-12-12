@@ -6,13 +6,14 @@ import { createServices, ServicesProvider, type Services } from '@/features/serv
 import { bindGateToAppState } from '@/state/appStore';
 import ParentLayout from '../parent/_layout';
 
+let mockPathname = '/parent/settings';
 jest.mock('expo-router', () => {
   const { Text } = jest.requireActual('react-native');
   const { useEffect } = jest.requireActual('react');
   return {
     Redirect: ({ href }: { href: unknown }) => <Text testID="redirect">{JSON.stringify(href)}</Text>,
     Stack: () => <Text testID="children">parent children</Text>,
-    usePathname: () => '/parent/settings',
+    usePathname: () => mockPathname,
     useFocusEffect: (cb: () => void | (() => void)) => useEffect(cb, [cb]),
   };
 });
@@ -28,6 +29,7 @@ const renderLayout = () =>
   );
 
 beforeEach(() => {
+  mockPathname = '/parent/settings';
   jest.useFakeTimers();
   wallClock = new FakeWallClock();
   wallClock.set(10_000_000);
@@ -78,5 +80,32 @@ describe('parent route guard (A15, A39)', () => {
     unbind();
     expect(screen.getByTestId('redirect')).toBeTruthy();
     expect(screen.queryByTestId('children')).toBeNull();
+  });
+
+  it('leaving /parent for the child area locks, so Back lands on the gate (theme picker)', async () => {
+    mockPathname = '/parent/profiles/1';
+    await services.appStore.getState().unlockGate();
+    const view = await renderLayout();
+    expect(screen.getByTestId('children')).toBeTruthy();
+    // Edit -> Change look pushes the picker.
+    mockPathname = '/child/1/themes';
+    await view.rerender(
+      <ServicesProvider services={services}>
+        <ParentLayout />
+      </ServicesProvider>,
+    );
+    expect(services.appStore.getState().isUnlocked()).toBe(false);
+    expect(screen.queryByTestId('redirect')).toBeNull();
+    // Back from the picker.
+    mockPathname = '/parent/profiles/1';
+    await view.rerender(
+      <ServicesProvider services={services}>
+        <ParentLayout />
+      </ServicesProvider>,
+    );
+    expect(JSON.parse(screen.getByTestId('redirect').props.children)).toEqual({
+      pathname: '/gate',
+      params: { returnTo: '/parent/profiles/1' },
+    });
   });
 });

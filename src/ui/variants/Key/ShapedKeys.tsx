@@ -10,6 +10,10 @@ import { Text } from '@/ui/primitives/Text';
 import { boxShadowSupported, shadowStyle } from '@/ui/primitives/shadow';
 import type { KeyProps } from '../types';
 
+// Same dimming as the Sunny Squares key, so a disabled key reads alike in every theme.
+const DISABLED_OPACITY = 0.55;
+const SUBMIT_DISABLED_OPACITY = 0.8;
+
 const factory = (t: Theme) => {
   const height = Math.max(t.layout.keyHeight, t.layout.minTapTarget);
   return StyleSheet.create({
@@ -26,9 +30,9 @@ const factory = (t: Theme) => {
     full: { alignSelf: 'stretch' },
     circle: { width: height, height, borderRadius: height / 2 },
     submit: { backgroundColor: t.colors.accent },
-    pressed: { borderWidth: t.borderWidths.control + t.borderWidths.hairline, transform: [{ translateY: 2 }] },
-    disabled: { borderStyle: 'dashed', opacity: 0.55 },
-    submitDisabled: { opacity: 0.8 },
+    pressed: { borderWidth: t.borderWidths.control + t.borderWidths.hairline, transform: [{ translateY: t.spacing.xxs }] },
+    disabled: { borderStyle: 'dashed', opacity: DISABLED_OPACITY },
+    submitDisabled: { opacity: SUBMIT_DISABLED_OPACITY },
   });
 };
 
