@@ -1,4 +1,4 @@
-// Add / edit a child (§8.2): nickname, 8 colours, 8 shapes, haptics. Validation errors come from
+// Add / edit a child (§8.2): nickname, 8 colours, 8 shapes, haptics, sound (off by default, S20). Validation errors come from
 // the repository result (empty, too long, unusable characters, duplicate, limit), after the shared
 // nickname validator has run here too so the message shows before saving.
 import { useState } from 'react';
@@ -25,6 +25,7 @@ export interface ProfileFormValues {
   colour: string;
   glyph: string;
   hapticsOn: boolean;
+  soundOn: boolean;
 }
 
 export interface ProfileFormProps {
@@ -41,6 +42,7 @@ export function ProfileForm({ initial, onSubmit, onDone, onCancel }: ProfileForm
   const [colour, setColour] = useState(initial?.colour ?? COLOUR_KEYS[0]);
   const [glyph, setGlyph] = useState(initial?.glyph ?? GLYPH_KEYS[0]);
   const [hapticsOn, setHapticsOn] = useState(initial?.hapticsOn ?? true);
+  const [soundOn, setSoundOn] = useState(initial?.soundOn ?? false);
   const [error, setError] = useState<ProfileWriteError | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -53,7 +55,7 @@ export function ProfileForm({ initial, onSubmit, onDone, onCancel }: ProfileForm
     }
     setSaving(true);
     try {
-      const result = await onSubmit({ nickname: check.value, colour, glyph, hapticsOn });
+      const result = await onSubmit({ nickname: check.value, colour, glyph, hapticsOn, soundOn });
       if (result.ok) onDone(result.profile);
       else setError(result.reason);
     } finally {
@@ -132,6 +134,7 @@ export function ProfileForm({ initial, onSubmit, onDone, onCancel }: ProfileForm
       </View>
 
       <Toggle label={en.profileForm.haptics} value={hapticsOn} onValueChange={setHapticsOn} />
+      <Toggle label={en.profileForm.sound} value={soundOn} onValueChange={setSoundOn} />
 
       <Button label={en.profileForm.save} variant="primary" onPress={() => void save()} disabled={saving} />
       <Button label={en.profileForm.cancel} variant="quiet" onPress={onCancel} />

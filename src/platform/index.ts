@@ -9,7 +9,7 @@ import { frameRateAdapter } from './frameRate';
 import { hapticsAdapter } from './haptics';
 import { keepAwakeAdapter } from './keepAwake';
 import { shareAdapter } from './share';
-import { silentSoundAdapter } from './sound';
+import { soundAdapter } from './sound';
 import type { PlatformAdapters } from './types';
 import { systemWallClock } from './wallClock';
 
@@ -25,7 +25,7 @@ export const playPlatform: PlayPlatform = {
   haptics: hapticsAdapter,
   keepAwake: keepAwakeAdapter,
   frameRate: frameRateAdapter,
-  sound: silentSoundAdapter,
+  sound: soundAdapter,
   share: shareAdapter,
   diagnostics: noopDiagnosticsReader,
 };

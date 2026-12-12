@@ -1,5 +1,6 @@
-// Parent settings (§8.2): haptics per child, app version, Lock. Sound arrives with Increment 3.
+// Parent settings (§8.2): haptics and sound per child, app version, Lock.
 import { router } from 'expo-router';
+import { Fragment } from 'react';
 import { useServices } from '@/features/services';
 import { appVersion } from '@/features/appVersion';
 import { useLoad } from '@/features/useLoad';
@@ -20,15 +21,24 @@ export default function ParentSettings() {
       </Text>
       {profiles?.length === 0 ? <Text tone="textMuted">{en.settings.noChildren}</Text> : null}
       {profiles?.map((p) => (
-        <Toggle
-          key={p.id}
-          label={en.settings.haptics(p.nickname)}
-          value={p.hapticsOn}
-          onValueChange={async (on) => {
-            await repos.profiles.update(p.id, { hapticsOn: on });
-            reload();
-          }}
-        />
+        <Fragment key={p.id}>
+          <Toggle
+            label={en.settings.haptics(p.nickname)}
+            value={p.hapticsOn}
+            onValueChange={async (on) => {
+              await repos.profiles.update(p.id, { hapticsOn: on });
+              reload();
+            }}
+          />
+          <Toggle
+            label={en.settings.sound(p.nickname)}
+            value={p.soundOn}
+            onValueChange={async (on) => {
+              await repos.profiles.update(p.id, { soundOn: on });
+              reload();
+            }}
+          />
+        </Fragment>
       ))}
       <Text tone="textMuted">{`${en.settings.version}: ${appVersion()}`}</Text>
       <Button

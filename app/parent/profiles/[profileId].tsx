@@ -26,6 +26,7 @@ export default function EditProfile() {
             colour: v.colour,
             glyph: v.glyph,
             hapticsOn: v.hapticsOn,
+            soundOn: v.soundOn,
           })
         }
         onDone={() => router.back()}

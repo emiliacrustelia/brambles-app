@@ -187,6 +187,7 @@ export const en = {
     colour: 'Colour',
     shape: 'Shape',
     haptics: 'Vibration feedback',
+    sound: 'Soft sounds',
     save: 'Save',
     cancel: 'Cancel',
     errors: {
@@ -250,6 +251,7 @@ export const en = {
   settings: {
     title: 'Settings',
     haptics: (nickname: string) => `Vibration for ${nickname}`,
+    sound: (nickname: string) => `Soft sounds for ${nickname}`,
     version: 'App version',
     lock: 'Lock parent area',
     noChildren: 'No children yet.',

@@ -155,6 +155,17 @@ export function PlayScreen({ gameId }: { gameId: number }) {
     [session, gameId, platform],
   );
 
+  // The key sound follows the theme's `onKey` flag and the profile's sound switch (§6.10); it
+  // plays for every digit, right or wrong, because it says nothing about the answer.
+  const onDigit = useCallback(
+    (digit: Digit) => {
+      const sensory = session.getState().start?.sensory;
+      if (sensory?.soundOn && sensory.feedback.sound.onKey) platform.sound.play('key', sensory.feedback.sound.volume);
+      send({ type: 'DIGIT', digit, now: now() });
+    },
+    [session, platform.sound, send, now],
+  );
+
   const goHome = useCallback(() => {
     leaving.current = true;
     if (profileId === null) router.replace('/');
@@ -184,7 +195,7 @@ export function PlayScreen({ gameId }: { gameId: number }) {
         view={view}
         viewAt={read?.at}
         clock={platform.clock}
-        onDigit={(digit: Digit) => send({ type: 'DIGIT', digit, now: now() })}
+        onDigit={onDigit}
         onBackspace={() => send({ type: 'BACKSPACE', now: now() })}
         onSubmit={() => send({ type: 'SUBMIT', now: now() })}
         onSkip={() => send({ type: 'SKIP', now: now() })}
