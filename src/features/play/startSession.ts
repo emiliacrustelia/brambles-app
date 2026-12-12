@@ -28,7 +28,9 @@ export async function startSession(services: Services, card: GameCard, options: 
   const theme = getTheme(themeId);
   // Only the theme's own set is loaded, and only for a child whose sound is on (§6.10); a
   // different set from the last game replaces it. The adapter never throws.
+  // A child with sound off releases whatever an earlier game loaded.
   if (profile.soundOn) void services.platform.sound.preload(theme.feedback.sound.set);
+  else void services.platform.sound.unload();
   const started = await startCard(services.repos, card, options.appVersion, themeId, options.seed);
 
   beginSession(services.session, {

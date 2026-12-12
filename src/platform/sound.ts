@@ -99,15 +99,18 @@ export function createSoundAdapter(
         }
         if (mine !== generation) return;
         const next: Partial<Record<SoundClip, ClipPlayer>> = {};
+        let complete = true;
         for (const clip of CLIPS) {
           try {
             next[clip] = port.createPlayer(sources[set][clip]);
           } catch {
+            complete = false;
             log('warn', 'ASSET_LOAD_FAILED');
           }
         }
         players = next;
-        loaded = set;
+        // A partly loaded set plays what it has but is retried by the next preload.
+        loaded = complete ? set : null;
       } catch {
         log('warn', 'ASSET_LOAD_FAILED');
       }

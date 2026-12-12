@@ -109,6 +109,16 @@ describe('sound adapter', () => {
     expect(players[4]?.plays).toBe(1);
   });
 
+  it('retries a partly loaded set on the next preload', async () => {
+    const { port, adapter, players } = setup();
+    (port.createPlayer as jest.Mock).mockImplementationOnce(() => {
+      throw new Error('x');
+    });
+    await adapter.preload('pop');
+    await adapter.preload('pop');
+    expect(players.map((p) => p.source)).toEqual([11, 12, 10, 11, 12]);
+  });
+
   it('never throws when the session or a clip fails', async () => {
     const { port, adapter } = setup();
     (port.setAudioMode as jest.Mock).mockRejectedValueOnce(new Error('x'));

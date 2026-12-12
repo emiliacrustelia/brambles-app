@@ -197,6 +197,21 @@ describe('PlayScreen', () => {
     expect(h.platform.sound.played.at(-1)).toEqual({ clip: 'timeUp', volume: sound.volume });
   });
 
+  it('no key click for a digit the engine ignores (a 4th digit)', async () => {
+    await mount({ soundOn: true });
+    await advance(3000);
+    for (let i = 0; i < 4; i++) await fireEvent.press(screen.getByTestId('key-1'));
+    expect(h.state().entry).toBe('111');
+    const keys = h.platform.sound.played.filter((p) => p.clip === 'key');
+    expect(keys).toHaveLength(theme.feedback.sound.onKey ? 3 : 0);
+  });
+
+  it('starting a game for a child with sound off unloads the sound set', async () => {
+    await mount();
+    expect(h.platform.sound.preloaded).toEqual([]);
+    expect(h.platform.sound.unloads).toBe(1);
+  });
+
   it('a tap during feedback continues after 0.5 s', async () => {
     await mount();
     await advance(3000);

@@ -7,7 +7,8 @@
 // trimmed to at most 0.4 s, softened and loudness-matched.
 //
 // Usage: node scripts/build-sounds.mjs <dir with the unpacked Kenney Audio/*.ogg>
-// Needs macOS `afconvert` to decode the Ogg sources; the stone set needs nothing.
+// The Kenney folder is required (the script rebuilds all four sets) and so is macOS `afconvert`,
+// which decodes the Ogg sources. Only the stone set is made without them.
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
