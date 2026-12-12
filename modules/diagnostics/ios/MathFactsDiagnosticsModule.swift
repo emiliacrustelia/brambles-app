@@ -1,6 +1,7 @@
 // Next-launch diagnostics reader, iOS (PLAN §6.13, C8 v3, A45). Local module, no network.
 // - MetricKit: diagnostic payloads (crash, hang, CPU, disk-write, launch) arrive through a
-//   subscriber registered on the first read, i.e. after the first render. Each payload is reduced
+//   subscriber registered on the first read, i.e. after the first render; the read waits briefly
+//   for that delivery. Each payload is reduced
 //   here to its diagnostic kinds and counts (no call stacks, no device or OS fields) and queued
 //   in the caches directory (not backed up, A44) for the next read. Each record is returned once.
 // - Clean-exit marker: "running" while the app is in the foreground, "clean" once it reaches the
@@ -20,6 +21,8 @@ private let clean = "clean"
 public class MathFactsDiagnosticsModule: Module {
   private var previousRunState: String?
   private var previousRunStateRead = false
+
+  private static let deliveryWait: Double = 3
 
   private static var enabled: Bool {
     (Bundle.main.object(forInfoDictionaryKey: "MathFactsNativeDiagnostics") as? Bool) ?? false
@@ -46,14 +49,24 @@ public class MathFactsDiagnosticsModule: Module {
       UserDefaults.standard.set(clean, forKey: runStateKey)
     }
 
-    AsyncFunction("readNextLaunch") { () -> [String: Any]? in
-      guard Self.enabled else { return nil }
-      return self.read()
+    // Subscribes to MetricKit (after the first render, when JS calls this), then waits up to
+    // `deliveryWait` seconds off the main thread for the payloads iOS delivers right after
+    // subscribing, so a crash in the previous run is reported on this launch. Anything delivered
+    // later stays queued for the next read.
+    AsyncFunction("readNextLaunch") { (promise: Promise) in
+      guard Self.enabled else {
+        promise.resolve(nil)
+        return
+      }
+      MetricKitStore.shared.subscribe()
+      DispatchQueue.global(qos: .utility).async {
+        MetricKitStore.shared.waitForDelivery(seconds: Self.deliveryWait)
+        promise.resolve(self.read())
+      }
     }
   }
 
   private func read() -> [String: Any] {
-    MetricKitStore.shared.subscribe()
     let records: [[String: Any]] = MetricKitStore.shared.drain().map { ["source": "metricKit", "raw": $0] }
 
     var previousExitClean: Any = NSNull()
@@ -74,8 +87,14 @@ public class MathFactsDiagnosticsModule: Module {
   /// Info.plist keys outside the A38 allowlist (names only).
   private static func infoPlistDrift() -> [String] {
     guard let info = Bundle.main.infoDictionary else { return [] }
+    #if DEBUG
+    // The development client's local-network key; release builds strip it (check-permissions).
+    let devOnly: Set<String> = ["NSLocalNetworkUsageDescription"]
+    #else
+    let devOnly: Set<String> = []
+    #endif
     var drift: [String] = []
-    for key in info.keys.sorted() {
+    for key in info.keys.sorted() where !devOnly.contains(key) {
       if key.hasPrefix("NS") && key.hasSuffix("UsageDescription") {
         drift.append(key)
       } else if key == "UIBackgroundModes" || key.hasPrefix("CADisableMinimumFrameDuration") {
@@ -120,6 +139,7 @@ final class MetricKitStore: NSObject, MXMetricManagerSubscriber {
 
   private let lock = NSLock()
   private var subscribed = false
+  private let delivered = DispatchSemaphore(value: 0)
 
   private var fileURL: URL? {
     FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
@@ -143,6 +163,12 @@ final class MetricKitStore: NSObject, MXMetricManagerSubscriber {
     var queue = load()
     queue.append(contentsOf: reduced)
     save(Array(queue.suffix(Self.maxQueued)))
+    delivered.signal()
+  }
+
+  /// Blocks the calling (background) thread until a delivery or the timeout.
+  func waitForDelivery(seconds: Double) {
+    _ = delivered.wait(timeout: .now() + seconds)
   }
 
   /// Returns the queued records and empties the queue.

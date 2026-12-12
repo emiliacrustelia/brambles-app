@@ -7,7 +7,7 @@
 package expo.modules.mathfacts.framerate
 
 import android.os.Build
-import expo.modules.kotlin.Queues
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import kotlin.math.abs
@@ -20,15 +20,15 @@ class MathFactsFrameRateModule : Module() {
     Name("MathFactsFrameRate")
 
     AsyncFunction("requestPlayRate") {
-      apply(request = true)
+      applyRequest(request = true)
     }.runOnQueue(Queues.MAIN)
 
     AsyncFunction("release") {
-      apply(request = false)
+      applyRequest(request = false)
     }.runOnQueue(Queues.MAIN)
   }
 
-  private fun apply(request: Boolean) {
+  private fun applyRequest(request: Boolean) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
     try {
       val activity = appContext.currentActivity ?: return

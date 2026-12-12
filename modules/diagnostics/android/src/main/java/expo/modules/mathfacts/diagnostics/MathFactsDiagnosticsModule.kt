@@ -7,7 +7,9 @@
 // - Permission drift: requested permissions outside the A38 allowlist (names only).
 // - Build provenance from the package and the meta-data the withMathFactsNative plugin writes.
 // Every read is wrapped so nothing throws to JS. The module is off unless the manifest meta-data
-// `mathfacts.nativeDiagnostics` is "v:true". Changes need `human-reviewed`.
+// `mathfacts.nativeDiagnostics` is "v:true". Records are acknowledged when read (high-water mark),
+// so one lost between this read and the JS write is not reported again. Changes need
+// `human-reviewed`.
 package expo.modules.mathfacts.diagnostics
 
 import android.app.ActivityManager
@@ -33,6 +35,9 @@ private const val MAX_DRIFT = 50
 class MathFactsDiagnosticsModule : Module() {
   private var previousRunState: String? = null
   private var previousRunStateRead = false
+  // Read once in OnCreate, so lifecycle events make no binder call on the main thread.
+  private var enabled = false
+  private var devPermissions = false
 
   private val context: Context?
     get() = appContext.reactContext
@@ -44,25 +49,32 @@ class MathFactsDiagnosticsModule : Module() {
 
     OnCreate {
       safely {
-        if (!enabled()) return@safely
+        enabled = meta("mathfacts.nativeDiagnostics") == "true"
+        devPermissions = meta("mathfacts.devPermissions") == "true"
+        if (!enabled) return@safely
         val p = prefs() ?: return@safely
         previousRunState = p.getString(RUN_STATE, null)
         previousRunStateRead = true
-        p.edit().putString(RUN_STATE, RUNNING).apply()
+        val edit = p.edit().putString(RUN_STATE, RUNNING)
+        // First run with this module: exits from before it existed are not reported.
+        if (!p.contains(EXIT_SEEN)) edit.putLong(EXIT_SEEN, System.currentTimeMillis())
+        edit.apply()
       }
     }
 
     OnActivityEntersForeground {
-      safely { if (enabled()) prefs()?.edit()?.putString(RUN_STATE, RUNNING)?.apply() }
+      safely { if (enabled) prefs()?.edit()?.putString(RUN_STATE, RUNNING)?.apply() }
     }
 
+    // Also fires when a system sheet (share, document picker) covers the activity, so a crash
+    // under one of those counts as clean here; ExitInfo still reports it on Android 11+.
     OnActivityEntersBackground {
-      safely { if (enabled()) prefs()?.edit()?.putString(RUN_STATE, CLEAN)?.apply() }
+      safely { if (enabled) prefs()?.edit()?.putString(RUN_STATE, CLEAN)?.apply() }
     }
 
     AsyncFunction("readNextLaunch") {
       try {
-        if (enabled()) read() else null
+        if (enabled) read() else null
       } catch (e: Throwable) {
         null
       }
@@ -90,12 +102,10 @@ class MathFactsDiagnosticsModule : Module() {
 
   /** Meta-data values are written as "v:<value>" so Android never reads them as numbers or booleans. */
   private fun meta(key: String): String? {
-    val raw = metaData()?.get(key)?.toString() ?: return null
+    val raw = metaData()?.getString(key) ?: return null
     if (!raw.startsWith("v:")) return null
     return raw.removePrefix("v:").ifEmpty { null }
   }
-
-  private fun enabled(): Boolean = meta("mathfacts.nativeDiagnostics") == "true"
 
   private fun read(): Map<String, Any?>? {
     val ctx = context ?: return null
@@ -128,7 +138,7 @@ class MathFactsDiagnosticsModule : Module() {
   }
 
   private fun permissionDrift(ctx: Context): List<String> {
-    val devAllowed = meta("mathfacts.devPermissions") == "true"
+    val devAllowed = devPermissions
     val info: PackageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
       ctx.packageManager.getPackageInfo(ctx.packageName, PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS.toLong()))
     } else {
