@@ -7,9 +7,21 @@ import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useStore } from 'zustand';
 import { useServices } from '@/features/services';
+import { onProfileThemeSaved } from '@/features/themes/themeSync';
+import { useLoad } from '@/features/useLoad';
+import { ThemeProvider } from '@/theme/ThemeProvider';
+import { defaultThemeId } from '@/theme/themes';
 
 export default function ParentLayout() {
-  const { appStore, wallClock } = useServices();
+  const { appStore, wallClock, repos } = useServices();
+  // Parent routes use the current child's resolved theme with a plain background and no
+  // decorations (§9.4). Without a current child they stay on the default theme.
+  const activeId = useStore(appStore, (s) => s.activeProfileId);
+  const { data: active, reload } = useLoad(async () => (activeId === null ? null : repos.profiles.get(activeId)));
+  useEffect(() => onProfileThemeSaved(reload), [reload]);
+  // The loader reads `activeId`; load again when the current child changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => reload(), [activeId]);
   const pathname = usePathname();
   const until = useStore(appStore, (s) => s.gateUnlockedUntil);
   const [, recheck] = useState(0);
@@ -46,7 +58,9 @@ export default function ParentLayout() {
   }
   return (
     <View style={{ flex: 1 }} onTouchStartCapture={() => appStore.getState().touch()}>
-      <Stack screenOptions={{ headerShown: false }} />
+      <ThemeProvider pref={active?.themePref ?? defaultThemeId} lightTheme={active?.lightTheme ?? 'sunnySquares'} parentChrome>
+        <Stack screenOptions={{ headerShown: false }} />
+      </ThemeProvider>
     </View>
   );
 }

@@ -92,3 +92,32 @@ describe('profile limit (A22)', () => {
     );
   });
 });
+
+describe('theme row (§8.2, edit only)', () => {
+  it('shows the current look and opens the picker', async () => {
+    const { repos, onDone, submit } = setup();
+    const created = await repos.profiles.create({ nickname: 'Ada', colour: 'sky', glyph: 'star' });
+    if (!created.ok) throw new Error('setup');
+    const onChangeTheme = jest.fn();
+    await render(<ProfileForm initial={created.profile} onSubmit={submit} onDone={onDone} onCancel={jest.fn()} onChangeTheme={onChangeTheme} />);
+    expect(screen.getByText('Look: Automatic')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Change look'));
+    expect(onChangeTheme).toHaveBeenCalledTimes(1);
+  });
+
+  it('names a fixed theme', async () => {
+    const { repos, onDone, submit } = setup();
+    const created = await repos.profiles.create({ nickname: 'Ada', colour: 'sky', glyph: 'star' });
+    if (!created.ok) throw new Error('setup');
+    await render(
+      <ProfileForm initial={{ ...created.profile, themePref: 'cairn' }} onSubmit={submit} onDone={onDone} onCancel={jest.fn()} onChangeTheme={jest.fn()} />,
+    );
+    expect(screen.getByText('Look: Cairn')).toBeTruthy();
+  });
+
+  it('a new child has no theme row', async () => {
+    const { onDone, submit } = setup();
+    await render(<ProfileForm onSubmit={submit} onDone={onDone} onCancel={jest.fn()} onChangeTheme={jest.fn()} />);
+    expect(screen.queryByTestId('theme-row')).toBeNull();
+  });
+});

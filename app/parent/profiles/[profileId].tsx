@@ -20,6 +20,7 @@ export default function EditProfile() {
       <ProfileForm
         initial={profile}
         onCancel={() => router.back()}
+        onChangeTheme={() => router.push({ pathname: '/child/[profileId]/themes', params: { profileId: String(profile.id) } })}
         onSubmit={(v) =>
           repos.profiles.update(profile.id, {
             nickname: v.nickname,

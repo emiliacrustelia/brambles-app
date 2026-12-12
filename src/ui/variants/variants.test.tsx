@@ -4,7 +4,6 @@ import { ThemeContext } from '@/theme/ThemeProvider';
 import { themeOrder, themes, type ThemeId } from '@/theme/themes';
 import { useSharedValue } from 'react-native-reanimated';
 import {
-  ALL_PLACEHOLDERS,
   AnswerFeedback,
   AnswerSlot,
   CountdownProgress,
@@ -80,32 +79,5 @@ describe('Sunny Squares reference implementations', () => {
   it('RobotBadge shows the opponent name from the theme', async () => {
     await render(<OpponentBadge context="results" />);
     expect(screen.getByText('Computer')).toBeTruthy();
-  });
-});
-
-describe('placeholders for themes that are not built yet (Increment 3 replaces them all)', () => {
-  it('lists exactly the variant values that fall back to Sunny Squares', () => {
-    const list = ALL_PLACEHOLDERS.map((p) => `${p.component}:${p.variant}`).sort();
-    expect(list).toEqual(
-      [
-        'AnswerFeedback:fade',
-        'AnswerFeedback:pencil',
-        'AnswerFeedback:settle',
-        'AnswerSlot:pill',
-        'AnswerSlot:stoneSlot',
-        'CountdownProgress:counter',
-        'CountdownProgress:pebblePath',
-        'HeatMapCell:circle',
-        'HeatMapCell:pebble',
-        'HeatMapCell:square',
-        'Key:circle',
-        'Key:pebble',
-        'Key:square',
-        'OpponentBadge:owl',
-        'ScreenBackground:grid',
-        'Timer:pebbles',
-        'Timer:ring',
-      ].sort(),
-    );
   });
 });

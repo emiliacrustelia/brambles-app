@@ -86,7 +86,7 @@ export function PlayLayout({ view, viewAt, clock, onDigit, onBackspace, onSubmit
       <View style={s.header} testID="play-header">
         <PauseButton onPress={onPause} />
         <View style={s.timer}>
-          <Timer totalMs={totalMs} remainingMs={remainingMs} running={answering} progress={progress} accessibilityLabel={en.play.timeLeft(seconds * 1000)} />
+          <Timer totalMs={totalMs} remainingMs={remainingMs} running={answering} progress={progress} onPausePress={answering ? onPause : undefined} accessibilityLabel={en.play.timeLeft(seconds * 1000)} />
         </View>
         <TimeReadout seconds={seconds} />
         {view.npc ? null : (

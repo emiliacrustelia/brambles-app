@@ -1,10 +1,11 @@
-// C7 resolver (PLAN §9.4, A16, A35). Until the other themes ship (Increment 3) any theme that is
-// not built resolves to Sunny Squares.
-import { darkThemeId, defaultThemeId, type ThemeId } from './themes';
+// C7 resolver (PLAN §9.4, A16, A35). All four themes are built (Increment 3): Automatic gives
+// Lantern Hour in dark and the profile's light theme in light or unknown; a fixed theme is used as
+// it is. A theme not in `available` still falls back to Sunny Squares.
+import { darkThemeId, defaultThemeId, themeOrder, type ThemeId } from './themes';
 import type { ResolveTheme } from './types';
 
-/** Themes built so far. Increment 3 adds the rest; nothing else changes. */
-export const BUILT_THEMES: readonly ThemeId[] = ['sunnySquares'];
+/** Themes built so far: all four. */
+export const BUILT_THEMES: readonly ThemeId[] = themeOrder;
 
 export const resolveTheme: ResolveTheme = (pref, lightTheme, colorScheme, available) => {
   const wanted: ThemeId = pref === 'auto' ? (colorScheme === 'dark' ? darkThemeId : lightTheme) : pref;

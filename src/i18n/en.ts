@@ -403,6 +403,25 @@ export const en = {
       strong: 'Even more tricky facts; expect more misses',
     },
   },
+  // Theme picker (§8.2, §9.4; Increment 3, i3-01).
+  themePicker: {
+    open: 'Themes',
+    title: 'Themes',
+    back: 'Back',
+    automatic: 'Automatic',
+    automaticLine: 'Follows your device: dark at night, your light look by day.',
+    activeNow: (name: string) => `Right now: ${name}`,
+    selected: 'Selected',
+    lightLook: 'Light look',
+    note: 'Themes change the look, not the scores',
+    tileLabel: (name: string, description: string) => `${name}. ${description}`,
+    automaticLabel: (active: string) => `Automatic. Right now: ${active}`,
+    profileRow: 'Look',
+    profileRowValue: (name: string) => `Look: ${name}`,
+    change: 'Change look',
+    errorTitle: 'Something went wrong',
+    errorBack: 'Back to start',
+  },
 } as const;
 
 export type Strings = typeof en;

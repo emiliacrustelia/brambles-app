@@ -4,7 +4,7 @@
 // It covers only what the UI uses: shared values with get/set, animated styles evaluated at
 // render, instant timing/sequence results, and spies for withTiming, cancelAnimation and
 // useReducedMotion. Real UI-thread behaviour is checked in the development build.
-import { useState } from 'react';
+import { useState, type ComponentType } from 'react';
 import { View } from 'react-native';
 
 // withTiming returns a tagged object so tests can tell an animation assignment from a plain write.
@@ -42,5 +42,17 @@ export function useAnimatedStyle<T>(fn: () => T): T {
   return fn();
 }
 
-const Animated = { View };
+/** Animated props are evaluated at render, like animated styles. */
+export function useAnimatedProps<T>(fn: () => T): T {
+  return fn();
+}
+
+/** Merges `animatedProps` (already evaluated by useAnimatedProps) into the wrapped component's props. */
+export function createAnimatedComponent<P extends object>(Component: ComponentType<P>) {
+  return function AnimatedMock({ animatedProps, ...rest }: P & { animatedProps?: object }) {
+    return <Component {...(rest as unknown as P)} {...animatedProps} />;
+  };
+}
+
+const Animated = { View, createAnimatedComponent };
 export default Animated;
