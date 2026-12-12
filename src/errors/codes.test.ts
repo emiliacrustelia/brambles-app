@@ -37,6 +37,27 @@ describe('AppError', () => {
     expect(isErrorCode(42)).toBe(false);
   });
 
+  it('lists the C9 v2 additions with their class', () => {
+    const added: Record<string, string> = {
+      EXPORT_DELETE_FAILED: 'io', EXPORT_SWEEP_FAILED: 'io', ASSET_LOAD_FAILED: 'io',
+      IOS_DISK_WRITE_EXCEPTION: 'io', JAVA_CRASH: 'native', IOS_CPU_EXCEPTION: 'native',
+      IOS_LAUNCH_DIAGNOSTIC: 'native', EXPO_UPDATES_IN_PROD: 'dev',
+    };
+    for (const [code, cls] of Object.entries(added)) {
+      expect(isErrorCode(code)).toBe(true);
+      expect(ERROR_CODES[code as ErrorCode]).toBe(cls);
+      expect(new AppError(code as ErrorCode).errorClass).toBe(cls);
+    }
+  });
+
+  it('uses only upper-snake codes, one class each', () => {
+    const classes = new Set(['io', 'permission', 'js', 'render', 'native', 'dev']);
+    for (const [code, cls] of Object.entries(ERROR_CODES)) {
+      expect(code).toMatch(/^[A-Z][A-Z0-9_]*$/);
+      expect(classes.has(cls)).toBe(true);
+    }
+  });
+
   it('keeps warning reasons distinct from error codes', () => {
     for (const r of WARNING_REASONS) expect(isErrorCode(r)).toBe(false);
   });

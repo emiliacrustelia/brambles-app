@@ -1,10 +1,13 @@
 // The real share adapter over a mocked expo-file-system (A43): files go under <cache>/exports/,
 // never the documents directory; delete is idempotent; the sweep removes leftovers and never throws.
+import { isErrorCode } from '@/errors/codes';
+import { setLogSink } from './log';
 import { shareAdapter } from './share';
 
 const mockFs = new Map<string, string>();
 const mockDirs = new Set<string>();
 let mockFailWrite = false;
+let mockFailDelete = false;
 
 jest.mock('expo-sharing', () => ({
   isAvailableAsync: jest.fn(async () => true),
@@ -28,6 +31,7 @@ jest.mock('expo-file-system', () => {
       mockFs.set(this.uri, c);
     }
     delete() {
+      if (mockFailDelete) throw new Error('busy');
       mockFs.delete(this.uri);
     }
   }
@@ -56,6 +60,7 @@ beforeEach(() => {
   mockFs.clear();
   mockDirs.clear();
   mockFailWrite = false;
+  mockFailDelete = false;
 });
 
 describe('shareAdapter', () => {
@@ -103,5 +108,23 @@ describe('shareAdapter', () => {
     await shareAdapter.deleteExportFile('file:///cache/other/keep.json');
     await shareAdapter.deleteExportFile('file:///cache/exports-evil/keep.json');
     expect(mockFs.size).toBe(2);
+  });
+
+  it('logs the C9 v2 codes as warnings when delete or sweep fail, and never throws', async () => {
+    const dev = (globalThis as { __DEV__?: boolean }).__DEV__;
+    (globalThis as { __DEV__?: boolean }).__DEV__ = true;
+    const lines: string[] = [];
+    const restore = setLogSink((level, line) => lines.push(`${level} ${line}`));
+    try {
+      const uri = await shareAdapter.writeExportFile('a.json', 'x');
+      mockFailDelete = true;
+      await expect(shareAdapter.deleteExportFile(uri)).resolves.toBeUndefined();
+      await expect(shareAdapter.sweepExports()).resolves.toBe(0);
+    } finally {
+      restore();
+      (globalThis as { __DEV__?: boolean }).__DEV__ = dev;
+    }
+    expect(lines).toEqual(['warn [EXPORT_DELETE_FAILED]', 'warn [EXPORT_SWEEP_FAILED]']);
+    expect(isErrorCode('EXPORT_DELETE_FAILED') && isErrorCode('EXPORT_SWEEP_FAILED')).toBe(true);
   });
 });

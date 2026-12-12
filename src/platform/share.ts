@@ -4,11 +4,14 @@
 // Changes here need the `human-reviewed` label.
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
-import { AppError } from '@/errors/codes';
+import { AppError, type ErrorCode } from '@/errors/codes';
 import { log } from './log';
 import type { ShareAdapter } from './types';
 
 const EXPORT_DIR = 'exports';
+// C9 v2 codes, logged as warnings: delete and sweep never throw (A43).
+const DELETE_FAILED: ErrorCode = 'EXPORT_DELETE_FAILED';
+const SWEEP_FAILED: ErrorCode = 'EXPORT_SWEEP_FAILED';
 const PLAIN_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 
 function exportDir(): Directory {
@@ -50,7 +53,7 @@ export const shareAdapter: ShareAdapter = {
       const file = new File(uri);
       if (file.exists) file.delete();
     } catch {
-      log('warn', 'EXPORT_DELETE_FAILED');
+      log('warn', DELETE_FAILED);
     }
   },
 
@@ -64,11 +67,11 @@ export const shareAdapter: ShareAdapter = {
           entry.delete();
           removed += 1;
         } catch {
-          log('warn', 'EXPORT_SWEEP_FAILED');
+          log('warn', SWEEP_FAILED);
         }
       }
     } catch {
-      log('warn', 'EXPORT_SWEEP_FAILED');
+      log('warn', SWEEP_FAILED);
     }
     return removed;
   },

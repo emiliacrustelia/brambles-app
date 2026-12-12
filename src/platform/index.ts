@@ -1,8 +1,10 @@
 // The real platform adapters the play loop uses (PLAN §6.4, §6.9–§6.11), as one object for
 // dependency injection. Share arrives with the JSON export (Increment 2); the document picker with restore
-// (Increment 4). Changes here need the `human-reviewed` label.
+// (Increment 4); the diagnostics reader is a no-op until the native module lands (Increment 3,
+// C8 v3). Changes here need the `human-reviewed` label.
 import { appStateAdapter } from './appState';
 import { monotonicClock } from './clock';
+import { noopDiagnosticsReader } from './diagnostics';
 import { frameRateAdapter } from './frameRate';
 import { hapticsAdapter } from './haptics';
 import { keepAwakeAdapter } from './keepAwake';
@@ -13,7 +15,7 @@ import { systemWallClock } from './wallClock';
 
 export type PlayPlatform = Pick<
   PlatformAdapters,
-  'clock' | 'wallClock' | 'appState' | 'haptics' | 'keepAwake' | 'frameRate' | 'sound' | 'share'
+  'clock' | 'wallClock' | 'appState' | 'haptics' | 'keepAwake' | 'frameRate' | 'sound' | 'share' | 'diagnostics'
 >;
 
 export const playPlatform: PlayPlatform = {
@@ -25,4 +27,5 @@ export const playPlatform: PlayPlatform = {
   frameRate: frameRateAdapter,
   sound: silentSoundAdapter,
   share: shareAdapter,
+  diagnostics: noopDiagnosticsReader,
 };

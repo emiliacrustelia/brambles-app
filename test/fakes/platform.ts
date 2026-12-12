@@ -3,10 +3,12 @@ import type { HapticHint, SoundSet } from '@/theme/themes';
 import type {
   AppStateAdapter,
   AppStateStatus,
+  DiagnosticsReaderAdapter,
   DocumentPickerAdapter,
   FrameRateAdapter,
   HapticsAdapter,
   KeepAwakeAdapter,
+  NativeDiagnosticsSnapshot,
   PickedDocument,
   PlatformAdapters,
   ShareAdapter,
@@ -124,6 +126,16 @@ export class FakeDocumentPicker implements DocumentPickerAdapter {
   }
 }
 
+export class FakeDiagnosticsReader implements DiagnosticsReaderAdapter {
+  /** Test control: what the next reads resolve with, in order; empty → null (module absent). */
+  readonly next: (NativeDiagnosticsSnapshot | null)[] = [];
+  reads = 0;
+  async readNextLaunch(): Promise<NativeDiagnosticsSnapshot | null> {
+    this.reads++;
+    return this.next.length ? (this.next.shift() ?? null) : null;
+  }
+}
+
 export interface FakePlatform extends PlatformAdapters {
   readonly clock: FakeClock;
   readonly wallClock: FakeWallClock;
@@ -134,6 +146,7 @@ export interface FakePlatform extends PlatformAdapters {
   readonly sound: FakeSound;
   readonly share: FakeShare;
   readonly documentPicker: FakeDocumentPicker;
+  readonly diagnostics: FakeDiagnosticsReader;
 }
 
 export function createFakePlatform(): FakePlatform {
@@ -147,5 +160,6 @@ export function createFakePlatform(): FakePlatform {
     sound: new FakeSound(),
     share: new FakeShare(),
     documentPicker: new FakeDocumentPicker(),
+    diagnostics: new FakeDiagnosticsReader(),
   };
 }

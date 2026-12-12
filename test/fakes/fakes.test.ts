@@ -75,3 +75,27 @@ describe('fake platform adapters', () => {
     expect(p.documentPicker.picks).toBe(2);
   });
 });
+
+describe('FakeDiagnosticsReader', () => {
+  it('resolves queued snapshots in order, then null', async () => {
+    const p = createFakePlatform();
+    expect(await p.diagnostics.readNextLaunch()).toBeNull();
+    const snapshot = {
+      records: [{ source: 'exitInfo' as const, raw: '{"reason":6,"importance":100,"timestamp":1765400000000}' }],
+      previousExitClean: false,
+      permissionDrift: [],
+      provenance: {
+        bundleId: 'app.example',
+        buildNumber: '12',
+        gitSha: null,
+        easBuildId: null,
+        debuggable: false,
+        embeddedProvision: false,
+      },
+    };
+    p.diagnostics.next.push(snapshot);
+    expect(await p.diagnostics.readNextLaunch()).toBe(snapshot);
+    expect(await p.diagnostics.readNextLaunch()).toBeNull();
+    expect(p.diagnostics.reads).toBe(3);
+  });
+});

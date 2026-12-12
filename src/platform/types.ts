@@ -2,8 +2,9 @@
 //
 // C8: platform adapter interfaces (PLAN §6.1, §6.4, §6.9–§6.11). Type-only. Implemented in
 // src/platform/ over expo-haptics, expo-keep-awake, expo-audio, expo-sharing,
-// expo-document-picker, React Native AppState and the local frame-rate module (A32); faked in
-// test/fakes/platform.ts. Changes here need the `human-reviewed` label.
+// expo-document-picker, React Native AppState, the local frame-rate module (A32) and the local
+// diagnostics module (§6.13, C8 v3); faked in test/fakes/platform.ts. Changes here need the
+// `human-reviewed` label.
 import type { Clock, WallClock } from '@/engine/ports';
 import type { HapticHint, SoundSet } from '@/theme/themes';
 
@@ -46,6 +47,12 @@ export type SoundClip = 'key' | 'correct' | 'timeUp';
  * expo-audio, ambient session (§6.10): preload only the active theme's set; volume is
  * `theme.feedback.sound.volume` × the profile's `sound_on`. Nothing plays for wrong answers or
  * NPC events. Never throws.
+ *
+ * C8 v3 (doc only): `preload` replaces the loaded set (the previous set is released) and is
+ * idempotent for the set already loaded. The first call sets the ambient audio session (mixes
+ * with other audio, silenced by the ring/silent switch, no background playback). `play` with no
+ * set loaded, or with volume 0, is a no-op. `unload` releases the set; a later `preload` loads
+ * again.
  */
 export interface SoundAdapter {
   preload(set: SoundSet): Promise<void>;
@@ -83,6 +90,28 @@ export interface DocumentPickerAdapter {
   pickJson(): Promise<PickedDocument | null>;
 }
 
+/** C8 v3: raw next-launch data from `modules/diagnostics` (§6.13). Untrusted: never stored as is,
+ *  only through the i3-04 scrubber. Read after the first render, behind a build-time flag. */
+export interface NativeExitRecord {
+  readonly source: 'metricKit' | 'exitInfo';
+  /** iOS: MXDiagnosticPayload JSON string. Android: ApplicationExitInfo as JSON (reason,
+   *  importance, timestamp, trace text from API 31). JS-side parsers map it to C9 codes. */
+  readonly raw: string;
+}
+export interface NativeDiagnosticsSnapshot {
+  readonly records: readonly NativeExitRecord[];
+  /** False when the clean-exit marker shows the previous run did not end cleanly; null on first launch. */
+  readonly previousExitClean: boolean | null;
+  /** Permission names or Info.plist keys outside the A38 allowlist embedded at build time. */
+  readonly permissionDrift: readonly string[];
+  readonly provenance: { readonly bundleId: string; readonly gitSha: string | null; readonly buildNumber: string;
+    readonly easBuildId: string | null; readonly debuggable: boolean; readonly embeddedProvision: boolean };
+}
+export interface DiagnosticsReaderAdapter {
+  /** null when the flag is off or the module is missing (Expo Go, tests). Never throws. Each record is returned once. */
+  readNextLaunch(): Promise<NativeDiagnosticsSnapshot | null>;
+}
+
 /** Every adapter, as one object for dependency injection. */
 export interface PlatformAdapters {
   readonly clock: Clock;
@@ -94,4 +123,6 @@ export interface PlatformAdapters {
   readonly sound: SoundAdapter;
   readonly share: ShareAdapter;
   readonly documentPicker: DocumentPickerAdapter;
+  /** C8 v3. */
+  readonly diagnostics: DiagnosticsReaderAdapter;
 }
