@@ -13,7 +13,10 @@ export default function NewProfile() {
         onSubmit={async (v) => {
           const created = await repos.profiles.create({ nickname: v.nickname, colour: v.colour, glyph: v.glyph });
           if (!created.ok) return created;
-          if (!v.hapticsOn) return repos.profiles.update(created.profile.id, { hapticsOn: false });
+          // `create` uses the defaults (haptics on, sound off); store the form's choices if they differ.
+          if (!v.hapticsOn || v.soundOn) {
+            return repos.profiles.update(created.profile.id, { hapticsOn: v.hapticsOn, soundOn: v.soundOn });
+          }
           return created;
         }}
         onDone={async (profile) => {
