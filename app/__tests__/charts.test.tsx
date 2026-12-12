@@ -176,7 +176,17 @@ describe('results: time per problem', () => {
     await fireEvent.press(await screen.findByText('Fact map'));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: '/child/[profileId]/progress/facts',
-      params: { profileId: String(profileId) },
+      params: { profileId: String(profileId), op: 'add' },
+    });
+  });
+
+  it('opens the fact map on the game\'s operation (× only → ×)', async () => {
+    const id = await play(countdown, rights(1));
+    await showResults(id);
+    await fireEvent.press(await screen.findByText('Fact map'));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/child/[profileId]/progress/facts',
+      params: { profileId: String(profileId), op: 'mul' },
     });
   });
 });
