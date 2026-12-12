@@ -4,7 +4,7 @@
 
 ## Human review (CLAUDE.md rule 8)
 
-- [ ] This PR touches timers, pause/resume, deadlines, the session effect runner, `src/platform/**`, `app/play/**`, native modules or config plugins. **If so, a person reviewed it and added the `human-reviewed` label.**
+- [ ] This PR touches timers, pause/resume, deadlines, the session effect runner, `src/platform/**`, `src/ui/game/**`, `src/features/play/**`, `app/play/**`, native modules or config plugins. **If so, a person reviewed it and added the `human-reviewed` label.**
 
 ## Definition of done
 
