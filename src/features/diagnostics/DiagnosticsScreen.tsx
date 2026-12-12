@@ -79,6 +79,11 @@ export function DiagnosticsScreen({ diagnostics }: { diagnostics?: Diagnostics |
       />
       {showDetails ? (
         <View style={{ gap: t.spacing.sm }}>
+          {report?.events.map((e) => (
+            <Text key={e.fingerprint} testID="diagnostics-event">
+              {en.diagnostics.eventLine(en.diagnostics.codeWords[e.code], e.count, sinceLabel(e.lastSeen))}
+            </Text>
+          ))}
           <Text tone="textMuted">{en.diagnostics.detailsNote}</Text>
           <Text testID="diagnostics-payload" selectable style={{ fontFamily: t.typography.fonts.body }}>
             {payload}

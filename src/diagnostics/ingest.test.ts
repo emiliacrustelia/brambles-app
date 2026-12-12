@@ -66,4 +66,18 @@ describe('ingestNextLaunch', () => {
     const broken = { readNextLaunch: async () => { throw new Error('native'); } };
     await expect(ingestNextLaunch(broken, diag, { expectProduction: true, expected })).resolves.toBe(0);
   });
+
+  it('keeps different permissions and different provenance mismatches as separate rows', async () => {
+    const { diag, reader, events } = setup();
+    reader.next.push(
+      snapshot({
+        permissionDrift: ['android.permission.CAMERA', 'android.permission.RECORD_AUDIO'],
+        provenance: { ...snapshot().provenance, bundleId: 'other.app', buildNumber: '9' },
+      }),
+    );
+    await ingestNextLaunch(reader, diag, { expectProduction: true, expected });
+    const list = await events();
+    expect(list.filter((e) => e.code === 'PERM_DRIFT')).toHaveLength(2);
+    expect(list.filter((e) => e.code === 'PROVENANCE_MISMATCH').map((e) => e.context.mismatch).sort()).toEqual(['buildNumber', 'bundleId']);
+  });
 });

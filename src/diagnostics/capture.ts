@@ -23,7 +23,8 @@ export function installGlobalHandler(diag: Diagnostics, errorUtils: ErrorUtilsLi
   }
   const handler = (error: unknown, isFatal?: boolean) => {
     try {
-      diag.recordError(error, { code: 'JS_UNCAUGHT', site: 'global', source: 'global', fatal: isFatal === true });
+      // A fatal error is written to disk first: the previous handler ends the app.
+      diag.recordError(error, { code: 'JS_UNCAUGHT', site: 'global', source: 'global', fatal: isFatal === true, sync: isFatal === true });
     } catch {
       // Never reaches the app.
     }
@@ -57,18 +58,37 @@ export interface HermesLike {
  * calling it again replaces that tracker, so the app installs it in release builds, or in
  * development when `force` is set. Returns false when the hook is missing.
  */
-export function installRejectionTracking(diag: Diagnostics, hermes: HermesLike | undefined, opts: { dev: boolean; force?: boolean }): boolean {
+export function installRejectionTracking(
+  diag: Diagnostics,
+  hermes: HermesLike | undefined,
+  opts: { dev: boolean; force?: boolean; /** Wait before recording, so a late `catch` can cancel it. */ graceMs?: number; schedule?: Scheduler },
+): boolean {
   if (opts.dev && !opts.force) return false;
   if (typeof hermes?.enablePromiseRejectionTracker !== 'function') return false;
+  const schedule = opts.schedule ?? defaultScheduler;
+  const pending = new Map<number, { cancel: () => void }>();
   try {
     hermes.enablePromiseRejectionTracker({
       allRejections: true,
-      onUnhandled: (_id, error) => {
+      onUnhandled: (id, error) => {
         try {
-          diag.recordError(error, { code: 'JS_UNHANDLED_REJECTION', site: 'rejection', source: 'rejection' });
+          const timer = schedule(() => {
+            pending.delete(id);
+            try {
+              diag.recordError(error, { code: 'JS_UNHANDLED_REJECTION', site: 'rejection', source: 'rejection' });
+            } catch {
+              // Never reaches the app.
+            }
+          }, opts.graceMs ?? 1000);
+          pending.set(id, timer);
         } catch {
           // Never reaches the app.
         }
+      },
+      onHandled: (id) => {
+        // A rejection handled late is not a problem: drop it.
+        pending.get(id)?.cancel();
+        pending.delete(id);
       },
     });
     return true;
@@ -77,18 +97,25 @@ export function installRejectionTracking(diag: Diagnostics, hermes: HermesLike |
   }
 }
 
+export type Scheduler = (fn: () => void, ms: number) => { cancel: () => void };
+const defaultScheduler: Scheduler = (fn, ms) => {
+  const id = setTimeout(fn, ms);
+  return { cancel: () => clearTimeout(id) };
+};
+
 /**
- * A production `invariant()`: records `ASSERTION_FAILED` instead of throwing, and returns the
- * condition so callers can fall back. In development builds it throws, to fail loudly.
+ * A production `invariant()`: records `ASSERTION_FAILED` instead of throwing, and returns whether
+ * the condition held so callers can fall back. In development builds it throws, to fail loudly.
  */
-export function invariant(condition: unknown, site: string, dev: boolean = typeof __DEV__ !== 'undefined' && __DEV__): asserts condition {
-  if (condition) return;
+export function invariant(condition: unknown, site: string, dev: boolean = typeof __DEV__ !== 'undefined' && __DEV__): boolean {
+  if (condition) return true;
   if (dev) throw new AppError('ASSERTION_FAILED');
   try {
-    getDiagnostics()?.recordCode('ASSERTION_FAILED', 'error', /^[a-z][a-z0-9._-]{0,31}$/.test(site) ? site : 'unknown', { source: 'invariant' });
+    getDiagnostics()?.recordCode('ASSERTION_FAILED', 'error', site, { source: 'invariant' });
   } catch {
     // Never throws in production.
   }
+  return false;
 }
 
 /**

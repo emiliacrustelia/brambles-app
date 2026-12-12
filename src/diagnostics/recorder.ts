@@ -12,7 +12,9 @@ export interface RecordOptions {
   readonly code: ErrorCode;
   /** Constant site string, `[a-z0-9._-]`. */
   readonly site: string;
-  readonly source: 'global' | 'rejection' | 'boundary' | 'adapter' | 'invariant' | 'selfCheck';
+  readonly source: 'global' | 'rejection' | 'boundary' | 'adapter' | 'invariant' | 'selfCheck' | 'log';
+  /** Write to disk before returning (fatal errors, §6.13). */
+  readonly sync?: boolean;
   readonly severity?: Severity;
   readonly fatal?: boolean;
   /** Route template or pathname (parameters are stripped by the scrubber). */
@@ -38,10 +40,11 @@ export interface Diagnostics {
 export function createDiagnostics(deps: { log: DiagnosticsLog; now: () => number }): Diagnostics {
   const seen = new WeakSet<object>();
 
-  const submit = (raw: RawEvent): void => {
+  const submit = (raw: RawEvent, sync = false): void => {
     try {
       const { event, dropped } = scrubEvent(raw);
-      deps.log.add(event, dropped);
+      if (sync) deps.log.addSync(event, dropped);
+      else deps.log.add(event, dropped);
     } catch {
       // Diagnostics never throw.
     }
@@ -66,7 +69,7 @@ export function createDiagnostics(deps: { log: DiagnosticsLog; now: () => number
             site: o.site,
             route: o.route,
             context,
-          });
+          }, o.sync);
           return;
         }
         const e = typeof error === 'object' && error !== null ? (error as { stack?: unknown; name?: unknown }) : null;
@@ -79,7 +82,7 @@ export function createDiagnostics(deps: { log: DiagnosticsLog; now: () => number
           stack: e ? e.stack : undefined,
           route: o.route,
           context,
-        });
+        }, o.sync);
       } catch {
         // Diagnostics never throw.
       }

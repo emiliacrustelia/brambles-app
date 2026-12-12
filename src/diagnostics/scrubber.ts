@@ -50,14 +50,13 @@ export interface ScrubResult {
 
 const ALLOWED_KEYS = new Set(['code', 'severity', 'now', 'typed', 'site', 'errorClass', 'stack', 'route', 'context']);
 
-/** Route segments that may appear literally in a template; anything else becomes `[param]`. */
+/** Literal route segments of app/ (docs/ROUTES.md); anything else becomes `[param]`. */
 export const ROUTE_SEGMENTS: ReadonlySet<string> = new Set([
-  'child', 'parent', 'play', 'gate', 'welcome', 'progress', 'results', 'themes', 'settings', 'data',
-  'privacy', 'profiles', 'new', 'setup', 'diagnostics', 'index', 'fact-maps', 'history', 'practice',
-  'sprint', 'countdown', 'versus', 'review',
+  'child', 'parent', 'play', 'gate', 'welcome', 'progress', 'facts', 'results', 'themes', 'settings', 'data',
+  'privacy', 'profiles', 'new', 'setup', 'diagnostics',
 ]);
-
-const DYNAMIC_SEGMENT = /^\[(\.\.\.)?[A-Za-z][A-Za-z0-9]{0,24}\]$/;
+/** The real dynamic segments (docs/ROUTES.md). */
+export const DYNAMIC_SEGMENTS: ReadonlySet<string> = new Set(['[profileId]', '[gameId]']);
 const GROUP_SEGMENT = /^\([a-z][a-z0-9-]{0,24}\)$/;
 
 /** `/child/12/results?x=1` becomes `/child/[param]/results`. Returns the template and a drop count. */
@@ -70,7 +69,7 @@ export function routeTemplate(route: unknown): { template: string | null; droppe
   for (const seg of path.split('/')) {
     if (seg === '') continue;
     if (GROUP_SEGMENT.test(seg)) continue;
-    if (ROUTE_SEGMENTS.has(seg) || DYNAMIC_SEGMENT.test(seg)) {
+    if (ROUTE_SEGMENTS.has(seg) || DYNAMIC_SEGMENTS.has(seg)) {
       out.push(seg);
     } else {
       out.push('[param]');
@@ -81,40 +80,48 @@ export function routeTemplate(route: unknown): { template: string | null; droppe
   return { template: '/' + out.join('/'), dropped };
 }
 
-const FN_NAME = /^[A-Za-z_$][\w$.<>]{0,59}(?: [A-Za-z_$][\w$.<>]{0,29})?$/;
-const BUNDLE_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}\.(?:bundle|js|hbc)$/;
-// "at fn (loc)" or "at loc" (Hermes, V8) and "fn@loc" (JavaScriptCore).
-const AT_FRAME = /^\s*at\s+(?:(.+?)\s+\((.*)\)|(.*?))\s*$/;
-const AT_SIGN_FRAME = /^([^@\s]*)@(.+)$/;
-const LOCATION = /^(?:address at )?(.*?):(\d{1,9})(?::(\d{1,9}))?$/;
+/** True when `route` is already a clean template (used when re-validating stored rows). */
+export function isValidRoute(route: string): boolean {
+  const r = routeTemplate(route);
+  return r.template === route && r.dropped === 0;
+}
+
+/** The only bundle files a frame may name (Hermes and JavaScriptCore output for this app). */
+export const FRAME_FILES: ReadonlySet<string> = new Set([
+  'index.android.bundle', 'index.ios.bundle', 'index.bundle', 'main.jsbundle', 'InternalBytecode.js',
+]);
+const FRAME_RE = /^([A-Za-z.]+):(\d{1,7})(?::(\d{1,7}))?$/;
+
+export function isValidFrame(frame: string): boolean {
+  const m = FRAME_RE.exec(frame);
+  return m !== null && FRAME_FILES.has(m[1]);
+}
+
+// "at fn (loc)" or "at loc" (Hermes, V8) and "fn@loc" (JavaScriptCore). The function name is
+// never kept: it is free text as far as the allowlist is concerned.
+const AT_FRAME = /^\s*at\s+(?:.+?\s+\((.*)\)|(.*?))\s*$/;
+const AT_SIGN_FRAME = /^[^@\s]*@(.+)$/;
+const LOCATION = /^(?:address at )?(.*?):(\d{1,7})(?::(\d{1,7}))?$/;
 
 function parseFrame(line: string): { frame: string | null; stripped: boolean } {
-  let fn: string | undefined;
   let loc: string | undefined;
   const at = AT_FRAME.exec(line);
-  if (at) {
-    fn = at[1] ?? undefined;
-    loc = at[2] ?? at[3];
-  } else {
-    const sign = AT_SIGN_FRAME.exec(line.trim());
-    if (sign) {
-      fn = sign[1];
-      loc = sign[2];
-    }
-  }
+  if (at) loc = at[1] ?? at[2];
+  else loc = AT_SIGN_FRAME.exec(line.trim())?.[1];
   if (loc === undefined) return { frame: null, stripped: false };
   const m = LOCATION.exec(loc.trim());
   if (!m) return { frame: null, stripped: false };
-  const full = m[1];
-  const withoutQuery = full.split('?', 1)[0];
+  const withoutQuery = m[1].split('?', 1)[0];
   const base = withoutQuery.slice(withoutQuery.lastIndexOf('/') + 1);
-  if (!BUNDLE_FILE.test(base)) return { frame: null, stripped: false };
-  const stripped = withoutQuery !== base;
-  const name = fn !== undefined && FN_NAME.test(fn) ? fn : 'anonymous';
-  return { frame: `${name}@${base}:${m[2]}${m[3] !== undefined ? `:${m[3]}` : ''}`, stripped };
+  if (!FRAME_FILES.has(base)) return { frame: null, stripped: false };
+  return { frame: `${base}:${m[2]}${m[3] !== undefined ? `:${m[3]}` : ''}`, stripped: withoutQuery !== base };
 }
 
-/** Bundle-relative frames from an `Error.stack`. Everything else is dropped and counted. */
+/**
+ * Frames from an `Error.stack`: `file:line:col` with the file from a closed set. The
+ * `Name: message` header, every line before the first real frame, function names, directories and
+ * anything unparseable are dropped and counted.
+ */
 export function scrubStack(stack: unknown): { frames: string[]; dropped: number } {
   if (typeof stack !== 'string') return { frames: [], dropped: stack === undefined || stack === null ? 0 : 1 };
   const frames: string[] = [];
@@ -127,7 +134,7 @@ export function scrubStack(stack: unknown): { frames: string[]; dropped: number 
       dropped += 1;
       continue;
     }
-    if (stripped) dropped += 1;
+    if (stripped) dropped += 1; // a directory or URL prefix was removed
     if (frames.length < MAX_FRAMES) frames.push(frame);
     else dropped += 1;
   }
@@ -203,8 +210,13 @@ export function scrubEvent(raw: RawEvent): ScrubResult {
     dropped += r.dropped;
 
     const minute = utcMinute(Number.isFinite(raw.now) ? raw.now : 0);
+    // Typed events that differ only by a value (which permission, which provenance field) must
+    // not merge into one row.
+    const disc = ['permission', 'mismatch', 'reason'].map((k) => context[k] ?? '').join('|');
     const fingerprint =
-      raw.typed === true ? typedFingerprint(kind, code, site) : untypedFingerprint(kind, errorClass, frames);
+      raw.typed === true
+        ? typedFingerprint(kind, code, disc === '||' ? site : `${site}|${disc}`)
+        : untypedFingerprint(kind, errorClass, frames);
     return {
       event: { fingerprint, kind, code, severity, frames, route: r.template, context, count: 1, firstSeen: minute, lastSeen: minute },
       dropped,

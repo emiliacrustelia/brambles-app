@@ -21,6 +21,6 @@ describe('route error boundaries', () => {
 
   it.each(files)('%s exports ErrorBoundary', (file) => {
     const src = readFileSync(join(APP, file), 'utf8');
-    expect(src).toMatch(/export \{ RouteErrorBoundary as ErrorBoundary \} from '@\/diagnostics\/RouteErrorBoundary';/);
+    expect(src).toMatch(/^export \{ RouteErrorBoundary as ErrorBoundary \} from '@\/diagnostics\/RouteErrorBoundary';$/m);
   });
 });

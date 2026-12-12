@@ -11,7 +11,7 @@
 // play screen waits for `SessionStore.settled()` before opening results.
 // Changes here need the `human-reviewed` label.
 import type { Effect } from '@/engine/game/types';
-import { isAppError, type ErrorCode } from '@/errors/codes';
+import { isAppError, type AppError, type ErrorCode } from '@/errors/codes';
 import { log } from '@/platform/log';
 import type { SoundClip } from '@/platform/types';
 import type { HapticHint } from '@/theme/themes';
@@ -19,8 +19,9 @@ import type { CreateEffectRunner, EffectContext, SessionSensory } from './types'
 
 type Cue = 'correct' | 'timeUp';
 
-function codeOf(e: unknown, fallback: ErrorCode): ErrorCode {
-  return isAppError(e) ? e.code : fallback;
+function codeOf(e: unknown, fallback: ErrorCode): AppError | ErrorCode {
+  // The AppError itself, so the diagnostics recorder dedupes it against the adapter that raised it.
+  return isAppError(e) ? e : fallback;
 }
 
 export const createEffectRunner: CreateEffectRunner = (deps) => {

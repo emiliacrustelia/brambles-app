@@ -34,6 +34,24 @@ export const ERROR_CLASS_NAMES = [
 ] as const;
 export type ErrorClassName = (typeof ERROR_CLASS_NAMES)[number];
 
+/** The closed set of capture-site constants (never caller text). */
+export const SITES = [
+  'global', 'rejection', 'route', 'root', 'repo', 'log', 'selfcheck', 'provenance', 'drift', 'marker',
+  'metrickit', 'exitinfo', 'scrubber', 'startup', 'engine', 'session', 'storage', 'files', 'export', 'restore', 'unknown',
+] as const;
+
+/** The A38 permission and Info.plist vocabulary; anything else is not stored. */
+export function isAllowlistName(v: string): boolean {
+  return (
+    /^android\.permission\.[A-Z][A-Z_]{1,60}$/.test(v) ||
+    /^com\.(?:google\.android\.[a-z.]{1,40}|android\.vending)\.[A-Za-z]*[Pp]ermission\.[A-Z][A-Z_]{1,60}$/.test(v) ||
+    /^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*){1,5}\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION$/.test(v) ||
+    /^NS[A-Z][A-Za-z]{1,60}UsageDescription$/.test(v) ||
+    v === 'UIBackgroundModes' ||
+    v === 'CADisableMinimumFrameDuration'
+  );
+}
+
 const SOURCES = ['global', 'rejection', 'boundary', 'adapter', 'invariant', 'selfCheck', 'metricKit', 'exitInfo', 'marker', 'log'];
 const REASONS = ['crash', 'nativeCrash', 'anr', 'lowMemory', 'permissionChange', 'signaled', 'initFailure', 'hang', 'cpu', 'diskWrite', 'launch'];
 
@@ -45,7 +63,7 @@ export const CONTEXT_VALIDATORS: Readonly<Record<string, (v: string) => boolean>
   /** `isFatal` of a global-handler error. */
   fatal: (v) => v === 'true' || v === 'false',
   /** A constant site string from the capturing code (`root`, `route`, `startup`, ...). */
-  site: (v) => /^[a-z][a-z0-9._-]{0,31}$/.test(v),
+  site: (v) => (SITES as readonly string[]).includes(v),
   source: (v) => SOURCES.includes(v),
   errorClass: (v) => (ERROR_CLASS_NAMES as readonly string[]).includes(v),
   /** Exit reason bucket from the platform parsers. */
@@ -53,7 +71,7 @@ export const CONTEXT_VALIDATORS: Readonly<Record<string, (v: string) => boolean>
   /** Which provenance field disagreed with the native build. */
   mismatch: (v) => ['bundleId', 'gitSha', 'buildNumber', 'easBuildId', 'embeddedProvision'].includes(v),
   /** A permission name or Info.plist key outside the A38 allowlist. */
-  permission: (v) => /^[A-Za-z][A-Za-z0-9_.]{0,79}$/.test(v),
+  permission: isAllowlistName,
 };
 
 export interface BuildInfo {
@@ -82,7 +100,7 @@ export interface DiagEvent {
   readonly kind: EventKind;
   readonly code: EventCode;
   readonly severity: Severity;
-  /** At most 20 bundle-relative frames, `fn@file.bundle:line:col`. Empty for typed errors. */
+  /** At most 20 frames, `file.bundle:line:col`, file from a closed set; no function names. Empty for typed errors. */
   readonly frames: readonly string[];
   /** Route template without parameter values, e.g. `/child/[profileId]/results`; null if none. */
   readonly route: string | null;

@@ -1,7 +1,7 @@
 import { assert as assertProperty, constantFrom, oneof, property, string } from 'fast-check';
 import { MARKERS } from '../../test/diagnostics/markers';
 import { typedFingerprint, untypedFingerprint } from './fingerprint';
-import { routeTemplate, scrubBuild, scrubDevice, scrubEvent, scrubStack } from './scrubber';
+import { isValidFrame, isValidRoute, routeTemplate, scrubBuild, scrubDevice, scrubEvent, scrubStack } from './scrubber';
 import { MAX_FRAMES, parseUtcMinute, utcMinute } from './schema';
 
 const NOW = Date.UTC(2026, 11, 11, 10, 5, 42);
@@ -36,10 +36,10 @@ describe('scrubEvent', () => {
   });
 
   it('typed errors keep code and site only, no frames', () => {
-    const r = scrubEvent({ code: 'DB_WRITE_FULL', severity: 'error', now: NOW, typed: true, site: 'attempts', stack: 'at f (index.bundle:1:2)' });
+    const r = scrubEvent({ code: 'DB_WRITE_FULL', severity: 'error', now: NOW, typed: true, site: 'storage', stack: 'at f (index.bundle:1:2)' });
     expect(r.event.frames).toEqual([]);
-    expect(r.event.fingerprint).toBe(typedFingerprint('io', 'DB_WRITE_FULL', 'attempts'));
-    expect(r.event.context.site).toBe('attempts');
+    expect(r.event.fingerprint).toBe(typedFingerprint('io', 'DB_WRITE_FULL', 'storage'));
+    expect(r.event.context.site).toBe('storage');
     expect(r.dropped).toBe(1);
   });
 
@@ -52,7 +52,7 @@ describe('scrubEvent', () => {
     const r = scrubEvent({ code: 'JS_UNCAUGHT', severity: 'fatal', now: NOW, errorClass: 'TypeError', stack });
     expect(r.event.fingerprint).toBe(untypedFingerprint('js', 'TypeError', r.event.frames));
     // The sixth frame onwards does not change the fingerprint.
-    const other = scrubEvent({ code: 'JS_UNCAUGHT', severity: 'fatal', now: NOW, errorClass: 'TypeError', stack: stack.replace('f7', 'z7') });
+    const other = scrubEvent({ code: 'JS_UNCAUGHT', severity: 'fatal', now: NOW, errorClass: 'TypeError', stack: stack.replace('index.android.bundle:8:9', 'index.android.bundle:80:9') });
     expect(other.event.fingerprint).toBe(r.event.fingerprint);
     expect(r.dropped).toBe(1); // the "TypeError: boom" header
   });
@@ -72,13 +72,28 @@ describe('scrubStack', () => {
     ].join('\n');
     const { frames, dropped } = scrubStack(stack);
     expect(frames).toEqual([
-      'handler@index.android.bundle:10:20',
-      'run@index.bundle:3:4',
-      'native@index.android.bundle:1:2345',
-      'anonymous@index.bundle:5:6',
+      'index.android.bundle:10:20',
+      'index.bundle:3:4',
+      'index.android.bundle:1:2345',
+      'index.bundle:5:6',
+      'main.jsbundle:7:8',
     ]);
-    expect(dropped).toBeGreaterThanOrEqual(5);
+    expect(dropped).toBeGreaterThanOrEqual(4);
     expect(JSON.stringify(frames)).not.toContain(marker);
+  });
+
+  it('keeps no function names, header lines or unlisted file names', () => {
+    const stack = [
+      'Error: Sam failed\n    at Sam (index.bundle:1:2)',
+      '    at Sam Jones (index.bundle:3:4)',
+      '    at ok (Sam.js:5:6)',
+      '    at ok (sam.bundle:7:8)',
+      '    at ok (index.bundle.hbc:9:9)',
+      '    at ok (index.bundle:11:12)',
+    ].join('\n');
+    const { frames } = scrubStack(stack);
+    expect(frames).toEqual(['index.bundle:1:2', 'index.bundle:3:4', 'index.bundle:11:12']);
+    expect(JSON.stringify(frames)).not.toMatch(/Sam|sam|Jones/);
   });
 
   it('caps frames at 20', () => {
@@ -99,6 +114,17 @@ describe('routeTemplate', () => {
     expect(routeTemplate('/parent/(tabs)/settings').template).toBe('/parent/settings');
     expect(routeTemplate(`/child/${MARKERS[1]}`).template).toBe('/child/[param]');
     expect(routeTemplate(undefined)).toEqual({ template: null, dropped: 0 });
+    // Only the real dynamic segments survive; an invented [Sam] does not.
+    expect(routeTemplate('/child/[Sam]/results').template).toBe('/child/[param]/results');
+    expect(routeTemplate('/child/Sam/sam').template).toBe('/child/[param]/[param]');
+  });
+
+  it('isValidRoute and isValidFrame accept only clean values', () => {
+    expect(isValidRoute('/child/[profileId]/results')).toBe(true);
+    expect(isValidRoute('/child/Sam')).toBe(false);
+    expect(isValidFrame('index.bundle:1:2')).toBe(true);
+    expect(isValidFrame('Sam.js:1:2')).toBe(false);
+    expect(isValidFrame('Sam@index.bundle:1:2')).toBe(false);
   });
 });
 
@@ -126,6 +152,37 @@ describe('scrubBuild and scrubDevice', () => {
   });
 });
 
+describe('context allowlist', () => {
+  it('stores only closed vocabularies for every key', () => {
+    for (const m of MARKERS) {
+      const context = Object.fromEntries(['fatal', 'site', 'source', 'errorClass', 'reason', 'mismatch', 'permission', 'other'].map((k) => [k, m]));
+      const r = scrubEvent({ code: 'JS_UNCAUGHT', severity: 'error', now: NOW, site: m, context });
+      expect(JSON.stringify(r.event)).not.toContain(m);
+      expect(r.event.context).toEqual({ errorClass: 'Other' });
+    }
+  });
+
+  it('accepts the A38 vocabulary for permission and the site list', () => {
+    const r = scrubEvent({
+      code: 'PERM_DRIFT', severity: 'error', now: NOW, typed: true, site: 'drift',
+      context: { permission: 'android.permission.CAMERA' },
+    });
+    expect(r.event.context).toEqual({ permission: 'android.permission.CAMERA', site: 'drift' });
+    for (const ok of ['NSCameraUsageDescription', 'UIBackgroundModes', 'com.example.mathfacts.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION']) {
+      expect(scrubEvent({ code: 'PERM_DRIFT', severity: 'error', now: NOW, typed: true, site: 'drift', context: { permission: ok } }).event.context.permission).toBe(ok);
+    }
+  });
+
+  it('typed events that differ by permission or mismatch field get different fingerprints', () => {
+    const f = (permission: string) =>
+      scrubEvent({ code: 'PERM_DRIFT', severity: 'error', now: NOW, typed: true, site: 'drift', context: { permission } }).event.fingerprint;
+    expect(f('android.permission.CAMERA')).not.toBe(f('android.permission.RECORD_AUDIO'));
+    const g = (mismatch: string) =>
+      scrubEvent({ code: 'PROVENANCE_MISMATCH', severity: 'error', now: NOW, typed: true, site: 'provenance', context: { mismatch } }).event.fingerprint;
+    expect(g('gitSha')).not.toBe(g('bundleId'));
+  });
+});
+
 describe('property: no marker survives the scrubber', () => {
   it('never stores free text, whatever the input', () => {
     const text = oneof(constantFrom(...MARKERS), string({ unit: 'grapheme' }));
@@ -137,9 +194,9 @@ describe('property: no marker survives the scrubber', () => {
           severity: 'error',
           now: NOW,
           errorClass: marked,
-          stack: `Error: ${marked}\n    at ${marked} (/x/${b}/index.bundle:1:2)\n    at f (${c}:1:2)\n${marked}`,
+          stack: `Error: ${marked}\n    at ${marked} (/x/${b}/index.bundle:1:2)\n    at f (${c}:1:2)\n    at ${marked} (${marked}.js:1:2)\n${marked}`,
           route: `/child/${marked}/results/${b}`,
-          context: { source: marked, site: marked, permission: marked, other: marked },
+          context: { source: marked, site: marked, permission: marked, reason: marked, mismatch: marked, fatal: marked, errorClass: marked, other: marked },
           message: marked,
           nickname: marked,
         });

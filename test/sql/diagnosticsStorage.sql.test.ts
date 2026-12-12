@@ -3,7 +3,7 @@
 // mathfacts.db: its single table is created by the storage itself, not by a migration.
 import Database from 'better-sqlite3';
 import { createDiagnosticsLog } from '@/diagnostics/log';
-import { createSqliteStorage, parseStoredEvent } from '@/diagnostics/sqliteStorage';
+import { createSqliteStorage, createSyncSqliteStorage, parseStoredEvent, type SyncDb } from '@/diagnostics/sqliteStorage';
 import { MAX_EVENTS, utcMinute, type DiagEvent } from '@/diagnostics/schema';
 import { betterSqliteDriver } from './driver';
 
@@ -89,5 +89,43 @@ describe('diagnostics.db storage', () => {
     expect(top.count).toBe(2);
     await log.clear();
     expect(db.prepare('SELECT count(*) AS n FROM diag_event').get()).toEqual({ n: 0 });
+  });
+
+  it('re-validates frames and routes: names, unlisted files and plain routes are dropped on read', async () => {
+    const { db, storage } = await open();
+    const bad = { ...ev(5), frames: ['Sam@index.bundle:1:2', 'Sam.js:1:2', 'index.bundle:3:4', 'index.bundle:5'], route: '/child/Sam' };
+    db.prepare('INSERT INTO diag_event (fingerprint, last_seen, json) VALUES (?, ?, ?)').run(bad.fingerprint, bad.lastSeen, JSON.stringify(bad));
+    const row = (await storage.readAll())[0];
+    expect(row.frames).toEqual(['index.bundle:3:4', 'index.bundle:5']);
+    expect(row.route).toBeNull();
+    expect(JSON.stringify(row)).not.toContain('Sam');
+  });
+});
+
+function syncDb(db: Database.Database): SyncDb {
+  return {
+    execSync: (sql) => void db.exec(sql),
+    runSync: (sql, params) => db.prepare(sql).run(...params),
+    getAllSync: <T,>(sql: string, params: (string | number | null)[]) => db.prepare(sql).all(...params) as T[],
+  };
+}
+
+describe('synchronous storage (fatal errors, M1)', () => {
+  it('addSync is on disk when it returns, and merges with earlier rows', async () => {
+    const db = new Database(':memory:');
+    const storage = createSyncSqliteStorage(syncDb(db));
+    const log = createDiagnosticsLog({ storage: async () => storage, syncStorage: storage, now: () => T0 });
+    log.addSync(ev(1, T0, { severity: 'fatal' }));
+    expect(db.prepare('SELECT count(*) AS n FROM diag_event').get()).toEqual({ n: 1 });
+    log.addSync(ev(1, T0 + 60_000));
+    const row = db.prepare('SELECT json FROM diag_event').get() as { json: string };
+    expect(JSON.parse(row.json)).toMatchObject({ count: 2, severity: 'fatal' });
+  });
+
+  it('a new session reads what the sync path wrote', async () => {
+    const db = new Database(':memory:');
+    createDiagnosticsLog({ storage: async () => createSyncSqliteStorage(syncDb(db)), syncStorage: createSyncSqliteStorage(syncDb(db)), now: () => T0 }).addSync(ev(9));
+    const next = createDiagnosticsLog({ storage: async () => createSyncSqliteStorage(syncDb(db)), now: () => T0 });
+    expect((await next.snapshot()).events.map((e) => e.fingerprint)).toEqual([ev(9).fingerprint]);
   });
 });

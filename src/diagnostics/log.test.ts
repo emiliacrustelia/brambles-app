@@ -127,4 +127,44 @@ describe('diagnostics log', () => {
     await expect(log.clear()).resolves.toBeUndefined();
     expect((await log.snapshot()).events).toEqual([]);
   });
+
+  it('a report never contains events older than 30 days, even if the app kept running', async () => {
+    let now = T0;
+    const { log } = setup(createMemoryStorage(), () => now);
+    log.add(ev(1, T0));
+    expect((await log.snapshot()).events).toHaveLength(1);
+    now = T0 + 31 * DAY;
+    expect((await log.snapshot()).events).toEqual([]);
+  });
+
+  it('expires stale rows loaded from an earlier session', async () => {
+    const storage = createMemoryStorage();
+    await storage.upsert(ev(1, T0 - 40 * DAY));
+    await storage.upsert(ev(2, T0));
+    const { log } = setup(storage);
+    expect((await log.snapshot()).events.map((e) => e.fingerprint)).toEqual([ev(2).fingerprint]);
+    expect([...storage.rows.keys()]).toEqual([ev(2).fingerprint]);
+  });
+
+  it('clear resets the dropped and scrubbed counters', async () => {
+    const storage = createMemoryStorage();
+    storage.upsert = async () => {
+      throw new Error('x');
+    };
+    const { log } = setup(storage);
+    log.add(ev(1), 4);
+    expect((await log.snapshot()).counters).toEqual({ dropped: 1, scrubbed: 4 });
+    await log.clear();
+    expect((await log.snapshot()).counters).toEqual({ dropped: 0, scrubbed: 0 });
+  });
+
+  it('evicts in a stable order when last-seen times tie', async () => {
+    const { log } = setup();
+    for (let i = 0; i < MAX_EVENTS + 3; i++) log.add(ev(i, T0));
+    const fps = (await log.snapshot()).events.map((e) => e.fingerprint);
+    expect(fps).toHaveLength(MAX_EVENTS);
+    // The three earliest-added rows go first.
+    for (let i = 0; i < 3; i++) expect(fps).not.toContain(ev(i).fingerprint);
+    expect(fps).toContain(ev(3).fingerprint);
+  });
 });

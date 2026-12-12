@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { FakeWallClock } from '../../../test/fakes/clock';
 import { createFakePlatform } from '../../../test/fakes/platform';
 import { createInMemoryRepos } from '../../../test/fakes/repos';
-import { MARKERS } from '../../../test/diagnostics/markers';
+import { findMarkers } from '../../../test/diagnostics/markers';
 import ParentLayout from '../../../app/parent/_layout';
 import { createDiagnosticsLog, createMemoryStorage } from '@/diagnostics/log';
 import { createDiagnostics, type Diagnostics } from '@/diagnostics/recorder';
@@ -63,8 +63,8 @@ describe('Diagnostics screen', () => {
 
   it('shows "N problems recorded since 11 December"', async () => {
     record();
-    diag.recordCode('JS_UNCAUGHT', 'error', 'x');
-    diag.recordCode('JS_UNCAUGHT', 'error', 'y');
+    diag.recordCode('JS_UNCAUGHT', 'error', 'global');
+    diag.recordCode('JS_UNCAUGHT', 'error', 'route');
     await renderScreen();
     await waitFor(() => expect(screen.getByTestId('diagnostics-status').props.children).toBe('3 problems recorded since 11 December'));
   });
@@ -85,6 +85,16 @@ describe('Diagnostics screen', () => {
     await fireEvent.press(screen.getByLabelText(en.diagnostics.send));
     await waitFor(() => expect(screen.getByTestId('diagnostics-sent')).toBeTruthy());
     expect(platform.share.shared[0]).toBeDefined();
+  });
+
+  it('shows each event in plain words as well as the raw JSON', async () => {
+    record(2);
+    await renderScreen();
+    await waitFor(() => expect(screen.getByLabelText(en.diagnostics.viewDetails)).toBeTruthy());
+    await fireEvent.press(screen.getByLabelText(en.diagnostics.viewDetails));
+    const line = screen.getByTestId('diagnostics-event').props.children as string;
+    expect(line).toBe('Saving failed because the phone’s storage was full. Happened 2 times, last on 11 December.');
+    expect(screen.getByTestId('diagnostics-payload')).toBeTruthy();
   });
 
   it('send writes to the cache, opens the share sheet and deletes the file afterwards', async () => {
@@ -124,18 +134,25 @@ describe('Diagnostics screen', () => {
 });
 
 describe('report contents', () => {
-  it('contains no marker even when the database is full of marker nicknames and errors quote them', async () => {
-    for (const [i, m] of MARKERS.entries()) {
-      // A profile and an error that carries the marker in message, stack, route and context.
-      await services.repos.profiles.create({ nickname: `Kid${i}`, colour: 'slate', glyph: 'circle' }).catch(() => undefined);
-      const err = new RangeError(`${m} answered ${m}`);
-      err.stack = `RangeError: ${m}\n    at ${m} (/Users/${m}/app/index.bundle:3:4)\n    at ok (index.bundle:5:6)`;
-      diag.recordError(err, { code: 'JS_UNCAUGHT', site: 'global', source: 'global', route: `/child/${m}/results` });
-      (diag as { recordCode: (...a: unknown[]) => void }).recordCode('DB_INTEGRITY', 'error', m, { deviceName: m, permission: m }, `/x/${m}`);
+  it('contains none of the stored nicknames or answers, which are injected into every error field', async () => {
+    const names = ['Sam', 'Ada Lovelace', 'Kid0', 'Kid1'];
+    for (const nickname of names) {
+      const r = await services.repos.profiles.create({ nickname, colour: 'slate', glyph: 'circle' });
+      expect(r.ok).toBe(true);
+    }
+    // Read the nicknames back from the database, as app code would, and quote them in errors.
+    const stored = (await services.repos.profiles.list()).map((p) => p.nickname);
+    expect(stored.sort()).toEqual([...names].sort());
+    for (const nick of stored) {
+      const err = new RangeError(`${nick} answered 4817263`);
+      err.stack = `RangeError: ${nick}\n    at ${nick} (/Users/${nick}/app/index.bundle:3:4)\n    at ok (${nick}.js:5:6)`;
+      diag.recordError(err, { code: 'JS_UNCAUGHT', site: 'global', source: 'global', route: `/child/${nick}/results` });
+      diag.recordCode('DB_INTEGRITY', 'error', nick, { deviceName: nick, permission: nick, reason: nick }, `/x/${nick}`);
     }
     const report = await buildReport(diag, NOW, currentBuild(), currentDevice());
     const json = reportJson(report);
-    for (const m of MARKERS) expect(json).not.toContain(m);
+    for (const nick of stored) expect(json).not.toContain(nick);
+    expect(findMarkers(report)).toEqual([]);
     expect(report.counters.scrubbed).toBeGreaterThan(0);
     expect(report.events.length).toBeGreaterThan(0);
   });

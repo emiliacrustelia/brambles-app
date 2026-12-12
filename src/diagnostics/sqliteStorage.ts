@@ -6,6 +6,7 @@
 import type { SqlDriver } from '@/db/driver';
 import { ERROR_CODES, isErrorCode, WARNING_REASONS } from '@/errors/codes';
 import type { DiagStorage } from './log';
+import { isValidFrame, isValidRoute } from './scrubber';
 import { CONTEXT_VALIDATORS, EVENT_KINDS, MAX_FRAMES, parseUtcMinute, SEVERITIES, type DiagEvent } from './schema';
 
 export const DIAGNOSTICS_DB_NAME = 'diagnostics.db';
@@ -34,8 +35,8 @@ export function parseStoredEvent(json: string): DiagEvent | null {
     if (typeof e.firstSeen !== 'string' || Number.isNaN(parseUtcMinute(e.firstSeen))) return null;
     if (typeof e.lastSeen !== 'string' || Number.isNaN(parseUtcMinute(e.lastSeen))) return null;
     if (typeof e.count !== 'number' || !Number.isInteger(e.count) || e.count < 1) return null;
-    const frames = Array.isArray(e.frames) ? e.frames.filter((f): f is string => typeof f === 'string' && f.length < 200).slice(0, MAX_FRAMES) : [];
-    const route = typeof e.route === 'string' && /^\/[A-Za-z0-9/[\]().-]{0,120}$/.test(e.route) ? e.route : null;
+    const frames = Array.isArray(e.frames) ? e.frames.filter((f): f is string => typeof f === 'string' && isValidFrame(f)).slice(0, MAX_FRAMES) : [];
+    const route = typeof e.route === 'string' && isValidRoute(e.route) ? e.route : null;
     const context: Record<string, string> = {};
     if (typeof e.context === 'object' && e.context !== null) {
       for (const [k, v] of Object.entries(e.context)) {
@@ -85,5 +86,49 @@ export async function createSqliteStorage(driver: SqlDriver): Promise<DiagStorag
     async clear() {
       await driver.run('DELETE FROM diag_event');
     },
+  };
+}
+
+/** The synchronous subset of expo-sqlite's `SQLiteDatabase` (and of a better-sqlite3 adapter in tests). */
+export interface SyncDb {
+  execSync(sql: string): void;
+  runSync(sql: string, params: (string | number | null)[]): unknown;
+  getAllSync<T>(sql: string, params: (string | number | null)[]): T[];
+}
+
+const UPSERT = `INSERT INTO diag_event (fingerprint, last_seen, json) VALUES (?, ?, ?)
+         ON CONFLICT (fingerprint) DO UPDATE SET last_seen = excluded.last_seen, json = excluded.json`;
+
+/**
+ * The same storage over a synchronous connection, opened eagerly at startup. Its `*Sync` methods
+ * let a fatal JS error be written before React Native's handler ends the app (§6.13).
+ */
+export function createSyncSqliteStorage(db: SyncDb): DiagStorage {
+  db.execSync(CREATE);
+  db.execSync(CREATE_INDEX);
+  const readAllSync = (): DiagEvent[] => {
+    const out: DiagEvent[] = [];
+    for (const r of db.getAllSync<{ json: string }>('SELECT json FROM diag_event ORDER BY last_seen DESC', [])) {
+      const e = parseStoredEvent(r.json);
+      if (e) out.push(e);
+    }
+    return out;
+  };
+  const upsertSync = (event: DiagEvent): void => {
+    db.runSync(UPSERT, [event.fingerprint, event.lastSeen, JSON.stringify(event)]);
+  };
+  const removeSync = (fps: readonly string[]): void => {
+    for (const fp of fps) db.runSync('DELETE FROM diag_event WHERE fingerprint = ?', [fp]);
+  };
+  return {
+    readAll: async () => readAllSync(),
+    upsert: async (e) => upsertSync(e),
+    remove: async (fps) => removeSync(fps),
+    clear: async () => {
+      db.runSync('DELETE FROM diag_event', []);
+    },
+    readAllSync,
+    upsertSync,
+    removeSync,
   };
 }
