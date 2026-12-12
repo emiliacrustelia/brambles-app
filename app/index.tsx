@@ -9,6 +9,7 @@ import { useTheme } from '@/theme/useTheme';
 import { Button } from '@/ui/primitives/Button';
 import { Screen } from '@/ui/primitives/Screen';
 import { Text } from '@/ui/primitives/Text';
+export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBoundary';
 
 export default function ProfilePicker() {
   const t = useTheme();

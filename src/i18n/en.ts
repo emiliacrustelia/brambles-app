@@ -403,6 +403,33 @@ export const en = {
       strong: 'Even more tricky facts; expect more misses',
     },
   },
+  // Error diagnostics, O1 (PLAN §6.13, i3-04). Own block; calm wording, no blame, no alarm.
+  diagnostics: {
+    title: 'Diagnostics',
+    explain:
+      'The app keeps a short list of its own problems on this device. It contains no names, answers or scores, and the app never sends it anywhere. You can look at it, and send it from your own mail app if you choose to.',
+    statusNone: 'No problems recorded.',
+    status: (count: number, since: string) => `${count} ${count === 1 ? 'problem' : 'problems'} recorded since ${since}`,
+    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    viewDetails: 'View details',
+    hideDetails: 'Hide details',
+    detailsNote: 'This is exactly what a report contains.',
+    send: 'Send a report',
+    sendNote: 'Opens the share sheet. You pick the mail app and who it goes to; nothing is sent until you do.',
+    sending: 'Preparing the report…',
+    sent: 'The share sheet has closed. The temporary copy in this app has been deleted.',
+    sendFailed: 'The report could not be prepared. Nothing was shared.',
+    clear: 'Clear diagnostics',
+    cleared: 'The list is empty.',
+    back: 'Back',
+    shareTitle: 'Math Facts diagnostics report',
+    boundary: {
+      title: 'Something went wrong',
+      body: 'Your answers are safe. Let’s try again.',
+      retry: 'Try again',
+      home: 'Back to start',
+    },
+  },
 } as const;
 
 export type Strings = typeof en;

@@ -5,6 +5,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useServices } from '@/features/services';
 import { parseId, useLoad } from '@/features/useLoad';
 import { ThemeProvider } from '@/theme/ThemeProvider';
+export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBoundary';
 
 export default function ChildLayout() {
   const { profileId } = useLocalSearchParams<{ profileId: string }>();

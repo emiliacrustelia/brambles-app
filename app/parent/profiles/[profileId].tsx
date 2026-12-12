@@ -4,6 +4,7 @@ import { Screen } from '@/ui/primitives/Screen';
 import { useServices } from '@/features/services';
 import { ProfileForm } from '@/features/profiles/ProfileForm';
 import { parseId, useLoad } from '@/features/useLoad';
+export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBoundary';
 
 export default function EditProfile() {
   const { profileId } = useLocalSearchParams<{ profileId: string }>();

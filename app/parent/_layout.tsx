@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useStore } from 'zustand';
 import { useServices } from '@/features/services';
+export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBoundary';
 
 export default function ParentLayout() {
   const { appStore, wallClock } = useServices();

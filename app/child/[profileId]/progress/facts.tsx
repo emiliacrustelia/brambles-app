@@ -3,6 +3,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import type { Op } from '@/engine/game/types';
 import { FactMapsScreen } from '@/features/factMaps/FactMapsScreen';
 import { parseId } from '@/features/useLoad';
+export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBoundary';
 
 const OPS: readonly Op[] = ['add', 'sub', 'mul', 'div'];
 

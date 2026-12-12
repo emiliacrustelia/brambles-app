@@ -51,7 +51,7 @@ export const CONTEXT_VALIDATORS: Readonly<Record<string, (v: string) => boolean>
   /** Exit reason bucket from the platform parsers. */
   reason: (v) => REASONS.includes(v),
   /** Which provenance field disagreed with the native build. */
-  mismatch: (v) => ['bundleId', 'gitSha', 'buildNumber', 'easBuildId'].includes(v),
+  mismatch: (v) => ['bundleId', 'gitSha', 'buildNumber', 'easBuildId', 'embeddedProvision'].includes(v),
   /** A permission name or Info.plist key outside the A38 allowlist. */
   permission: (v) => /^[A-Za-z][A-Za-z0-9_.]{0,79}$/.test(v),
 };

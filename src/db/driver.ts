@@ -1,6 +1,7 @@
 // A minimal async SQL port (PLAN §6.7). Repositories and queries are written against this, so the
 // same hand-written SQL runs on expo-sqlite in the app (client.ts) and on better-sqlite3 in the
 // SQL tests (test/sql/driver.ts). Bound parameters only: values never go into the SQL text.
+import { getDiagnostics } from '@/diagnostics/recorder';
 import { AppError } from '@/errors/codes';
 
 export type SqlValue = string | number | null;
@@ -35,11 +36,16 @@ export function toAppError(e: unknown): AppError {
   return new AppError('DB_WRITE_FAILED');
 }
 
-/** Runs `fn`, converting anything it throws into an AppError. */
+/**
+ * Runs `fn`, converting anything it throws into an AppError. The typed error is recorded in the
+ * local diagnostics log (§6.13: the repository adapter is a capture point) and rethrown.
+ */
 export async function guard<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch (e) {
-    throw toAppError(e);
+    const typed = toAppError(e);
+    getDiagnostics()?.recordError(typed, { code: typed.code, site: 'repo', source: 'adapter' });
+    throw typed;
   }
 }

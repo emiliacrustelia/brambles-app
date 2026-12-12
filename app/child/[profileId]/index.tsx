@@ -9,6 +9,7 @@ import { appVersion } from '@/features/appVersion';
 import { startSession } from '@/features/play/startSession';
 import { ChildHome } from '@/features/setup/ChildHome';
 import { parseId, useLoad } from '@/features/useLoad';
+export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBoundary';
 
 export default function ChildHomeScreen() {
   const { profileId } = useLocalSearchParams<{ profileId: string }>();

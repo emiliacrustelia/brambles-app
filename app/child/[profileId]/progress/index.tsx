@@ -2,6 +2,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { HistoryScreen } from '@/features/progress/HistoryScreen';
 import { parseId } from '@/features/useLoad';
+export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBoundary';
 
 export default function History() {
   const { profileId } = useLocalSearchParams<{ profileId: string }>();

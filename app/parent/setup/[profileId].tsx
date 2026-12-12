@@ -9,6 +9,7 @@ import { startSession } from '@/features/play/startSession';
 import { saveCard } from '@/features/setup/saveAndStart';
 import { SetupForm } from '@/features/setup/SetupForm';
 import { parseId, useLoad } from '@/features/useLoad';
+export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBoundary';
 
 export default function Setup() {
   const { profileId } = useLocalSearchParams<{ profileId: string }>();

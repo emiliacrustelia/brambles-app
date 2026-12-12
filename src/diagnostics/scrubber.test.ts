@@ -1,10 +1,9 @@
 import { assert as assertProperty, constantFrom, oneof, property, string } from 'fast-check';
+import { MARKERS } from '../../test/diagnostics/markers';
 import { typedFingerprint, untypedFingerprint } from './fingerprint';
 import { routeTemplate, scrubBuild, scrubDevice, scrubEvent, scrubStack } from './scrubber';
 import { MAX_FRAMES, parseUtcMinute, utcMinute } from './schema';
 
-/** Marker strings a child's data could contain: bidi, zero-width, emoji, names. */
-export const MARKERS = ['Zo‮ë​', 'Ada⁦Lovelace', '🦊Fox🦊', 'Marker-Nick-77', 'ans=12345'];
 const NOW = Date.UTC(2026, 11, 11, 10, 5, 42);
 
 describe('scrubEvent', () => {

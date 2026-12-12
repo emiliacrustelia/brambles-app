@@ -6,7 +6,13 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { installDiagnostics } from '@/diagnostics/install';
+import { RootErrorBoundary } from '@/diagnostics/RootErrorBoundary';
 import { AppStartup } from '@/features/startup/AppStartup';
+export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBoundary';
+
+// Error diagnostics (PLAN §6.13): handlers go in before anything renders; never throws.
+installDiagnostics();
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -15,12 +21,14 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <StatusBar style="auto" />
-        <AppStartup>
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="gate" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="play" options={{ headerShown: false, gestureEnabled: false }} />
-          </Stack>
-        </AppStartup>
+        <RootErrorBoundary>
+          <AppStartup>
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="gate" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="play" options={{ headerShown: false, gestureEnabled: false }} />
+            </Stack>
+          </AppStartup>
+        </RootErrorBoundary>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
