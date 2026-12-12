@@ -79,9 +79,9 @@ describe('fake platform adapters', () => {
 describe('FakeDiagnosticsReader', () => {
   it('resolves queued snapshots in order, then null', async () => {
     const p = createFakePlatform();
-    expect(await p.diagnostics.read()).toBeNull();
+    expect(await p.diagnostics.readNextLaunch()).toBeNull();
     const snapshot = {
-      exits: [{ code: 'ANR' as const, atWallMs: 1_765_400_000_000, frames: ['libapp.so+0x1f2c'] }],
+      records: [{ source: 'exitInfo' as const, raw: '{"reason":6,"importance":100,"timestamp":1765400000000}' }],
       previousExitClean: false,
       permissionDrift: [],
       provenance: {
@@ -90,13 +90,12 @@ describe('FakeDiagnosticsReader', () => {
         gitSha: null,
         easBuildId: null,
         debuggable: false,
-        devClientPresent: false,
-        expoUpdatesPresent: false,
+        embeddedProvision: false,
       },
     };
     p.diagnostics.next.push(snapshot);
-    expect(await p.diagnostics.read()).toBe(snapshot);
-    expect(await p.diagnostics.read()).toBeNull();
+    expect(await p.diagnostics.readNextLaunch()).toBe(snapshot);
+    expect(await p.diagnostics.readNextLaunch()).toBeNull();
     expect(p.diagnostics.reads).toBe(3);
   });
 });

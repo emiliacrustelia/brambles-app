@@ -9,8 +9,8 @@ jest.mock('./appState', () => ({ appStateAdapter: {} }));
 
 describe('noopDiagnosticsReader', () => {
   it('resolves null on every read', async () => {
-    await expect(noopDiagnosticsReader.read()).resolves.toBeNull();
-    await expect(noopDiagnosticsReader.read()).resolves.toBeNull();
+    await expect(noopDiagnosticsReader.readNextLaunch()).resolves.toBeNull();
+    await expect(noopDiagnosticsReader.readNextLaunch()).resolves.toBeNull();
   });
 
   it('is the diagnostics adapter the app wires in', () => {

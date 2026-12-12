@@ -4,7 +4,7 @@
 import type { DiagnosticsReaderAdapter } from './types';
 
 export const noopDiagnosticsReader: DiagnosticsReaderAdapter = {
-  async read() {
+  async readNextLaunch() {
     return null;
   },
 };

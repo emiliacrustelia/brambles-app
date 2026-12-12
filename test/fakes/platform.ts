@@ -130,7 +130,7 @@ export class FakeDiagnosticsReader implements DiagnosticsReaderAdapter {
   /** Test control: what the next reads resolve with, in order; empty → null (module absent). */
   readonly next: (NativeDiagnosticsSnapshot | null)[] = [];
   reads = 0;
-  async read(): Promise<NativeDiagnosticsSnapshot | null> {
+  async readNextLaunch(): Promise<NativeDiagnosticsSnapshot | null> {
     this.reads++;
     return this.next.length ? (this.next.shift() ?? null) : null;
   }

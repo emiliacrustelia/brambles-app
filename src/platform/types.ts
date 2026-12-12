@@ -6,7 +6,6 @@
 // diagnostics module (§6.13, C8 v3); faked in test/fakes/platform.ts. Changes here need the
 // `human-reviewed` label.
 import type { Clock, WallClock } from '@/engine/ports';
-import type { ErrorCode } from '@/errors/codes';
 import type { HapticHint, SoundSet } from '@/theme/themes';
 
 export type { Clock, WallClock };
@@ -91,74 +90,26 @@ export interface DocumentPickerAdapter {
   pickJson(): Promise<PickedDocument | null>;
 }
 
-/**
- * C8 v3: native exit and diagnostic codes the next-launch read can report (§6.13 "Native crashes,
- * ANRs, hangs", plus the MetricKit disk-write exceptions and Android permission-change exits).
- */
-export type NativeExitCode = Extract<
-  ErrorCode,
-  | 'NATIVE_CRASH'
-  | 'JAVA_CRASH'
-  | 'ANR'
-  | 'LOW_MEMORY_KILL'
-  | 'PERM_KILLED'
-  | 'IOS_HANG'
-  | 'IOS_CPU_EXCEPTION'
-  | 'IOS_DISK_WRITE_EXCEPTION'
-  | 'IOS_LAUNCH_DIAGNOSTIC'
->;
-
-/**
- * C8 v3: one native exit or diagnostic from a previous run (§6.13): Android 11+
- * `ApplicationExitInfo` or an iOS MetricKit diagnostic payload. Only allowlisted fields: no
- * process names, descriptions, paths, device names or identifiers. The scrubber still rebuilds
- * the stored event from its own schema and truncates the time to the minute.
- */
+/** C8 v3: raw next-launch data from `modules/diagnostics` (§6.13). Untrusted: never stored as is,
+ *  only through the i3-04 scrubber. Read after the first render, behind a build-time flag. */
 export interface NativeExitRecord {
-  readonly code: NativeExitCode;
-  /** When the exit or diagnostic happened, epoch ms (UTC). */
-  readonly atWallMs: number;
-  /**
-   * Up to 20 symbol frames, module-relative (library or binary name + offset or symbol), never
-   * absolute paths. Empty when the platform gives no trace (for example, Android before API 31).
-   */
-  readonly frames: readonly string[];
+  readonly source: 'metricKit' | 'exitInfo';
+  /** iOS: MXDiagnosticPayload JSON string. Android: ApplicationExitInfo as JSON (reason,
+   *  importance, timestamp, trace text from API 31). JS-side parsers map it to C9 codes. */
+  readonly raw: string;
 }
-
-/** C8 v3: what the diagnostics module reads once per launch, after the first render (§6.13). */
 export interface NativeDiagnosticsSnapshot {
-  /** Exits and diagnostics since the last read; each is reported once. */
-  readonly exits: readonly NativeExitRecord[];
-  /**
-   * The clean-exit marker (all platforms): true when the previous run ended cleanly, false when
-   * it did not (`UNCLEAN_EXIT` unless an exit record explains it), null on the first launch.
-   */
+  readonly records: readonly NativeExitRecord[];
+  /** False when the clean-exit marker shows the previous run did not end cleanly; null on first launch. */
   readonly previousExitClean: boolean | null;
-  /**
-   * Installed Android permissions or iOS Info.plist keys outside the allowlist embedded at build
-   * time (A38); empty when they match. Non-empty → `PERM_DRIFT`.
-   */
+  /** Permission names or Info.plist keys outside the A38 allowlist embedded at build time. */
   readonly permissionDrift: readonly string[];
-  /** Build provenance as the native build reports it, checked against the JS bundle (§6.12). */
-  readonly provenance: {
-    readonly bundleId: string;
-    readonly buildNumber: string;
-    readonly gitSha: string | null;
-    readonly easBuildId: string | null;
-    /** Android `FLAG_DEBUGGABLE`, or iOS `embedded.mobileprovision` present. */
-    readonly debuggable: boolean;
-    readonly devClientPresent: boolean;
-    readonly expoUpdatesPresent: boolean;
-  };
+  readonly provenance: { readonly bundleId: string; readonly gitSha: string | null; readonly buildNumber: string;
+    readonly easBuildId: string | null; readonly debuggable: boolean; readonly embeddedProvision: boolean };
 }
-
-/**
- * C8 v3: the local diagnostics module (§6.13, `modules/`). Read on the next launch, after the
- * first render, inside try/catch and behind a feature flag. Resolves null when the module is
- * absent, the flag is off or the read fails; never throws. Nothing here touches the network.
- */
 export interface DiagnosticsReaderAdapter {
-  read(): Promise<NativeDiagnosticsSnapshot | null>;
+  /** null when the flag is off or the module is missing (Expo Go, tests). Never throws. Each record is returned once. */
+  readNextLaunch(): Promise<NativeDiagnosticsSnapshot | null>;
 }
 
 /** Every adapter, as one object for dependency injection. */
