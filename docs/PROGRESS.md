@@ -4,9 +4,9 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 
 ## Current
 
-- Increment: 2 (v0.2)
-- Day: 8
-- Next command: `/inc2-06-release-v0.2` (all five Increment 2 streams merged 2026-12-11; device checks for the new features join the first phone session)
+- Increment: 3 (v0.3)
+- Day: 15
+- Next command: `/inc3-00-kickoff` (v0.2 tagged; the v0.1 and v0.2 sign-offs and the Increment 2 device checks are deferred to the first phone session; Google Play closed test deferred until the Play Console account exists)
 
 ## Steps
 
@@ -31,7 +31,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 | i2-03 | `/inc2-03-charts` | Inc 2 · days 8–11 | i2-00 | done | 2026-12-11 | main @ fbbe602 (PR #41) | Histogram (Q2; Countdown "ran out" bin), points line with best-so-far and record markers, outcome bars, lifetime totals (Q7), Versus won/lost/tie, setup filter chips, table toggles and spoken summaries; shared `Hatch`/`Legend`; results Fact map button. Q6 caps history at 50 games (captioned) |
 | i2-04 | `/inc2-04-custom-npc` | Inc 2 · days 8–9 | i2-00 | done | 2026-12-11 | main @ b6d4b3d (PR #39) | Custom opponent in Versus setup: three steppers on the A12 grid, slowest line, plain description, card-title note; no sampler, preset or contract change |
 | i2-05 | `/inc2-05-json-export` | Inc 2 · days 9–11 | i2-00 | done | 2026-12-11 | main @ 47c4d63 (PR #43, `human-reviewed`) | Strict documented backup format v1, snapshot via `repos.backup.readAll`, export behind the step-up challenge (one pass, one export), real share adapter (cache `exports/` only, partial file deleted on failure, delete after the sheet closes, launch sweep), Data screen and dashboard row. Device checks pending (see slips) |
-| i2-06 | `/inc2-06-release-v0.2` | Inc 2 · days 12–14 | i2-01…05 | todo | | | |
+| i2-06 | `/inc2-06-release-v0.2` | Inc 2 · days 12–14 | i2-01…05 | done (with deferrals) | 2026-12-11 | main @ e57dec9 (PR #46); tag `v0.2.0` | Release review of `main` (6e8dddc): OK to tag, no blockers; audit and permission checks clean. #46: integration test (Gentle, Off and Custom Versus get distinct keys and records), version 0.2.0, results Fact map opens on the game's operation. Android preview build `a3c17397-54fc-4127-b565-67024b801fb0` (versionCode 1); `check-permissions --apk` OK (VIBRATE + dynamic receiver only; FileProviders not exported). iOS: blocked on Apple enrollment. Deferred to the first phone session: install, airplane-mode run and parent sign-off (`docs/SIGNOFF-v0.2.md`). Closed test deferred (no Play Console account) |
 | i3-00 | `/inc3-00-kickoff` | Inc 3 · day 15 | i2-06 | todo | | | |
 | i3-01 | `/inc3-01-themes-and-picker` | Inc 3 · days 15–20 | i3-00 | todo | | | |
 | i3-02 | `/inc3-02-sound` | Inc 3 · days 15–17 | i3-00 | todo | | | |
@@ -62,8 +62,8 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 | Day 5 | 10-minute smoke test (all three modes) | done | 2026-12-08 | Core, every rotating block and the step-05 extras (18 checks) passed on Pixel 11 Pro |
 | Day 6 | 10-minute smoke test; the child plays (playtest round 1, §14.4) | done | 2026-12-08 | Device checklist rows 1–21 run by the developer on Pixel 11 Pro (stands in for the smoke test); playtest round 1 with one child aged 6–7, run by the parent; `docs/PLAYTEST-1.md` reviewed by the parent 2026-12-08. Human review of timer fixes: `human-reviewed` on #25 and #26 |
 | Day 7 | 10-minute smoke test; parent sign-off of v0.1 | deferred | 2026-12-11 | No phone available. Preview build 31be8491 is ready; check 21 and `docs/SIGNOFF-v0.1.md` run at the first phone session (developer approved 2026-12-11). A problem found there ships as v0.1.1 or in v0.2 |
-| Day 8 | Start the Google Play closed test (12 testers for 14 days at last check; verify the current rule) | blocked | 2026-12-11 | Not started: the Play Console account isn't created yet and its type (personal or organisation, §16.2 Q9) is undecided (developer, 2026-12-11). A new personal account needs the closed test before production access, so production access slips by the delay; the 14 days start when the account and the closed track exist |
-| Days 8–14 | Daily smoke test; parent sign-off of v0.2 | todo | | |
+| Day 8 | Start the Google Play closed test (12 testers for 14 days at last check; verify the current rule) | deferred | 2026-12-11 | Deferred at v0.2 (developer, 2026-12-11): the Play Console account isn't created yet and its type (§16.2 Q9) is undecided. The 14 days start when the account and the closed track exist; production access slips by the same delay. The v0.2 store-signed AAB and upload (i2-06 step 5) wait for it |
+| Days 8–14 | Daily smoke test; parent sign-off of v0.2 | deferred | 2026-12-11 | No phone available. Preview build `a3c17397` is ready; `docs/SIGNOFF-v0.2.md` and the v0.1 sheet go to the first phone session |
 | Days 15–25 | Daily smoke test; review native modules (diagnostics, frame rate); dim-room review of Lantern Hour; sign-off of v0.3 | todo | | |
 | Days 26–40 | Daily smoke test; playtest round 2; device matrix; drain test; store accounts, listings and submission | todo | | |
 
@@ -100,6 +100,8 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 | 2026-12-11 | Playtest finding 6: operator legibility (+ vs ×, − vs ÷) | 07 | Increment 2: done, PR #40 (66e44db) | Operator drawn as a distinct thick glyph with more space; spoken label unchanged; device check at 360 dp pending |
 | 2026-12-11 | Playtest finding 7: option to hide the computer's score in Versus | 07 | Playtest round 2 (Increment 4) | Client decision 2026-12-11: not now. If adopted it would be a per-profile preference (migration 0002, C5 `Profile`), not part of `GameConfig`/`configKey`, and must be settled before restore (Increment 4) fixes the backup format |
 | 2026-12-11 | Google Play closed test | Day 8 | When the Play Console account exists | Account not created; type undecided |
+| 2026-12-11 | v0.2 install, airplane-mode run and parent sign-off (`docs/SIGNOFF-v0.2.md`) on preview build `a3c17397` | i2-06 | First phone session | No phone available; developer approved 2026-12-11 |
+| 2026-12-11 | v0.2 store-signed AAB and closed-track upload (i2-06 step 5) | i2-06 | When the Play Console account exists | No account yet |
 | 2026-12-11 | Increment 2 device checks: "144 ÷ 12 =" at 360 dp and font scale 1.3 (operator glyph, #40); fact map opens in under 300 ms and adaptive snapshot build under 150 ms on the low-end Android; export on Android (share chooser backgrounds the app and locks the parent gate, so the done message is lost; Drive/Files receive the file before it is deleted) and iOS (file deleted after the sheet); `check-permissions --apk` on the next preview APK (expo-sharing and expo-file-system FileProviders arrive by manifest merge) | i2-01…05 | First phone session / `/inc2-06-release-v0.2` | No phone available on 2026-12-11 |
 | 2026-12-11 | §4.9 simulated-learner criteria 1 and 6 not met with the plan's parameters (7 `it.failing` cases) | i2-01 | Playtest round 2 (calibration) | Developer decision 2026-12-11: accept as calibration targets; any parameter or rule change bumps RULES_VERSION (A29) |
 | 2026-12-11 | Playtest finding 4 (slower after a miss): §4 covers it only partly | i2-01 | Playtest round 2 | Options: drop the problem after a miss from timing stats; make the pick after any miss non-hard in every mode (needs approval and a RULES_VERSION bump) |
@@ -116,6 +118,7 @@ Each stream writes only its own files (see the step rows). Shared rules: `src/i1
 
 ## Log (newest first)
 
+- 2026-12-11 Step i2-06 done with deferrals, Increment 2 complete: release review OK; #46 (integration test, version 0.2.0, Fact map op, e57dec9) merged; Android preview build `a3c17397-54fc-4127-b565-67024b801fb0`, permission check OK on the APK; release notes and `docs/SIGNOFF-v0.2.md` written; tag `v0.2.0`. Sign-offs and device checks deferred to the first phone session; closed test deferred (no Play Console account).
 - 2026-12-11 Increment 2 streams merged: contracts #38 (f6731fe), i2-04 custom opponent #39 (b6d4b3d), operator legibility #40 (66e44db), i2-03 charts #41 (fbbe602), i2-02 fact maps #42 (272b7cf), i2-05 JSON export #43 (47c4d63), i2-01 adaptive practice #44 (68c7dee). Each reviewed by test-and-security-reviewer; `human-reviewed` on #38, #43, #44. Decisions: fact-map cell size accepted with the list view; §4.9 criteria 1 and 6 accepted as calibration targets; nightly adaptive Monte Carlo added. Next: `/inc2-06-release-v0.2`.
 - 2026-12-11 Increment 2 kickoff (in progress): client decisions on Practice focus (as planned), familiarity bands (×1.5 for answers of 2+ digits) and the hidden computer score (not now). Contract check: changes needed for i2-02 and i2-05 only; prepared on `contracts/inc2` for review. Started i2-03 charts, i2-04 custom NPC and the operator-legibility fix as subagents. Google Play closed test blocked: no Play Console account yet.
 - 2026-12-11 Step 07 done with a deferral, Increment 1 complete: #35 (release notes, sign-off sheet, da9b029) merged; tag `v0.1.0`. Device check 21 and the parent sign-off move to the first phone session (developer approved). Next: `/inc2-00-kickoff`.
