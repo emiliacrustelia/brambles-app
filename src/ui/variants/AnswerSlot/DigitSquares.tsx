@@ -32,7 +32,7 @@ export function DigitSquares({ entry, maxDigits = 3, state }: AnswerSlotProps) {
   return (
     <View style={s.row} accessible accessibilityRole="text" accessibilityLabel={en.play.answerEntry(entry)} testID="answer-slot">
       {slots.map((d, i) => (
-        <View key={i} style={[s.square, state === 'right' && s.right, state === 'wrong' && s.wrong]}>
+        <View key={i} testID={`digit-square-${i}`} style={[s.square, state === 'right' && s.right, state === 'wrong' && s.wrong]}>
           <Text variant="numeral" size="answerDigit" maxFontSizeMultiplier={1.3}>
             {d}
           </Text>

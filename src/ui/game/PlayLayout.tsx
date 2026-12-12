@@ -14,6 +14,7 @@ import { Screen } from '@/ui/primitives/Screen';
 import { AnswerSlot, CountdownProgress, Keypad, OpponentBadge, Timer } from '@/ui/variants';
 import { CountdownOverlay } from './CountdownOverlay';
 import { FeedbackLine } from './FeedbackLine';
+import { KEYPAD_FRAME_HEIGHT } from './keypadFrame';
 import { PauseOverlay } from './PauseOverlay';
 import { PauseButton, SkipButton } from './PlayButtons';
 import { ProblemLine } from './ProblemLine';
@@ -47,6 +48,8 @@ const factory = (t: Theme) =>
     problem: { flex: 1, justifyContent: 'center', gap: t.spacing.lg },
     skipRow: { alignItems: 'center', paddingVertical: t.spacing.sm },
     progress: { paddingTop: t.spacing.sm },
+    // Same height in every theme, keys at the bottom: Skip and ✓ never move (§10.2).
+    keypadFrame: { height: KEYPAD_FRAME_HEIGHT, justifyContent: 'flex-end' },
     continue: { ...StyleSheet.absoluteFill },
   });
 
@@ -86,7 +89,7 @@ export function PlayLayout({ view, viewAt, clock, onDigit, onBackspace, onSubmit
       <View style={s.header} testID="play-header">
         <PauseButton onPress={onPause} />
         <View style={s.timer}>
-          <Timer totalMs={totalMs} remainingMs={remainingMs} running={answering} progress={progress} accessibilityLabel={en.play.timeLeft(seconds * 1000)} />
+          <Timer totalMs={totalMs} remainingMs={remainingMs} running={answering} progress={progress} onPausePress={answering ? onPause : undefined} accessibilityLabel={en.play.timeLeft(seconds * 1000)} />
         </View>
         <TimeReadout seconds={seconds} />
         {view.npc ? null : (
@@ -116,7 +119,9 @@ export function PlayLayout({ view, viewAt, clock, onDigit, onBackspace, onSubmit
       <View style={s.skipRow}>
         <SkipButton onPress={onSkip} disabled={!answering} />
       </View>
-      <Keypad onDigit={onDigit} onBackspace={onBackspace} onSubmit={onSubmit} submitDisabled={!view.canSubmit} disabled={!answering} />
+      <View style={s.keypadFrame} testID="keypad-frame">
+        <Keypad onDigit={onDigit} onBackspace={onBackspace} onSubmit={onSubmit} submitDisabled={!view.canSubmit} disabled={!answering} />
+      </View>
 
       {view.phase === 'feedback' && onContinue ? (
         <Pressable style={s.continue} onPress={onContinue} accessibilityRole="button" accessibilityLabel={en.play.continue} testID="feedback-continue" />
