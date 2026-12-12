@@ -11,6 +11,7 @@
     "start": "expo start --dev-client",
     "android": "expo start --dev-client --android",
     "ios": "expo start --dev-client --ios",
+    "eas-build-post-install": "node scripts/write-build-markers.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
     "test": "jest --selectProjects engine components",

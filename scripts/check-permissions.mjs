@@ -160,7 +160,11 @@ export function checkIos({ infoPlist, entitlements, profile, xcodeProject }) {
     for (const s of schemes) if (/^exp\+/.test(s)) problems.push(`development scheme in a non-development build: ${s}`);
   }
   if ('UIBackgroundModes' in info) problems.push(`Info.plist has UIBackgroundModes (${JSON.stringify(info.UIBackgroundModes)})`);
-  if ('CADisableMinimumFrameDuration' in info) problems.push('Info.plist has CADisableMinimumFrameDuration');
+  // A32: no high-refresh opt-in. Expo's prebuild template adds the iPhone variant
+  // CADisableMinimumFrameDurationOnPhone; plugins/withMathFactsNative.js removes it.
+  for (const key of Object.keys(info)) {
+    if (key.startsWith('CADisableMinimumFrameDuration')) problems.push(`Info.plist has ${key}`);
+  }
   if (info.UIFileSharingEnabled === true) problems.push('Info.plist has UIFileSharingEnabled');
   if (info.LSSupportsOpeningDocumentsInPlace === true) problems.push('Info.plist has LSSupportsOpeningDocumentsInPlace');
   const ats = info.NSAppTransportSecurity ?? {};

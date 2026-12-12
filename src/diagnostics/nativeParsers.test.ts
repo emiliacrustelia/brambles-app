@@ -102,3 +102,22 @@ describe('parseNativeRecords', () => {
     expect(r.malformed).toBe(2);
   });
 });
+
+// i3-05: the shapes modules/diagnostics actually sends. iOS reduces each MXDiagnosticPayload to
+// its kinds and counts; Android reduces each ApplicationExitInfo to its reason number.
+describe('records as the native modules reduce them', () => {
+  it('iOS: kinds and counts only', () => {
+    const r = parseNativeRecords([
+      { source: 'metricKit', raw: '{"crashDiagnostics":[{},{}],"hangDiagnostics":[{}],"diskWriteExceptionDiagnostics":[{}]}' },
+      { source: 'metricKit', raw: '{"cpuExceptionDiagnostics":[{}],"appLaunchDiagnostics":[{}]}' },
+    ]);
+    expect(r.malformed).toBe(0);
+    expect(r.events.map((e) => e.code)).toEqual(['NATIVE_CRASH', 'NATIVE_CRASH', 'IOS_HANG', 'IOS_DISK_WRITE_EXCEPTION', 'IOS_CPU_EXCEPTION', 'IOS_LAUNCH_DIAGNOSTIC']);
+  });
+
+  it('Android: reason numbers only (crash, native crash, ANR, low memory, permission change, and an ordinary exit)', () => {
+    const r = parseNativeRecords([{ source: 'exitInfo', raw: '[{"reason":4},{"reason":5},{"reason":6},{"reason":3},{"reason":8},{"reason":10}]' }]);
+    expect(r.malformed).toBe(0);
+    expect(r.events.map((e) => e.code)).toEqual(['JAVA_CRASH', 'NATIVE_CRASH', 'ANR', 'LOW_MEMORY_KILL', 'PERM_KILLED']);
+  });
+});

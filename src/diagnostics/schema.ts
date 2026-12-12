@@ -48,7 +48,8 @@ export function isAllowlistName(v: string): boolean {
     /^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*){1,5}\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION$/.test(v) ||
     /^NS[A-Z][A-Za-z]{1,60}UsageDescription$/.test(v) ||
     v === 'UIBackgroundModes' ||
-    v === 'CADisableMinimumFrameDuration'
+    v === 'CADisableMinimumFrameDuration' ||
+    v === 'CADisableMinimumFrameDurationOnPhone'
   );
 }
 

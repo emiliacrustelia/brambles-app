@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { checkDirect, checkLockPackages, checkNative, findNativeModules } from './check-deps.mjs';
+import { checkDirect, checkLocal, checkLockPackages, checkNative, findNativeModules } from './check-deps.mjs';
 
 const allow = { dependencies: { react: 'x' }, devDependencies: { jest: 'x' } };
 const lock = (packages) => ({ lockfileVersion: 3, packages: { '': {}, ...packages } });
@@ -89,5 +89,18 @@ describe('check-deps: native modules', () => {
   it('fails on a banned native module even if allowlisted', () => {
     const problems = checkNative([{ name: 'expo-updates', path: 'x' }], { modules: { 'expo-updates': 'x' } });
     assert.match(problems[0], /banned/);
+  });
+
+  describe('local modules', () => {
+    it('flags a local module that is not on localModules', () => {
+      const found = [{ name: 'modules/diagnostics', path: 'x' }, { name: 'modules/new-thing', path: 'y' }];
+      const problems = checkLocal(found, { modules: {}, localModules: { 'modules/diagnostics': 'ok' } });
+      assert.equal(problems.length, 1);
+      assert.match(problems[0], /modules\/new-thing/);
+    });
+
+    it('treats a missing localModules list as empty', () => {
+      assert.equal(checkLocal([{ name: 'modules/diagnostics', path: 'x' }], { modules: {} }).length, 1);
+    });
   });
 });

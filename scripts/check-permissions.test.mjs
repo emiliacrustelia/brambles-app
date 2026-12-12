@@ -105,6 +105,7 @@ describe('check-permissions: iOS', () => {
     ['NSMicrophoneUsageDescription', '<key>NSMicrophoneUsageDescription</key><string>x</string>'],
     ['UIBackgroundModes', '<key>UIBackgroundModes</key><array><string>audio</string></array>'],
     ['CADisableMinimumFrameDuration', '<key>CADisableMinimumFrameDuration</key><true/>'],
+    ['CADisableMinimumFrameDurationOnPhone', '<key>CADisableMinimumFrameDurationOnPhone</key><true/>'],
     ['UIFileSharingEnabled', '<key>UIFileSharingEnabled</key><true/>'],
     ['LSSupportsOpeningDocumentsInPlace', '<key>LSSupportsOpeningDocumentsInPlace</key><true/>'],
   ]) {
