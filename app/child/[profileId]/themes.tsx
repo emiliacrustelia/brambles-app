@@ -9,12 +9,9 @@ import { useServices } from '@/features/services';
 import { ThemePicker } from '@/features/themes/ThemePicker';
 import { saveThemeChoice, type ThemeChoice } from '@/features/themes/saveTheme';
 import { parseId, useLoad } from '@/features/useLoad';
-import { CalmErrorFallback } from '@/features/themes/CalmErrorFallback';
 import type { LightThemeId, ThemePref } from '@/theme/types';
 
-export function ErrorBoundary() {
-  return <CalmErrorFallback />;
-}
+export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBoundary';
 
 export default function ThemePickerScreen() {
   const { profileId } = useLocalSearchParams<{ profileId: string }>();

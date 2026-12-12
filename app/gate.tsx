@@ -4,6 +4,7 @@ import { useServices } from '@/features/services';
 import { GateChallenge } from '@/features/gate/GateChallenge';
 import { validateReturnTo } from '@/features/gate/returnTo';
 import { StepUpChallenge, parseStepUp } from '@/features/gate/StepUpChallenge';
+export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBoundary';
 
 function close() {
   if (router.canGoBack()) router.back();

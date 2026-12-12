@@ -11,6 +11,7 @@ import { onProfileThemeSaved } from '@/features/themes/themeSync';
 import { useLoad } from '@/features/useLoad';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { defaultThemeId } from '@/theme/themes';
+export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBoundary';
 
 export default function ParentLayout() {
   const { appStore, wallClock, repos } = useServices();

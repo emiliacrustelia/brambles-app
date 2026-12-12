@@ -5,6 +5,7 @@ import { Screen } from '@/ui/primitives/Screen';
 import { playAgain, ResultsScreen } from '@/features/results/ResultsScreen';
 import { useServices } from '@/features/services';
 import { parseId, useLoad } from '@/features/useLoad';
+export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBoundary';
 
 export default function Results() {
   const { profileId, gameId, from } = useLocalSearchParams<{ profileId: string; gameId: string; from?: string }>();
