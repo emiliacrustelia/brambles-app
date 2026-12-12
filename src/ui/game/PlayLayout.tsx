@@ -4,6 +4,7 @@
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
+import { announce } from '@/a11y/announce';
 import type { Digit, GameView } from '@/engine/game/types';
 import { en } from '@/i18n/en';
 import type { Clock } from '@/platform/types';
@@ -11,6 +12,7 @@ import type { Theme } from '@/theme/themes';
 import { useThemeControls } from '@/theme/useTheme';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { Screen } from '@/ui/primitives/Screen';
+import { FontScaleCapContext, PLAY_FONT_SCALE_CAP } from '@/ui/primitives/Text';
 import { AnswerSlot, CountdownProgress, Keypad, OpponentBadge, Timer } from '@/ui/variants';
 import { CountdownOverlay } from './CountdownOverlay';
 import { FeedbackLine } from './FeedbackLine';
@@ -76,6 +78,7 @@ export function PlayLayout({ view, viewAt, clock, onDigit, onBackspace, onSubmit
     asOf: viewAt,
     running: answering,
     mode: isCountdownMode ? 'continuous' : 'stepped',
+    onMinute: (n) => announce(en.a11y.minutesLeft(n)),
   });
 
   const fb = view.feedback;
@@ -85,6 +88,7 @@ export function PlayLayout({ view, viewAt, clock, onDigit, onBackspace, onSubmit
   const slotState = fb?.outcome === 'right' ? 'right' : fb?.outcome === 'wrong' ? 'wrong' : 'idle';
 
   return (
+    <FontScaleCapContext.Provider value={PLAY_FONT_SCALE_CAP}>
     <Screen>
       <View style={s.header} testID="play-header">
         <PauseButton onPress={onPause} />
@@ -131,5 +135,6 @@ export function PlayLayout({ view, viewAt, clock, onDigit, onBackspace, onSubmit
         <PauseOverlay score={view.score} onResume={onResume} onEndGame={onEndGame} capReached={capReached} />
       ) : null}
     </Screen>
+    </FontScaleCapContext.Provider>
   );
 }

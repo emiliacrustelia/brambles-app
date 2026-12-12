@@ -2,6 +2,7 @@
 // down into its shadow by (raised offset - pressed offset) = 3 px, animated on the UI thread with
 // the theme's press duration, so a press shows well inside 50 ms (PLAN §6.9).
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useReduceMotion } from '@/ui/motion/useReduceMotion';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { keyCornersAt, type Theme } from '@/theme/themes';
 import { useTheme } from '@/theme/useTheme';
@@ -45,11 +46,12 @@ export function ChunkyRoundedKey({ kind, digit, index, onPress, disabled, access
   const theme = useTheme();
   const s = useThemedStyles(factory);
   const travel = theme.shadows.raised.shadowOffset.height - theme.shadows.pressed.shadowOffset.height;
+  const reduce = useReduceMotion();
   const y = useSharedValue(0);
   const [tl, tr, br, bl] = keyCornersAt(theme, index);
   const animated = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() }] }));
   const move = (to: number) =>
-    y.set(withTiming(to, { duration: theme.motion.durations.press, easing: Easing.bezier(...theme.motion.easing.standard) }));
+    y.set(withTiming(to, { duration: reduce ? 0 : theme.motion.durations.press, easing: Easing.bezier(...theme.motion.easing.standard) }));
   const corners = { borderTopLeftRadius: tl, borderTopRightRadius: tr, borderBottomRightRadius: br, borderBottomLeftRadius: bl };
   const text = kind === 'digit' ? String(digit) : GLYPH[kind];
 
