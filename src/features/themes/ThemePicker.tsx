@@ -3,20 +3,20 @@
 // "Light look" row. Choosing applies at once; scores are not touched. The tiles are previews
 // only: the real Key and Timer render inside a nested theme context and are hidden from screen
 // readers, so each tile reads as one labelled radio button.
-import { useMemo } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import { useSharedValue } from "react-native-reanimated";
-import { en } from "@/i18n/en";
-import { BUILT_THEMES, resolveTheme } from "@/theme/resolveTheme";
-import { ThemeContext, type ThemeContextValue } from "@/theme/ThemeProvider";
-import { themeOrder, themes, type Theme, type ThemeId } from "@/theme/themes";
-import type { ColorSchemeName, LightThemeId, ThemePref } from "@/theme/types";
-import { useTheme } from "@/theme/useTheme";
-import { useThemedStyles } from "@/theme/useThemedStyles";
-import { Button } from "@/ui/primitives/Button";
-import { Segmented } from "@/ui/primitives/Segmented";
-import { Text } from "@/ui/primitives/Text";
-import { Key, Timer } from "@/ui/variants";
+import { useMemo } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
+import { en } from '@/i18n/en';
+import { BUILT_THEMES, resolveTheme } from '@/theme/resolveTheme';
+import { ThemeContext, type ThemeContextValue } from '@/theme/ThemeProvider';
+import { themeOrder, themes, type Theme, type ThemeId } from '@/theme/themes';
+import type { ColorSchemeName, LightThemeId, ThemePref } from '@/theme/types';
+import { useTheme } from '@/theme/useTheme';
+import { useThemedStyles } from '@/theme/useThemedStyles';
+import { Button } from '@/ui/primitives/Button';
+import { Segmented } from '@/ui/primitives/Segmented';
+import { Text } from '@/ui/primitives/Text';
+import { Key, Timer } from '@/ui/variants';
 
 export interface ThemePickerProps {
   pref: ThemePref;
@@ -31,11 +31,7 @@ export interface ThemePickerProps {
 }
 
 /** Daytime looks, in the order the row shows them. */
-export const LIGHT_LOOKS: readonly LightThemeId[] = [
-  "sunnySquares",
-  "squaredPaper",
-  "cairn",
-];
+export const LIGHT_LOOKS: readonly LightThemeId[] = ['sunnySquares', 'squaredPaper', 'cairn'];
 
 const factory = (t: Theme) =>
   StyleSheet.create({
@@ -45,7 +41,7 @@ const factory = (t: Theme) =>
       borderWidth: t.borderWidths.control || t.borderWidths.hairline,
       borderColor: t.colors.border,
       backgroundColor: t.colors.surface,
-      overflow: "hidden",
+      overflow: 'hidden',
     },
     tileSelected: {
       borderWidth: t.borderWidths.outline + 2,
@@ -56,7 +52,7 @@ const factory = (t: Theme) =>
       gap: t.spacing.xs,
       minHeight: t.layout.minTapTarget,
     },
-    head: { flexDirection: "row", alignItems: "center", gap: t.spacing.sm },
+    head: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm },
   });
 
 const previewFactory = (t: Theme) =>
@@ -66,7 +62,7 @@ const previewFactory = (t: Theme) =>
       gap: t.spacing.sm,
       backgroundColor: t.colors.background,
     },
-    row: { flexDirection: "row", alignItems: "center", gap: t.spacing.md },
+    row: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.md },
     key: {
       width: Math.max(t.layout.keyHeight, t.layout.minTapTarget) + t.spacing.md,
     },
@@ -82,22 +78,10 @@ function PreviewBody({ theme }: { theme: Theme }) {
       <Text tone="textMuted">{theme.description}</Text>
       <View style={s.row}>
         <View style={s.key}>
-          <Key
-            kind="digit"
-            digit={7}
-            index={6}
-            onPress={() => undefined}
-            accessibilityLabel="7"
-          />
+          <Key kind="digit" digit={7} index={6} onPress={() => undefined} accessibilityLabel="7" />
         </View>
         <View style={s.timer}>
-          <Timer
-            totalMs={5000}
-            remainingMs={3000}
-            running={false}
-            progress={progress}
-            accessibilityLabel=""
-          />
+          <Timer totalMs={5000} remainingMs={3000} running={false} progress={progress} accessibilityLabel="" />
         </View>
       </View>
     </View>
@@ -118,31 +102,17 @@ export function ThemePreview({ theme }: { theme: Theme }) {
   );
   return (
     <ThemeContext.Provider value={value}>
-      <View
-        pointerEvents="none"
-        importantForAccessibility="no-hide-descendants"
-        accessibilityElementsHidden
-        testID={`preview-${theme.id}`}
-      >
+      <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden testID={`preview-${theme.id}`}>
         <PreviewBody theme={theme} />
       </View>
     </ThemeContext.Provider>
   );
 }
 
-export function ThemePicker({
-  pref,
-  lightTheme,
-  colorScheme,
-  onPick,
-  onPickLight,
-  busy = false,
-  onBack,
-}: ThemePickerProps) {
+export function ThemePicker({ pref, lightTheme, colorScheme, onPick, onPickLight, busy = false, onBack }: ThemePickerProps) {
   const t = useTheme();
   const s = useThemedStyles(factory);
-  const activeNow =
-    themes[resolveTheme(pref, lightTheme, colorScheme, BUILT_THEMES)];
+  const activeNow = themes[resolveTheme(pref, lightTheme, colorScheme, BUILT_THEMES)];
 
   return (
     <View style={s.stack}>
@@ -150,29 +120,24 @@ export function ThemePicker({
         {en.themePicker.title}
       </Text>
 
-      <View
-        accessibilityRole="radiogroup"
-        accessibilityLabel={en.themePicker.title}
-        style={s.stack}
-        testID="theme-group"
-      >
+      <View accessibilityRole="radiogroup" accessibilityLabel={en.themePicker.title} style={s.stack} testID="theme-group">
         <Pressable
           accessibilityRole="radio"
           disabled={busy}
           accessibilityLabel={en.themePicker.automaticLabel(activeNow.name)}
           accessibilityHint={en.themePicker.automaticLine}
           accessibilityState={{
-            checked: pref === "auto",
-            selected: pref === "auto",
+            checked: pref === 'auto',
+            selected: pref === 'auto',
             disabled: busy,
           }}
-          onPress={() => onPick("auto")}
-          style={[s.tile, pref === "auto" && s.tileSelected]}
+          onPress={() => onPick('auto')}
+          style={[s.tile, pref === 'auto' && s.tileSelected]}
           testID="theme-auto"
         >
           <View style={s.auto}>
             <View style={s.head}>
-              {pref === "auto" ? <Text variant="strong">✓</Text> : null}
+              {pref === 'auto' ? <Text variant="strong">✓</Text> : null}
               <Text variant="title">{en.themePicker.automatic}</Text>
             </View>
             <Text tone="textMuted">{en.themePicker.automaticLine}</Text>
@@ -182,7 +147,7 @@ export function ThemePicker({
           </View>
         </Pressable>
 
-        {pref === "auto" ? (
+        {pref === 'auto' ? (
           <Segmented
             label={en.themePicker.lightLook}
             options={LIGHT_LOOKS.map((id) => ({
@@ -190,6 +155,7 @@ export function ThemePicker({
               label: themes[id].name,
             }))}
             value={lightTheme}
+            disabled={busy}
             onChange={onPickLight}
           />
         ) : null}
@@ -202,10 +168,7 @@ export function ThemePicker({
               key={id}
               accessibilityRole="radio"
               disabled={busy}
-              accessibilityLabel={en.themePicker.tileLabel(
-                theme.name,
-                theme.description,
-              )}
+              accessibilityLabel={en.themePicker.tileLabel(theme.name, theme.description)}
               accessibilityState={{
                 checked: selected,
                 selected,

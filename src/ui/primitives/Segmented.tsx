@@ -14,6 +14,8 @@ export interface SegmentedProps<T extends string> {
   options: readonly SegmentedOption<T>[];
   value: T;
   onChange: (value: T) => void;
+  /** Options ignore taps and report the disabled state (e.g. while a choice is being saved). */
+  disabled?: boolean;
 }
 
 const factory = (t: Theme) =>
@@ -38,7 +40,7 @@ const factory = (t: Theme) =>
     selected: { backgroundColor: t.colors.accentSoft, borderWidth: t.borderWidths.outline + 1 },
   });
 
-export function Segmented<T extends string>({ label, options, value, onChange }: SegmentedProps<T>) {
+export function Segmented<T extends string>({ label, options, value, onChange, disabled = false }: SegmentedProps<T>) {
   const s = useThemedStyles(factory);
   const stacked = useLargeText();
   return (
@@ -50,7 +52,8 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
             key={o.value}
             accessibilityRole="radio"
             accessibilityLabel={o.label}
-            accessibilityState={{ checked: on, selected: on }}
+            accessibilityState={{ checked: on, selected: on, disabled }}
+            disabled={disabled}
             onPress={() => onChange(o.value)}
             style={[s.seg, stacked && { flex: 0 }, on && s.selected]}
           >

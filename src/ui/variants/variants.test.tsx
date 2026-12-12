@@ -31,9 +31,9 @@ function TimerCase() {
 // The testID each theme's own implementation carries, so a theme rendering another theme's
 // component (a leftover placeholder) fails here.
 const TIMER_ID = { bar: 'bar-timer', pebbles: 'pebble-timer', ring: 'ring-timer' } as const;
-const SLOT_ID = { digitSquares: 'answer-slot', stoneSlot: 'stone-slot', pill: 'pill-slot' } as const;
+const SLOT_ID = { digitSquares: 'digit-square-0', stoneSlot: 'stone-slot', pill: 'pill-slot' } as const;
 const PROGRESS_ID = { starPath: 'star-path', pebblePath: 'pebble-path', counter: 'counter-progress' } as const;
-const KEY_ID = { chunkyRounded: 'key-7', square: 'key-face-7', pebble: 'key-face-7', circle: 'key-face-7' } as const;
+const KEY_ID = { chunkyRounded: 'key-chunky-face-7', square: 'key-face-7', pebble: 'key-face-7', circle: 'key-face-7' } as const;
 
 describe.each(themeOrder)('every variant component renders for %s', (id) => {
   const v = themes[id].variants;

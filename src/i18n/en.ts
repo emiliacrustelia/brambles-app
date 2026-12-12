@@ -16,6 +16,7 @@ export const en = {
   },
   play: {
     pause: 'Pause',
+    ringHint: (timeLeft: string) => `Timer ring, ${timeLeft}`,
     skip: 'Skip',
     skipButton: '↷ Skip',
     delete: 'Delete',
@@ -419,7 +420,6 @@ export const en = {
     profileRow: 'Look',
     profileRowValue: (name: string) => `Look: ${name}`,
     change: 'Change look',
-    ringHint: (timeLeft: string) => `Timer ring, ${timeLeft}`,
     errorTitle: 'Something went wrong',
     errorBack: 'Back to start',
   },

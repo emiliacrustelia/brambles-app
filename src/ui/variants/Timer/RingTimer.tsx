@@ -74,7 +74,7 @@ export function RingTimer({ progress, onPausePress, accessibilityLabel }: TimerP
       style={s.box}
       accessibilityRole="button"
       accessibilityLabel={en.play.pause}
-      accessibilityHint={en.themePicker.ringHint(accessibilityLabel)}
+      accessibilityHint={en.play.ringHint(accessibilityLabel)}
       onPress={onPausePress}
       testID="ring-timer"
     >

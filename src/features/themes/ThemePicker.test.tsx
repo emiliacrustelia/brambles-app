@@ -174,5 +174,9 @@ describe('ThemePicker structure', () => {
     await fireEvent.press(screen.getByTestId('theme-cairn'));
     expect(onPick).not.toHaveBeenCalled();
     expect(screen.getByTestId('theme-cairn')).toHaveProp('accessibilityState', expect.objectContaining({ disabled: true }));
+    // The Light look row is disabled too.
+    const { onPickLight } = await picker({ busy: true });
+    await fireEvent.press(screen.getByRole('radio', { name: 'Cairn' }));
+    expect(onPickLight).not.toHaveBeenCalled();
   });
 });

@@ -66,7 +66,7 @@ export function ChunkyRoundedKey({ kind, digit, index, onPress, disabled, access
       testID={`key-${kind === 'digit' ? digit : kind}`}
     >
       <View pointerEvents="none" style={[s.shadow, corners]} />
-      <Animated.View pointerEvents="none" style={[s.face, corners, kind === 'submit' && s.submit, disabled && s.disabled, disabled && kind === 'submit' && s.submitDisabled, animated]}>
+      <Animated.View pointerEvents="none" testID={`key-chunky-face-${kind === 'digit' ? digit : kind}`} style={[s.face, corners, kind === 'submit' && s.submit, disabled && s.disabled, disabled && kind === 'submit' && s.submitDisabled, animated]}>
         <Text variant="numeral" size="key" maxFontSizeMultiplier={1.3} tone={kind === 'submit' ? 'textOnAccent' : 'text'}>
           {text}
         </Text>

@@ -1,7 +1,7 @@
 // Theme picker route (PLAN §8.2): inside the child layout's ThemeProvider, so a choice re-themes
 // this screen at once. Also reachable from profile edit.
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useColorScheme } from 'react-native';
 import { log } from '@/platform/log';
 import { Screen } from '@/ui/primitives/Screen';
@@ -24,6 +24,8 @@ export default function ThemePickerScreen() {
   const scheme = useColorScheme();
   const [local, setLocal] = useState<{ themePref: ThemePref; lightTheme: LightThemeId } | null>(null);
   const [saving, setSaving] = useState(false);
+  // A ref, because two taps in one frame both see the same `saving` state.
+  const inFlight = useRef(false);
 
   if (id === null) return <Redirect href="/" />;
   if (loading) return <Screen plain>{null}</Screen>;
@@ -32,13 +34,15 @@ export default function ThemePickerScreen() {
   const current = local ?? { themePref: profile.themePref, lightTheme: profile.lightTheme };
   // One save at a time; a failure is logged by code only and the screen keeps what it showed.
   const choose = async (choice: ThemeChoice) => {
-    if (saving) return;
+    if (inFlight.current) return;
+    inFlight.current = true;
     setSaving(true);
     try {
       const result = await saveThemeChoice(services, { id, soundOn: profile.soundOn, ...current }, choice, scheme);
       if (result.ok) setLocal({ themePref: result.themePref, lightTheme: result.lightTheme });
       else log('warn', result.code);
     } finally {
+      inFlight.current = false;
       setSaving(false);
     }
   };
