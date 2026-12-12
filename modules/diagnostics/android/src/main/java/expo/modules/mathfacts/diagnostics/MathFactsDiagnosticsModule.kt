@@ -36,8 +36,8 @@ class MathFactsDiagnosticsModule : Module() {
   private var previousRunState: String? = null
   private var previousRunStateRead = false
   // Read once in OnCreate, so lifecycle events make no binder call on the main thread.
-  private var enabled = false
-  private var devPermissions = false
+  @Volatile private var enabled = false
+  @Volatile private var devPermissions = false
 
   private val context: Context?
     get() = appContext.reactContext

@@ -52,7 +52,9 @@ public class MathFactsDiagnosticsModule: Module {
     // Subscribes to MetricKit (after the first render, when JS calls this), then waits up to
     // `deliveryWait` seconds off the main thread for the payloads iOS delivers right after
     // subscribing, so a crash in the previous run is reported on this launch. Anything delivered
-    // later stays queued for the next read.
+    // later stays queued for the next read. With nothing pending (the usual case) the wait times
+    // out, so this launch's marker, drift and provenance events land about 3 s after the first
+    // render; play is unaffected.
     AsyncFunction("readNextLaunch") { (promise: Promise) in
       guard Self.enabled else {
         promise.resolve(nil)
