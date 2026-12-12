@@ -1,4 +1,4 @@
-import { assert as assertProperty, constantFrom, oneof, property, string } from 'fast-check';
+import { assert as assertProperty, constantFrom, oneof, property, string, stringMatching } from 'fast-check';
 import { MARKERS } from '../../test/diagnostics/markers';
 import { typedFingerprint, untypedFingerprint } from './fingerprint';
 import { isValidFrame, isValidRoute, routeTemplate, scrubBuild, scrubDevice, scrubEvent, scrubStack } from './scrubber';
@@ -55,6 +55,21 @@ describe('scrubEvent', () => {
     const other = scrubEvent({ code: 'JS_UNCAUGHT', severity: 'fatal', now: NOW, errorClass: 'TypeError', stack: stack.replace('index.android.bundle:8:9', 'index.android.bundle:80:9') });
     expect(other.event.fingerprint).toBe(r.event.fingerprint);
     expect(r.dropped).toBe(1); // the "TypeError: boom" header
+  });
+});
+
+describe('scrubStack header', () => {
+  it('stores no frame from the message, even one that looks like a frame', () => {
+    const error = new Error('answer was\n at x (index.bundle:4817263:56)');
+    const stack = `${String(error)}\n    at real (index.bundle:10:20)`;
+    expect(scrubStack(stack, String(error)).frames).toEqual(['index.bundle:10:20']);
+    const r = scrubEvent({ code: 'JS_UNCAUGHT', severity: 'error', now: NOW, stack, header: String(error) });
+    expect(r.event.frames).toEqual(['index.bundle:10:20']);
+    expect(JSON.stringify(r.event)).not.toContain('4817263');
+  });
+
+  it('without a header the first non-frame line is still dropped', () => {
+    expect(scrubStack('Error: x\n    at a (index.bundle:1:2)').frames).toEqual(['index.bundle:1:2']);
   });
 });
 
@@ -185,10 +200,11 @@ describe('context allowlist', () => {
 
 describe('property: no marker survives the scrubber', () => {
   it('never stores free text, whatever the input', () => {
-    const text = oneof(constantFrom(...MARKERS), string({ unit: 'grapheme' }));
+    // Long lowercase words would pass a loosened `site` or `permission` pattern, and cannot occur in JSON by chance.
+    const text = oneof(constantFrom(...MARKERS), string({ unit: 'grapheme' }), stringMatching(/^[a-z][a-z0-9]{11,20}$/));
     assertProperty(
       property(text, text, text, (a, b, c) => {
-        const marked = `${a}${MARKERS[3]}`;
+        const marked = a;
         const { event } = scrubEvent({
           code: 'JS_UNCAUGHT',
           severity: 'error',
@@ -201,8 +217,8 @@ describe('property: no marker survives the scrubber', () => {
           nickname: marked,
         });
         const json = JSON.stringify(event);
-        for (const m of [...MARKERS, MARKERS[3]]) expect(json).not.toContain(m);
-        expect(json).not.toContain(marked);
+        for (const m of MARKERS) expect(json).not.toContain(m);
+        if (marked.length >= 6) expect(json).not.toContain(marked);
       }),
       { numRuns: 200 },
     );

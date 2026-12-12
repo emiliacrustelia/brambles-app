@@ -94,6 +94,9 @@ export interface SyncDb {
   execSync(sql: string): void;
   runSync(sql: string, params: (string | number | null)[]): unknown;
   getAllSync<T>(sql: string, params: (string | number | null)[]): T[];
+  /** Async twins on the same connection: non-fatal writes use these so they never block the JS thread. */
+  runAsync(sql: string, params: (string | number | null)[]): Promise<unknown>;
+  getAllAsync<T>(sql: string, params: (string | number | null)[]): Promise<T[]>;
 }
 
 const UPSERT = `INSERT INTO diag_event (fingerprint, last_seen, json) VALUES (?, ?, ?)
@@ -121,11 +124,22 @@ export function createSyncSqliteStorage(db: SyncDb): DiagStorage {
     for (const fp of fps) db.runSync('DELETE FROM diag_event WHERE fingerprint = ?', [fp]);
   };
   return {
-    readAll: async () => readAllSync(),
-    upsert: async (e) => upsertSync(e),
-    remove: async (fps) => removeSync(fps),
-    clear: async () => {
-      db.runSync('DELETE FROM diag_event', []);
+    async readAll() {
+      const out: DiagEvent[] = [];
+      for (const r of await db.getAllAsync<{ json: string }>('SELECT json FROM diag_event ORDER BY last_seen DESC', [])) {
+        const e = parseStoredEvent(r.json);
+        if (e) out.push(e);
+      }
+      return out;
+    },
+    async upsert(event) {
+      await db.runAsync(UPSERT, [event.fingerprint, event.lastSeen, JSON.stringify(event)]);
+    },
+    async remove(fps) {
+      for (const fp of fps) await db.runAsync('DELETE FROM diag_event WHERE fingerprint = ?', [fp]);
+    },
+    async clear() {
+      await db.runAsync('DELETE FROM diag_event', []);
     },
     readAllSync,
     upsertSync,

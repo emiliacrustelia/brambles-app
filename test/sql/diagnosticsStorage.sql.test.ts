@@ -107,6 +107,8 @@ function syncDb(db: Database.Database): SyncDb {
     execSync: (sql) => void db.exec(sql),
     runSync: (sql, params) => db.prepare(sql).run(...params),
     getAllSync: <T,>(sql: string, params: (string | number | null)[]) => db.prepare(sql).all(...params) as T[],
+    runAsync: async (sql, params) => db.prepare(sql).run(...params),
+    getAllAsync: async <T,>(sql: string, params: (string | number | null)[]) => db.prepare(sql).all(...params) as T[],
   };
 }
 

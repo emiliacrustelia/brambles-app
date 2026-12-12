@@ -37,6 +37,14 @@ export interface Diagnostics {
   recordNative(event: ParsedNativeEvent): void;
 }
 
+function safeString(v: unknown): string | undefined {
+  try {
+    return String(v);
+  } catch {
+    return undefined;
+  }
+}
+
 export function createDiagnostics(deps: { log: DiagnosticsLog; now: () => number }): Diagnostics {
   const seen = new WeakSet<object>();
 
@@ -80,6 +88,7 @@ export function createDiagnostics(deps: { log: DiagnosticsLog; now: () => number
           site: o.site,
           errorClass: e && typeof e.name === 'string' ? e.name : undefined,
           stack: e ? e.stack : undefined,
+          header: e ? safeString(error) : undefined,
           route: o.route,
           context,
         }, o.sync);

@@ -36,6 +36,11 @@ export interface RawEvent {
   readonly errorClass?: unknown;
   /** `Error.stack`; only well-formed bundle frames survive, header lines are dropped. */
   readonly stack?: unknown;
+  /**
+   * `String(error)`, the `Name: message` text that heads `stack`. Used only to cut that header
+   * (message lines included) off the stack; never stored.
+   */
+  readonly header?: unknown;
   /** A pathname or route template; parameters and unknown segments are replaced. */
   readonly route?: unknown;
   readonly context?: Readonly<Record<string, unknown>>;
@@ -48,7 +53,7 @@ export interface ScrubResult {
   readonly dropped: number;
 }
 
-const ALLOWED_KEYS = new Set(['code', 'severity', 'now', 'typed', 'site', 'errorClass', 'stack', 'route', 'context']);
+const ALLOWED_KEYS = new Set(['code', 'severity', 'now', 'typed', 'site', 'errorClass', 'stack', 'header', 'route', 'context']);
 
 /** Literal route segments of app/ (docs/ROUTES.md); anything else becomes `[param]`. */
 export const ROUTE_SEGMENTS: ReadonlySet<string> = new Set([
@@ -122,8 +127,13 @@ function parseFrame(line: string): { frame: string | null; stripped: boolean } {
  * `Name: message` header, every line before the first real frame, function names, directories and
  * anything unparseable are dropped and counted.
  */
-export function scrubStack(stack: unknown): { frames: string[]; dropped: number } {
+export function scrubStack(stack: unknown, header?: unknown): { frames: string[]; dropped: number } {
   if (typeof stack !== 'string') return { frames: [], dropped: stack === undefined || stack === null ? 0 : 1 };
+  if (typeof header === 'string' && header.length > 0 && stack.startsWith(header)) {
+    // The header, with every line of the message, is not a frame whatever it looks like.
+    const rest = scrubStack(stack.slice(header.length));
+    return { frames: rest.frames, dropped: rest.dropped + 1 };
+  }
   const frames: string[] = [];
   let dropped = 0;
   const lines = stack.split(/\r?\n/);
@@ -199,7 +209,7 @@ export function scrubEvent(raw: RawEvent): ScrubResult {
     if (raw.typed === true) {
       if (raw.stack !== undefined) dropped += 1; // typed errors keep their code only
     } else {
-      const s = scrubStack(raw.stack);
+      const s = scrubStack(raw.stack, raw.header);
       frames = s.frames;
       dropped += s.dropped;
     }
