@@ -6,7 +6,7 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 
 - Increment: 3 (v0.3)
 - Day: 15
-- Next command: `/inc3-00-kickoff` (v0.2 tagged; the v0.1 and v0.2 sign-offs and the Increment 2 device checks are deferred to the first phone session; Google Play closed test deferred until the Play Console account exists)
+- Next command: wait for the i3-01, i3-02 and i3-04 streams; start `/inc3-03-accessibility` when i3-01 merges and `/inc3-05-native-modules` when i3-04's schema commit merges; then `/inc3-06-release-v0.3` (the v0.1 and v0.2 sign-offs and the Increment 2 device checks are still deferred to the first phone session; Google Play closed test deferred until the Play Console account exists)
 
 ## Steps
 
@@ -32,12 +32,12 @@ Every step command updates this file when it finishes; `/next` reads it to tell 
 | i2-04 | `/inc2-04-custom-npc` | Inc 2 · days 8–9 | i2-00 | done | 2026-12-11 | main @ b6d4b3d (PR #39) | Custom opponent in Versus setup: three steppers on the A12 grid, slowest line, plain description, card-title note; no sampler, preset or contract change |
 | i2-05 | `/inc2-05-json-export` | Inc 2 · days 9–11 | i2-00 | done | 2026-12-11 | main @ 47c4d63 (PR #43, `human-reviewed`) | Strict documented backup format v1, snapshot via `repos.backup.readAll`, export behind the step-up challenge (one pass, one export), real share adapter (cache `exports/` only, partial file deleted on failure, delete after the sheet closes, launch sweep), Data screen and dashboard row. Device checks pending (see slips) |
 | i2-06 | `/inc2-06-release-v0.2` | Inc 2 · days 12–14 | i2-01…05 | done (with deferrals) | 2026-12-11 | main @ e57dec9 (PR #46); tag `v0.2.0` | Release review of `main` (6e8dddc): OK to tag, no blockers; audit and permission checks clean. #46: integration test (Gentle, Off and Custom Versus get distinct keys and records), version 0.2.0, results Fact map opens on the game's operation. Android preview build `a3c17397-54fc-4127-b565-67024b801fb0` (versionCode 1); `check-permissions --apk` OK (VIBRATE + dynamic receiver only; FileProviders not exported). iOS: blocked on Apple enrollment. Deferred to the first phone session: install, airplane-mode run and parent sign-off (`docs/SIGNOFF-v0.2.md`). Closed test deferred (no Play Console account) |
-| i3-00 | `/inc3-00-kickoff` | Inc 3 · day 15 | i2-06 | todo | | | |
-| i3-01 | `/inc3-01-themes-and-picker` | Inc 3 · days 15–20 | i3-00 | todo | | | |
-| i3-02 | `/inc3-02-sound` | Inc 3 · days 15–17 | i3-00 | todo | | | |
-| i3-03 | `/inc3-03-accessibility` | Inc 3 · days 18–22 | i3-01 merged | todo | | | |
-| i3-04 | `/inc3-04-diagnostics` | Inc 3 · days 15–20 | i3-00 | todo | | | |
-| i3-05 | `/inc3-05-native-modules` | Inc 3 · days 18–22 | i3-04 schema merged | todo | | | |
+| i3-00 | `/inc3-00-kickoff` | Inc 3 · day 15 | i2-06 | done | 2026-12-11 | main @ 2dc235a (PR #48, `human-reviewed`) | Contracts C8 v3 (diagnostics reader with raw MetricKit/ExitInfo records, parsed in JS; sound preload comment), C9 v2 (new codes; closes the untyped export log-code slip), C11 v4 (ErrorBoundary on every route). Designer questions §16.2 Q12–15: the plan's proposals accepted (10 pebbles; pure white unreliable cells; no Sunny Squares timer change for now; "Computer" and "Owl"). Sound assets: Kenney Interface Sounds 1.0 (CC0, kenney.nl, zip SHA-256 f2193d07…c81232) approved and downloaded; sets it can't fill are generated in code. Started without the v0.2 sign-off (deferred to the first phone session) |
+| i3-01 | `/inc3-01-themes-and-picker` | Inc 3 · days 15–20 | i3-00 | in progress | 2026-12-11 | `stream/i3-01-themes` (ui-dev subagent) | |
+| i3-02 | `/inc3-02-sound` | Inc 3 · days 15–17 | i3-00 | in progress | 2026-12-11 | `stream/i3-02-sound` (ui-dev subagent) | |
+| i3-03 | `/inc3-03-accessibility` | Inc 3 · days 18–22 | i3-01 merged | todo (queued) | | | Starts when i3-01 merges |
+| i3-04 | `/inc3-04-diagnostics` | Inc 3 · days 15–20 | i3-00 | in progress | 2026-12-11 | `stream/i3-04-diagnostics` (persistence-dev subagent, pipeline and screen) | Schema, scrubber, fingerprint and parsers come first as their own commit(s) and merge early for i3-05 |
+| i3-05 | `/inc3-05-native-modules` | Inc 3 · days 18–22 | i3-04 schema merged | todo (queued) | | | Starts when i3-04's schema commit merges; needs a new development build (approve `eas build`) and human review |
 | i3-06 | `/inc3-06-release-v0.3` | Inc 3 · days 23–25 | i3-01…05 | todo | | | |
 | i4-00 | `/inc4-00-kickoff` | Inc 4 · day 26 | i3-06 | todo | | | |
 | i4-01 | `/inc4-01-restore-undo-delete` | Inc 4 · days 26–31 | i4-00 | todo | | | |
@@ -118,6 +118,7 @@ Each stream writes only its own files (see the step rows). Shared rules: `src/i1
 
 ## Log (newest first)
 
+- 2026-12-11 Step i3-00 done: contracts #48 (C8 v3, C9 v2, C11 v4; 2dc235a, `human-reviewed`) merged; designer questions Q12–15 answered with the plan's proposals; Kenney Interface Sounds (CC0) approved for sound; i3-01 themes, i3-02 sound and i3-04 diagnostics started as subagents; i3-03 and i3-05 queued. The untyped export log-code slip is closed by C9 v2.
 - 2026-12-11 Step i2-06 done with deferrals, Increment 2 complete: release review OK; #46 (integration test, version 0.2.0, Fact map op, e57dec9) merged; Android preview build `a3c17397-54fc-4127-b565-67024b801fb0`, permission check OK on the APK; release notes and `docs/SIGNOFF-v0.2.md` written; tag `v0.2.0`. Sign-offs and device checks deferred to the first phone session; closed test deferred (no Play Console account).
 - 2026-12-11 Increment 2 streams merged: contracts #38 (f6731fe), i2-04 custom opponent #39 (b6d4b3d), operator legibility #40 (66e44db), i2-03 charts #41 (fbbe602), i2-02 fact maps #42 (272b7cf), i2-05 JSON export #43 (47c4d63), i2-01 adaptive practice #44 (68c7dee). Each reviewed by test-and-security-reviewer; `human-reviewed` on #38, #43, #44. Decisions: fact-map cell size accepted with the list view; §4.9 criteria 1 and 6 accepted as calibration targets; nightly adaptive Monte Carlo added. Next: `/inc2-06-release-v0.2`.
 - 2026-12-11 Increment 2 kickoff (in progress): client decisions on Practice focus (as planned), familiarity bands (×1.5 for answers of 2+ digits) and the hidden computer score (not now). Contract check: changes needed for i2-02 and i2-05 only; prepared on `contracts/inc2` for review. Started i2-03 charts, i2-04 custom NPC and the operator-legibility fix as subagents. Google Play closed test blocked: no Play Console account yet.
