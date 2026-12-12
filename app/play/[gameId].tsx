@@ -3,6 +3,7 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { PlayScreen } from '@/features/play/PlayScreen';
 import { parseId } from '@/features/useLoad';
+export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBoundary';
 
 export default function Play() {
   const { gameId } = useLocalSearchParams<{ gameId: string }>();

@@ -81,7 +81,7 @@ export async function openAppDatabase(wallClock: WallClock = systemWallClock): P
   try {
     await migrate(drizzle(db), bundle as unknown as Parameters<typeof migrate>[1]);
   } catch (e) {
-    log('error', toAppError(e).code);
+    log('error', toAppError(e));
     return { ok: false, code: 'DB_MIGRATION_FAILED' };
   }
   return { ok: true, repos: createRepos(driver, wallClock), driver, db };

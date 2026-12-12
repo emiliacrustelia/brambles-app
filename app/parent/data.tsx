@@ -6,6 +6,7 @@ import { en } from '@/i18n/en';
 import { Button } from '@/ui/primitives/Button';
 import { Screen } from '@/ui/primitives/Screen';
 import { Text } from '@/ui/primitives/Text';
+export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBoundary';
 
 export default function Data() {
   return (

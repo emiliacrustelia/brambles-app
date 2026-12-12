@@ -4,6 +4,9 @@
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState, type ReactNode } from 'react';
 import { openAppDatabase } from '@/db/client';
+import { expectedProvenance, currentJsFlags } from '@/diagnostics/environment';
+import { ingestNextLaunch } from '@/diagnostics/ingest';
+import { getDiagnostics } from '@/diagnostics/recorder';
 import type { WallClock } from '@/engine/ports';
 import { appStateAdapter } from '@/platform/appState';
 import { shareAdapter } from '@/platform/share';
@@ -80,6 +83,17 @@ export function AppStartup({
   useEffect(() => {
     if (ready) onReady();
   }, [ready, onReady]);
+
+  // Native diagnostics (§6.13): read once the first render has happened, never in the way of play.
+  const services = result !== null && result.ok ? result.services : null;
+  useEffect(() => {
+    const diag = getDiagnostics();
+    if (!ready || !services || !diag) return;
+    void ingestNextLaunch(services.platform.diagnostics, diag, {
+      expectProduction: currentJsFlags().expectProduction,
+      expected: expectedProvenance(),
+    });
+  }, [ready, services]);
 
   if (!ready) return null;
   const retry = () => {

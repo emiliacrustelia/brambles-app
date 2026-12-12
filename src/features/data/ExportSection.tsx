@@ -38,7 +38,7 @@ export function ExportSection({ random }: { random?: () => number }) {
       });
       setPhase('done');
     } catch (e) {
-      log('error', isAppError(e) ? e.code : 'EXPORT_WRITE_FAILED');
+      log('error', isAppError(e) ? e : 'EXPORT_WRITE_FAILED');
       setPhase('failed');
     }
   }

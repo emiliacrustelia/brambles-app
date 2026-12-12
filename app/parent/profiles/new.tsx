@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Screen } from '@/ui/primitives/Screen';
 import { useServices } from '@/features/services';
 import { ProfileForm } from '@/features/profiles/ProfileForm';
+export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBoundary';
 
 export default function NewProfile() {
   const { repos } = useServices();

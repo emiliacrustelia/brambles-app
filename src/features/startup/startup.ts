@@ -56,7 +56,7 @@ export async function runStartup(deps: StartupDeps): Promise<StartupResult> {
     unbind?.();
     // Repositories throw typed AppErrors; anything else is reported as a failed open.
     const code: ErrorCode = isAppError(e) ? e.code : 'DB_OPEN_FAILED';
-    log('error', code);
+    log('error', isAppError(e) ? e : code);
     return { ok: false, code };
   }
 }
