@@ -23,7 +23,7 @@ export interface TextProps extends RNTextProps {
 /** Themed text: family, size, weight and colour all come from tokens (§9.1). */
 export function Text({ variant = 'body', tone = 'text', size, style, maxFontSizeMultiplier, ...rest }: TextProps) {
   const cap = useContext(FontScaleCapContext);
-  const multiplier = Math.min(maxFontSizeMultiplier ?? PARENT_FONT_SCALE_CAP, cap ?? Infinity);
+  const multiplier = Math.min(maxFontSizeMultiplier !== undefined && maxFontSizeMultiplier > 0 ? maxFontSizeMultiplier : PARENT_FONT_SCALE_CAP, cap ?? Infinity);
   const { typography: t, colors } = useTheme();
   const family =
     variant === 'strong' || variant === 'title' ? t.fonts.bodyStrong : variant === 'numeral' ? t.fonts.numeral : t.fonts.body;

@@ -130,6 +130,75 @@ describe('usePlayClock (A31, A33)', () => {
     setIntervalSpy.mockRestore();
   });
 
+  describe('onMinute (once-a-minute announcement, §10.1)', () => {
+    type P = { remainingMs: number; asOf: number; running: boolean };
+    async function setup(total: number, mode: 'stepped' | 'continuous' = 'stepped') {
+      const clock = new FakeClock();
+      const calls: number[] = [];
+      const { sv } = recorder();
+      const h = await renderHook(
+        (p: P) => usePlayClock({ clock, progress: sv, totalMs: total, mode, onMinute: (m) => calls.push(m), ...p }),
+        { initialProps: { remainingMs: total, asOf: clock.now(), running: false } },
+      );
+      const set = (p: Partial<P>) => act(async () => h.rerender({ remainingMs: total, asOf: clock.now(), running: true, ...p }));
+      return { clock, calls, set };
+    }
+
+    it('a full 300 s Sprint announces exactly 4, 3, 2, 1 and uses at most one timeout and no interval', async () => {
+      const setIntervalSpy = jest.spyOn(globalThis, 'setInterval');
+      const timers = trackPlayTimeouts();
+      const { clock, calls, set } = await setup(300_000);
+      await set({ running: true });
+      let maxTimers = 0;
+      await advance(clock, 300_500, () => {
+        maxTimers = Math.max(maxTimers, timers.live.size);
+      });
+      expect(calls).toEqual([4, 3, 2, 1]);
+      expect(maxTimers).toBeLessThanOrEqual(1);
+      expect(setIntervalSpy).not.toHaveBeenCalled();
+      timers.restore();
+    });
+
+    it('announces a mark once across pause, resume and feedback segments', async () => {
+      const { clock, calls, set } = await setup(130_000);
+      await set({ remainingMs: 130_000 });
+      await advance(clock, 10_100); // 119.9 s: 2:00 shown
+      expect(calls).toEqual([2]);
+      await set({ remainingMs: 119_900, running: false }); // paused
+      await advance(clock, 5000);
+      await set({ remainingMs: 119_900, running: true }); // resumed
+      await advance(clock, 2000);
+      expect(calls).toEqual([2]);
+    });
+
+    it('announces a mark that falls during a pause or feedback segment, once, when the clock resumes', async () => {
+      const { clock, calls, set } = await setup(125_000);
+      await set({});
+      await advance(clock, 4_900); // 120.1 s
+      await set({ remainingMs: 120_100, running: false });
+      await set({ remainingMs: 119_500, running: true }); // engine has moved past the mark
+      await advance(clock, 1000);
+      expect(calls).toEqual([2]);
+    });
+
+    it('never repeats a minute when the engine value at a new segment is above the display estimate', async () => {
+      const { clock, calls, set } = await setup(130_000);
+      await set({});
+      await advance(clock, 10_100); // 2:00 announced
+      await set({ remainingMs: 120_050, running: false });
+      await set({ remainingMs: 120_050, running: true });
+      await advance(clock, 1000); // crosses 2:00 again
+      expect(calls).toEqual([2]);
+    });
+
+    it('never calls onMinute in continuous (Countdown) mode', async () => {
+      const { clock, calls, set } = await setup(130_000, 'continuous');
+      await set({});
+      await advance(clock, 130_000);
+      expect(calls).toEqual([]);
+    });
+  });
+
   it('counts from the time the engine value was read (asOf), not from when the effect runs', async () => {
     // Device bug class (step 06): on a slow phone the effect commits tens of ms after the view was
     // read. Counting from the effect would show that delay as extra time left, every segment.

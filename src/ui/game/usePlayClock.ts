@@ -42,6 +42,9 @@ export interface PlayClockOptions {
 export function usePlayClock({ clock, progress, totalMs, remainingMs, asOf, running, mode, onMinute }: PlayClockOptions): number {
   const reduceMotion = useReduceMotion();
   const lastRem = useRef<number | null>(null);
+  // The lowest minute already announced: an engine value above the display's estimate must not
+  // make the same mark announce twice.
+  const lowestMinute = useRef(Infinity);
   const onMinuteRef = useRef(onMinute);
   useEffect(() => {
     onMinuteRef.current = onMinute;
@@ -63,7 +66,10 @@ export function usePlayClock({ clock, progress, totalMs, remainingMs, asOf, runn
       if (minutes && writeProgress) {
         const m = lastRem.current === null ? null : minuteCrossed(lastRem.current, rem);
         lastRem.current = rem;
-        if (m !== null) onMinuteRef.current?.(m);
+        if (m !== null && m < lowestMinute.current) {
+          lowestMinute.current = m;
+          onMinuteRef.current?.(m);
+        }
       }
     };
 

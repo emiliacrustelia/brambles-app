@@ -50,8 +50,9 @@ export function ChunkyRoundedKey({ kind, digit, index, onPress, disabled, access
   const y = useSharedValue(0);
   const [tl, tr, br, bl] = keyCornersAt(theme, index);
   const animated = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() }] }));
+  // Reduced motion: the pressed offset is applied at once, not slid into (§6.9).
   const move = (to: number) =>
-    y.set(withTiming(to, { duration: reduce ? 0 : theme.motion.durations.press, easing: Easing.bezier(...theme.motion.easing.standard) }));
+    reduce ? y.set(to) : y.set(withTiming(to, { duration: theme.motion.durations.press, easing: Easing.bezier(...theme.motion.easing.standard) }));
   const corners = { borderTopLeftRadius: tl, borderTopRightRadius: tr, borderBottomRightRadius: br, borderBottomLeftRadius: bl };
   const text = kind === 'digit' ? String(digit) : GLYPH[kind];
 

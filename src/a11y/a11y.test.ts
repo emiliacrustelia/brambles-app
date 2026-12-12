@@ -1,4 +1,4 @@
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 import { en } from '@/i18n/en';
 import { announce } from './announce';
 import { minuteCrossed } from './minutes';
@@ -14,13 +14,25 @@ describe('spokenProblem (§3.3)', () => {
 });
 
 describe('announce', () => {
-  it('announces through AccessibilityInfo and ignores empty text', () => {
+  const original = Platform.OS;
+  afterEach(() => {
+    Platform.OS = original;
+  });
+  it('announces through AccessibilityInfo and ignores empty text (Android)', () => {
+    Platform.OS = 'android';
     const spy = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);
     announce('');
     expect(spy).not.toHaveBeenCalled();
     announce('7 times 8');
     expect(spy).toHaveBeenCalledWith('7 times 8');
     spy.mockRestore();
+  });
+  it('queues the announcement on iOS so speech in progress is not cut off', () => {
+    Platform.OS = 'ios';
+    const queued = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions').mockImplementation(() => undefined);
+    announce('7 times 8');
+    expect(queued).toHaveBeenCalledWith('7 times 8', { queue: true });
+    queued.mockRestore();
   });
 });
 

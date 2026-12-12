@@ -11,6 +11,15 @@ import { AnswerFeedback, HeatMapCell, Key } from '@/ui/variants';
 import { Text } from '@/ui/primitives/Text';
 import { FakeClock } from '../../test/fakes/clock';
 
+type Json = { type: string; props: Record<string, unknown> & { testID?: string; maxFontSizeMultiplier?: number }; children?: (Json | string)[] | null };
+/** Every host Text in a rendered tree. */
+function hostTexts(node: Json | Json[] | null): Json[] {
+  if (node === null) return [];
+  if (Array.isArray(node)) return node.flatMap(hostTexts);
+  const own = node.type === 'Text' ? [node] : [];
+  return own.concat((node.children ?? []).flatMap((c) => (typeof c === 'string' ? [] : hostTexts(c))));
+}
+
 jest.mock('react-native-reanimated', () => jest.requireActual('../../test/mocks/reanimated'));
 
 function As({ id, children }: { id: ThemeId; children: ReactNode }) {
@@ -29,6 +38,21 @@ const handlers = { onDigit: jest.fn(), onBackspace: jest.fn(), onSubmit: jest.fn
 beforeEach(() => {
   jest.clearAllMocks();
   jest.mocked(useReducedMotion).mockReturnValue(false);
+});
+
+describe('Text font cap', () => {
+  it('treats a multiplier of 0 or less as no preference, never as no limit', async () => {
+    await render(
+      <As id="sunnySquares">
+        <Text testID="zero" maxFontSizeMultiplier={0}>a</Text>
+        <Text testID="neg" maxFontSizeMultiplier={-1}>b</Text>
+        <Text testID="big" maxFontSizeMultiplier={5}>c</Text>
+      </As>,
+    );
+    expect(screen.getByTestId('zero').props.maxFontSizeMultiplier).toBe(2);
+    expect(screen.getByTestId('neg').props.maxFontSizeMultiplier).toBe(2);
+    expect(screen.getByTestId('big').props.maxFontSizeMultiplier).toBe(5);
+  });
 });
 
 describe.each(themeOrder)('play screen accessibility in %s', (id) => {
@@ -76,16 +100,36 @@ describe.each(themeOrder)('play screen accessibility in %s', (id) => {
         <Text testID="outside">parent</Text>
       </As>,
     );
-    for (const el of [screen.getByTestId('time-readout', { includeHiddenElements: true }), screen.getByTestId('skip-button')]) {
-      expect(el).toBeTruthy();
+    const play = hostTexts(screen.toJSON()).filter((t) => t.props.testID !== 'outside');
+    expect(play.length).toBeGreaterThan(5);
+    for (const t of play) {
+      expect(t.props.maxFontSizeMultiplier).toBeGreaterThan(0);
+      expect(t.props.maxFontSizeMultiplier).toBeLessThanOrEqual(1.3);
     }
     expect(screen.getByTestId('outside').props.maxFontSizeMultiplier).toBe(2);
-    const capped = screen.getByText('Skip', { exact: false, includeHiddenElements: true });
-    expect(capped.props.maxFontSizeMultiplier).toBeLessThanOrEqual(1.3);
   });
 
-  it('keys press into a theme-neutral state with no movement when reduce motion is on', async () => {
+  it('keys show the pressed offset at once, with no animation, when reduce motion is on', async () => {
     jest.mocked(useReducedMotion).mockReturnValue(true);
+    const tree = () => (
+      <As id={id}>
+        <Key kind="digit" digit={7} index={6} onPress={jest.fn()} accessibilityLabel="7" />
+      </As>
+    );
+    await render(tree());
+    jest.mocked(withTiming).mockClear();
+    await fireEvent(screen.getByRole('button', { name: '7' }), 'pressIn');
+    await screen.rerender(tree()); // the test mock evaluates animated styles at render
+    expect(withTiming).not.toHaveBeenCalled();
+    if (themes[id].variants.keyShape === 'chunkyRounded') {
+      const t = themes[id];
+      const travel = t.shadows.raised.shadowOffset.height - t.shadows.pressed.shadowOffset.height;
+      const face = StyleSheet.flatten(screen.getByTestId('key-chunky-face-7').props.style);
+      expect(face.transform).toEqual([{ translateY: travel }]);
+    }
+  });
+
+  it('with motion allowed, chunky keys animate the press (positive control)', async () => {
     await render(
       <As id={id}>
         <Key kind="digit" digit={7} index={6} onPress={jest.fn()} accessibilityLabel="7" />
@@ -93,21 +137,28 @@ describe.each(themeOrder)('play screen accessibility in %s', (id) => {
     );
     jest.mocked(withTiming).mockClear();
     await fireEvent(screen.getByRole('button', { name: '7' }), 'pressIn');
-    for (const call of jest.mocked(withTiming).mock.calls) {
-      expect((call[1] as { duration: number }).duration).toBe(0);
-    }
+    expect(jest.mocked(withTiming).mock.calls.length > 0).toBe(themes[id].variants.keyShape === 'chunkyRounded');
   });
 
-  it('answer feedback uses no movement sequence when reduce motion is on', async () => {
+  it('answer feedback uses no movement sequence with reduce motion on, and does with it off', async () => {
+    const draw = async () => {
+      for (const outcome of ['right', 'wrong'] as const) {
+        await render(
+          <As id={id}>
+            <AnswerFeedback outcome={outcome} points={outcome === 'right' ? 3 : -1} correctAnswer={7} givenAnswer={outcome === 'right' ? 7 : 6} />
+          </As>,
+        );
+      }
+    };
+    jest.mocked(useReducedMotion).mockReturnValue(false);
+    await draw();
+    const withMotion = jest.mocked(withSequence).mock.calls.length;
+    jest.mocked(withSequence).mockClear();
     jest.mocked(useReducedMotion).mockReturnValue(true);
-    for (const outcome of ['right', 'wrong'] as const) {
-      await render(
-        <As id={id}>
-          <AnswerFeedback outcome={outcome} points={outcome === 'right' ? 3 : -1} correctAnswer={7} givenAnswer={outcome === 'right' ? 7 : 6} />
-        </As>,
-      );
-    }
-    expect(withSequence).not.toHaveBeenCalled();
+    await draw();
+    expect(jest.mocked(withSequence)).not.toHaveBeenCalled();
+    // Positive control: themes whose feedback hops or settles do call withSequence with motion on.
+    if (['settle', 'hop'].includes(themes[id].variants.feedbackMotion)) expect(withMotion).toBeGreaterThan(0);
   });
 
   it('heat-map cells say their status in words and mark the open cell', async () => {
