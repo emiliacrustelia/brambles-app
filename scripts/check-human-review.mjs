@@ -16,6 +16,9 @@ export const REVIEW_PATHS = [
   /^src\/state\//,
   /^src\/platform\//,
   /^src\/ui\/variants\/Timer\//,
+  // The play clock, play layout and play screen drive the display timers and pause (§6.9, §6.11).
+  /^src\/ui\/game\//,
+  /^src\/features\/play\//,
   /^app\/play\//,
   /^modules\//,
   /^plugins\//,

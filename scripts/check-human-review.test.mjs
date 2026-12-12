@@ -9,6 +9,8 @@ describe('check-human-review', () => {
     'src/state/sessionStore.ts',
     'src/platform/appState.ts',
     'src/ui/variants/Timer/Bar.tsx',
+    'src/ui/game/usePlayClock.ts',
+    'src/features/play/PlayScreen.tsx',
     'app/play/[gameId].tsx',
     'modules/frame-rate/index.ts',
     'plugins/withBackupRules.ts',
