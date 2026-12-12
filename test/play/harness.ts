@@ -32,7 +32,7 @@ export interface PlayHarness {
 }
 
 export async function createPlayHarness(
-  opts: { config?: GameConfig; hapticsOn?: boolean } = {},
+  opts: { config?: GameConfig; hapticsOn?: boolean; soundOn?: boolean } = {},
 ): Promise<PlayHarness> {
   const db = openMigratedDb();
   const platform = createFakePlatform();
@@ -45,6 +45,11 @@ export async function createPlayHarness(
   let profile = created.profile;
   if (opts.hapticsOn === false) {
     const updated = await repos.profiles.update(profile.id, { hapticsOn: false });
+    if (!updated.ok) throw new Error('profile fixture');
+    profile = updated.profile;
+  }
+  if (opts.soundOn === true) {
+    const updated = await repos.profiles.update(profile.id, { soundOn: true });
     if (!updated.ok) throw new Error('profile fixture');
     profile = updated.profile;
   }

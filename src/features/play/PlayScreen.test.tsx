@@ -166,6 +166,52 @@ describe('PlayScreen', () => {
     expect(h.platform.haptics.played).toEqual([]);
   });
 
+  it('sound is silent with the profile switch off, even for a correct answer and time-up', async () => {
+    await mount();
+    expect(h.platform.sound.preloaded).toEqual([]);
+    await advance(3000);
+    await type(problemAnswer());
+    await advance(180_400);
+    expect(h.platform.sound.played).toEqual([]);
+  });
+
+  it('with sound on: the theme set is preloaded; keys follow onKey; correct and time-up play; wrong and skip never do', async () => {
+    await mount({ soundOn: true, config: { mode: 'sprint', durationSec: 180, focus: 'off', ops: ['add'] } });
+    const { sound } = theme.feedback;
+    expect(h.platform.sound.preloaded).toEqual([sound.set]);
+    await advance(3000);
+    const answer = problemAnswer();
+    await type(answer);
+    const keys = String(answer).length;
+    const keyPlays = sound.onKey ? Array<{ clip: 'key'; volume: number }>(keys).fill({ clip: 'key', volume: sound.volume }) : [];
+    expect(h.platform.sound.played).toEqual([...keyPlays, { clip: 'correct', volume: sound.volume }]);
+    const before = h.platform.sound.played.length;
+    await advance(400);
+    await fireEvent.press(screen.getByTestId('skip-button'));
+    await advance(theme.motion.wrongAnswerHoldMs);
+    await type(problemAnswer() + 1);
+    await advance(theme.motion.wrongAnswerHoldMs);
+    const after = h.platform.sound.played.slice(before);
+    expect(after.filter((p) => p.clip !== 'key')).toEqual([]);
+    await advance(180_000);
+    expect(h.platform.sound.played.at(-1)).toEqual({ clip: 'timeUp', volume: sound.volume });
+  });
+
+  it('no key click for a digit the engine ignores (a 4th digit)', async () => {
+    await mount({ soundOn: true });
+    await advance(3000);
+    for (let i = 0; i < 4; i++) await fireEvent.press(screen.getByTestId('key-1'));
+    expect(h.state().entry).toBe('111');
+    const keys = h.platform.sound.played.filter((p) => p.clip === 'key');
+    expect(keys).toHaveLength(theme.feedback.sound.onKey ? 3 : 0);
+  });
+
+  it('starting a game for a child with sound off unloads the sound set', async () => {
+    await mount();
+    expect(h.platform.sound.preloaded).toEqual([]);
+    expect(h.platform.sound.unloads).toBe(1);
+  });
+
   it('a tap during feedback continues after 0.5 s', async () => {
     await mount();
     await advance(3000);

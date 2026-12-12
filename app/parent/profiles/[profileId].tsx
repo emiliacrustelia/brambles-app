@@ -1,4 +1,4 @@
-// Edit a child. Theme, sound, Reset progress and Delete profile arrive in Increments 3 and 4.
+// Edit a child (nickname, colour, shape, vibration, sound). Theme, Reset progress and Delete profile arrive in Increments 3 and 4.
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '@/ui/primitives/Screen';
 import { useServices } from '@/features/services';
@@ -27,6 +27,7 @@ export default function EditProfile() {
             colour: v.colour,
             glyph: v.glyph,
             hapticsOn: v.hapticsOn,
+            soundOn: v.soundOn,
           })
         }
         onDone={() => router.back()}
