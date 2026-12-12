@@ -8,8 +8,15 @@
 export type ErrorClass = 'io' | 'permission' | 'js' | 'render' | 'native' | 'dev';
 
 /**
- * Every error code and its class (§6.13 table). `DB_WRITE_FAILED` is the one addition to the
- * plan's example list: a write that fails for a reason other than a full disk.
+ * Every error code and its class (§6.13 table). Additions to the plan's example list:
+ * - `DB_WRITE_FAILED` (v1): a write that fails for a reason other than a full disk.
+ * - C9 v2 (Increment 3), each one a §6.13 row the example list leaves unnamed:
+ *   `EXPORT_DELETE_FAILED`, `EXPORT_SWEEP_FAILED` (A43 delete after sharing and launch sweep;
+ *   warnings, the adapter never throws them); `ASSET_LOAD_FAILED` ("asset fails to load");
+ *   `IOS_DISK_WRITE_EXCEPTION` (MetricKit disk-write exceptions); `JAVA_CRASH` (Android
+ *   `REASON_CRASH`, a JVM crash, kept apart from `NATIVE_CRASH`); `IOS_CPU_EXCEPTION` and
+ *   `IOS_LAUNCH_DIAGNOSTIC` (MetricKit CPU exceptions and launch diagnostics);
+ *   `EXPO_UPDATES_IN_PROD` (the dev-in-production check "`expo-updates` is present").
  */
 export const ERROR_CODES = {
   // I/O
@@ -20,6 +27,10 @@ export const ERROR_CODES = {
   DB_TX_ROLLBACK: 'io',
   DB_INTEGRITY: 'io',
   EXPORT_WRITE_FAILED: 'io',
+  EXPORT_DELETE_FAILED: 'io',
+  EXPORT_SWEEP_FAILED: 'io',
+  ASSET_LOAD_FAILED: 'io',
+  IOS_DISK_WRITE_EXCEPTION: 'io',
   RESTORE_READ_FAILED: 'io',
   // Permission
   PERM_URI_REVOKED: 'permission',
@@ -33,16 +44,20 @@ export const ERROR_CODES = {
   RENDER_ERROR: 'render',
   // Native crashes, ANRs, hangs (read on the next launch)
   NATIVE_CRASH: 'native',
+  JAVA_CRASH: 'native',
   ANR: 'native',
   IOS_HANG: 'native',
   LOW_MEMORY_KILL: 'native',
   UNCLEAN_EXIT: 'native',
+  IOS_CPU_EXCEPTION: 'native',
+  IOS_LAUNCH_DIAGNOSTIC: 'native',
   // Dev errors in production
   DEV_FLAG_IN_PROD: 'dev',
   E2E_FLAG_IN_PROD: 'dev',
   DEV_CLIENT_IN_PROD: 'dev',
   DEBUGGABLE_IN_PROD: 'dev',
   PROVENANCE_MISMATCH: 'dev',
+  EXPO_UPDATES_IN_PROD: 'dev',
   ASSERTION_FAILED: 'dev',
 } as const satisfies Record<string, ErrorClass>;
 

@@ -6,6 +6,7 @@ Every expo-router path (PLAN §6.3, §6.6, §8.1, §8.2), its params and whether
 
 - **Params** are strings in the URL. IDs are positive integers in decimal; a screen that gets a malformed or unknown ID goes back to `/`, and never shows another profile's data.
 - **Gated** routes live under `app/parent/`. `parent/_layout.tsx` checks `appStore.gateUnlockedUntil` on mount, on focus and when the idle timer expires, and redirects to `/gate?returnTo=…` when locked (§6.6, A15).
+- **Error boundaries (§6.13, C11 v4).** The root layout and every route file export an expo-router `ErrorBoundary`. It records `RENDER_ERROR` with the route template only (parameters stripped, so no profile, card or game ID), never `Error.message`, and shows a calm "Something went wrong" screen with a way back to `/`. Adding the export is not a route change.
 - **Deep links (A40).** `app/+native-intent.tsx` rewrites every inbound path to `/` in production builds; development builds pass paths through for the dev client.
 
 ## Routes
