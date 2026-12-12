@@ -1,4 +1,4 @@
-// Add / edit a child (§8.2): nickname, 8 colours, 8 shapes, haptics. Validation errors come from
+// Add / edit a child (§8.2): nickname, 8 colours, 8 shapes, haptics, sound (off by default, S20). Validation errors come from
 // the repository result (empty, too long, unusable characters, duplicate, limit), after the shared
 // nickname validator has run here too so the message shows before saving.
 import { useState } from 'react';
@@ -10,6 +10,7 @@ import { Button } from '@/ui/primitives/Button';
 import { Chip } from '@/ui/primitives/Chip';
 import { Text } from '@/ui/primitives/Text';
 import { Toggle } from '@/ui/primitives/Toggle';
+import { themes } from '@/theme/themes';
 import { validateNickname } from './nickname';
 import {
   COLOUR_KEYS,
@@ -25,6 +26,7 @@ export interface ProfileFormValues {
   colour: string;
   glyph: string;
   hapticsOn: boolean;
+  soundOn: boolean;
 }
 
 export interface ProfileFormProps {
@@ -33,14 +35,17 @@ export interface ProfileFormProps {
   onSubmit: (values: ProfileFormValues) => Promise<ProfileWriteResult>;
   onDone: (profile: Profile) => void;
   onCancel: () => void;
+  /** Edit only: opens the theme picker for this child (§8.2). */
+  onChangeTheme?: () => void;
 }
 
-export function ProfileForm({ initial, onSubmit, onDone, onCancel }: ProfileFormProps) {
+export function ProfileForm({ initial, onSubmit, onDone, onCancel, onChangeTheme }: ProfileFormProps) {
   const t = useTheme();
   const [nickname, setNickname] = useState(initial?.nickname ?? '');
   const [colour, setColour] = useState(initial?.colour ?? COLOUR_KEYS[0]);
   const [glyph, setGlyph] = useState(initial?.glyph ?? GLYPH_KEYS[0]);
   const [hapticsOn, setHapticsOn] = useState(initial?.hapticsOn ?? true);
+  const [soundOn, setSoundOn] = useState(initial?.soundOn ?? false);
   const [error, setError] = useState<ProfileWriteError | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -53,7 +58,7 @@ export function ProfileForm({ initial, onSubmit, onDone, onCancel }: ProfileForm
     }
     setSaving(true);
     try {
-      const result = await onSubmit({ nickname: check.value, colour, glyph, hapticsOn });
+      const result = await onSubmit({ nickname: check.value, colour, glyph, hapticsOn, soundOn });
       if (result.ok) onDone(result.profile);
       else setError(result.reason);
     } finally {
@@ -131,12 +136,25 @@ export function ProfileForm({ initial, onSubmit, onDone, onCancel }: ProfileForm
         </View>
       </View>
 
+      {initial && onChangeTheme ? (
+        <View style={{ gap: t.spacing.xs }} testID="theme-row">
+          <Text>{en.themePicker.profileRowValue(themeLabel(initial))}</Text>
+          <Button label={en.themePicker.change} onPress={onChangeTheme} />
+        </View>
+      ) : null}
+
       <Toggle label={en.profileForm.haptics} value={hapticsOn} onValueChange={setHapticsOn} />
+      <Toggle label={en.profileForm.sound} value={soundOn} onValueChange={setSoundOn} />
 
       <Button label={en.profileForm.save} variant="primary" onPress={() => void save()} disabled={saving} />
       <Button label={en.profileForm.cancel} variant="quiet" onPress={onCancel} />
     </View>
   );
+}
+
+/** "Automatic" or the fixed theme's name. */
+function themeLabel(profile: Profile): string {
+  return profile.themePref === 'auto' ? en.themePicker.automatic : themes[profile.themePref].name;
 }
 
 function Swatch({

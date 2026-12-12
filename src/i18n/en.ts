@@ -16,6 +16,7 @@ export const en = {
   },
   play: {
     pause: 'Pause',
+    ringHint: (timeLeft: string) => `Timer ring, ${timeLeft}`,
     skip: 'Skip',
     skipButton: '↷ Skip',
     delete: 'Delete',
@@ -187,6 +188,7 @@ export const en = {
     colour: 'Colour',
     shape: 'Shape',
     haptics: 'Vibration feedback',
+    sound: 'Soft sounds',
     save: 'Save',
     cancel: 'Cancel',
     errors: {
@@ -250,6 +252,7 @@ export const en = {
   settings: {
     title: 'Settings',
     haptics: (nickname: string) => `Vibration for ${nickname}`,
+    sound: (nickname: string) => `Soft sounds for ${nickname}`,
     version: 'App version',
     lock: 'Lock parent area',
     noChildren: 'No children yet.',
@@ -473,6 +476,23 @@ export const en = {
       retry: 'Try again',
       home: 'Back to start',
     },
+  },
+  // Theme picker (§8.2, §9.4; Increment 3, i3-01).
+  themePicker: {
+    open: 'Themes',
+    title: 'Themes',
+    back: 'Back',
+    automatic: 'Automatic',
+    automaticLine: 'Follows your device: dark at night, your light look by day.',
+    activeNow: (name: string) => `Right now: ${name}`,
+    selected: 'Selected',
+    lightLook: 'Light look',
+    note: 'Themes change the look, not the scores',
+    tileLabel: (name: string, description: string) => `${name}. ${description}`,
+    automaticLabel: (active: string) => `Automatic. Right now: ${active}`,
+    profileRow: 'Look',
+    profileRowValue: (name: string) => `Look: ${name}`,
+    change: 'Change look',
   },
 } as const;
 

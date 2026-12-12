@@ -122,6 +122,14 @@ describe('effect runner', () => {
     ]);
   });
 
+  it('time-up and correct follow the theme flags', () => {
+    const feedback = { ...theme.feedback, sound: { ...theme.feedback.sound, onCorrect: false, onTimeUp: true } };
+    const { sound, run, ctx } = setup({ soundOn: true, feedback });
+    run({ type: 'feedback', kind: 'right' }, ctx);
+    run({ type: 'feedback', kind: 'timed_out' }, ctx);
+    expect(sound.played.map((p) => p.clip)).toEqual(['timeUp']);
+  });
+
   it('scheduleWake goes to the single wake-up timer', () => {
     const { scheduleWake, run, ctx } = setup();
     run({ type: 'scheduleWake', atNow: 4200 }, ctx);

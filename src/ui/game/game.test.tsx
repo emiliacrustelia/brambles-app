@@ -9,6 +9,7 @@ import { AnswerFeedback } from '../variants';
 import { CountdownOverlay, countdownNumber } from './CountdownOverlay';
 import { FeedbackLine, feedbackText } from './FeedbackLine';
 import { PauseOverlay } from './PauseOverlay';
+import { KEYPAD_FRAME_HEIGHT } from './keypadFrame';
 import { PlayLayout } from './PlayLayout';
 import { ProblemLine } from './ProblemLine';
 import { Scoreboard } from './Scoreboard';
@@ -179,6 +180,11 @@ describe('PlayLayout', () => {
     expect(screen.getByRole('button', { name: 'Check answer' }).props.accessibilityState.disabled).toBe(false);
     await act(async () => jest.advanceTimersByTime(0));
     jest.useRealTimers();
+  });
+
+  it('reserves the same keypad frame height in the default theme (client decision 2026-12-12)', async () => {
+    await render(<PlayLayout view={view} clock={new FakeClock()} {...handlers} />);
+    expect(StyleSheet.flatten(screen.getByTestId('keypad-frame').props.style).height).toBe(KEYPAD_FRAME_HEIGHT);
   });
 
   it('Sprint keeps the score in the top bar', async () => {
