@@ -10,11 +10,12 @@
 // Changes here need the `human-reviewed` label.
 import { Redirect, router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
-import { AccessibilityInfo, BackHandler, Platform } from 'react-native';
+import { BackHandler, Platform } from 'react-native';
 import { useStore } from 'zustand';
 import { nextDisplayChangeMs } from '@/engine/game/display';
 import { view as viewOf } from '@/engine/game/selectors';
 import type { Digit, GameView, Phase } from '@/engine/game/types';
+import { announce } from '@/a11y/announce';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { feedbackAnnouncement } from '@/ui/game/FeedbackLine';
 import { PlayLayout } from '@/ui/game/PlayLayout';
@@ -103,14 +104,14 @@ export function PlayScreen({ gameId }: { gameId: number }) {
   const seq = view?.problem?.seq ?? null;
   useEffect(() => {
     if (view?.problem && view.phase === 'answering') {
-      AccessibilityInfo.announceForAccessibility(spokenProblem(view.problem.op, view.problem.left, view.problem.right));
+      announce(spokenProblem(view.problem.op, view.problem.left, view.problem.right));
     }
     // Once per problem.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seq, phase === 'answering']);
   const outcome = view?.feedback?.outcome ?? null;
   useEffect(() => {
-    if (Platform.OS === 'ios' && view?.feedback) AccessibilityInfo.announceForAccessibility(feedbackAnnouncement(view.feedback));
+    if (Platform.OS === 'ios' && view?.feedback) announce(feedbackAnnouncement(view.feedback));
     // Once per feedback.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seq, outcome]);

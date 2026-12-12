@@ -494,6 +494,10 @@ export const en = {
     profileRowValue: (name: string) => `Look: ${name}`,
     change: 'Change look',
   },
+  /** Screen-reader text added by the accessibility stream (i3-03). */
+  a11y: {
+    minutesLeft: (n: number) => `${plural(n, 'minute', 'minutes')} left`,
+  },
 } as const;
 
 export type Strings = typeof en;
