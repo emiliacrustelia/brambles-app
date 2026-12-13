@@ -1,0 +1,23 @@
+# NOT RUN. Maestro variant of the PLAN §12.5 drain test: one 5-minute Sprint, answered correctly
+# at a steady pace. Use a preview or release build with the child home screen already showing a
+# saved 5-minute Sprint card (the `e2e` build runs the clock 10x faster, so it is useless for
+# battery numbers). Repeat 12 times for the hour:
+#   for i in $(seq 12); do maestro test scripts/drain/drain-sprint.yaml; done
+# Record battery before and after with `adb shell dumpsys battery` (Android) or by hand (iOS).
+appId: com.example.mathfacts
+---
+- tapOn: { id: "child-card-.*" }
+- extendedWaitUntil:
+    visible: { id: "keypad" }
+    timeout: 20000
+- repeat:
+    while:
+      notVisible: { id: "results-title" }
+    times: 120
+    commands:
+      - runFlow: ../../e2e/subflows/answer-one.yaml
+      - runFlow:
+          file: ../../e2e/subflows/sleep.yaml
+          env:
+            MS: "2000"
+- tapOn: { id: "results-done" }
