@@ -124,7 +124,7 @@ export function ThemePicker({ pref, lightTheme, colorScheme, onPick, onPickLight
         <Pressable
           accessibilityRole="radio"
           disabled={busy}
-          accessibilityLabel={en.themePicker.automaticLabel(activeNow.name)}
+          accessibilityLabel={pref === 'auto' ? en.themePicker.automaticLabel(activeNow.name) : en.themePicker.automatic}
           accessibilityHint={en.themePicker.automaticLine}
           accessibilityState={{
             checked: pref === 'auto',
@@ -141,9 +141,12 @@ export function ThemePicker({ pref, lightTheme, colorScheme, onPick, onPickLight
               <Text variant="title">{en.themePicker.automatic}</Text>
             </View>
             <Text tone="textMuted">{en.themePicker.automaticLine}</Text>
-            <Text variant="strong" testID="theme-active-now">
-              {en.themePicker.activeNow(activeNow.name)}
-            </Text>
+            {/* Only when Automatic is chosen: with a fixed theme, "Right now: Cairn" read as if Automatic were on. */}
+            {pref === 'auto' ? (
+              <Text variant="strong" testID="theme-active-now">
+                {en.themePicker.activeNow(activeNow.name)}
+              </Text>
+            ) : null}
           </View>
         </Pressable>
 
@@ -157,6 +160,7 @@ export function ThemePicker({ pref, lightTheme, colorScheme, onPick, onPickLight
             value={lightTheme}
             disabled={busy}
             onChange={onPickLight}
+            layout="column"
           />
         ) : null}
 

@@ -10,7 +10,7 @@ import { en } from '@/i18n/en';
 import { useTheme } from '@/theme/useTheme';
 import { Text } from '@/ui/primitives/Text';
 import { HeatMapCell } from '@/ui/variants';
-import { Legend, type LegendItem } from './Legend';
+import { Legend, SWATCH, type LegendItem } from './Legend';
 import { cellLabel } from './heatMapText';
 
 const f = en.factMap;
@@ -89,10 +89,10 @@ function Row({
 const MemoRow = memo(Row);
 
 export function HeatMapLegend({ op }: { op: Op }) {
-  const t = useTheme();
+  // A fixed size: `layout.gridSize` is the background grid spacing, 0 in Cairn and Lantern Hour, which drew 2 pt dots.
   const swatch = (status: CellStatus, key: string) => (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <HeatMapCell status={status} op="mul" row={1} col={1} size={t.layout.gridSize + 2} accessibilityLabel={key} />
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID={`legend-swatch-${key}`}>
+      <HeatMapCell status={status} op="mul" row={1} col={1} size={SWATCH} accessibilityLabel={key} />
     </View>
   );
   const known = (level: 1 | 2 | 3 | 4 | 5): CellStatus => ({ kind: 'known', level, medianMs: 1, n: 3 });

@@ -22,6 +22,13 @@ export const REVIEW_PATHS = [
   /^app\/play\//,
   /^modules\//,
   /^plugins\//,
+  // Native config, build profiles and the build hook decide permissions and what ships (native-config.md, A38).
+  /^app\.config\.ts$/,
+  /^eas\.json$/,
+  /^package\.json$/,
+  /^scripts\/write-build-markers\.mjs$/,
+  // Diagnostics installs the global error handlers and reads native exit records (§6.13).
+  /^src\/diagnostics\//,
 ];
 
 export function checkHumanReview({ changedFiles, labels }) {

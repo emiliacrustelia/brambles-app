@@ -94,8 +94,18 @@ export interface DocumentPickerAdapter {
  *  only through the i3-04 scrubber. Read after the first render, behind a build-time flag. */
 export interface NativeExitRecord {
   readonly source: 'metricKit' | 'exitInfo';
-  /** iOS: MXDiagnosticPayload JSON string. Android: ApplicationExitInfo as JSON (reason,
-   *  importance, timestamp, trace text from API 31). JS-side parsers map it to C9 codes. */
+  /** A JSON string already reduced by the native module (C8 v4, doc only): no call stacks,
+   *  trace text, descriptions, process names, timestamps, or device or OS fields cross the bridge.
+   *  iOS (`metricKit`): one record per MXDiagnosticPayload, an object keyed by diagnostic kind
+   *  (`crashDiagnostics`, `hangDiagnostics`, `cpuExceptionDiagnostics`,
+   *  `diskWriteExceptionDiagnostics`, `appLaunchDiagnostics`), present only when non-empty, each an
+   *  array of empty objects whose length is the count (at most 50), e.g.
+   *  `{"crashDiagnostics":[{},{}]}`. At most 20 records are queued between reads.
+   *  Android (`exitInfo`, API 30+): at most one record per read, an array of the exits since the
+   *  last read (at most 16), each `{"reason": <ApplicationExitInfo.REASON_* int>}`, e.g.
+   *  `[{"reason":4}]`.
+   *  Still untrusted: `src/diagnostics/nativeParsers.ts` maps it to C9 codes, drops anything else
+   *  and counts malformed input. */
   readonly raw: string;
 }
 export interface NativeDiagnosticsSnapshot {

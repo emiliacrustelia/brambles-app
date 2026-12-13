@@ -20,10 +20,14 @@ import { useServices } from '../services';
 
 type Phase = 'idle' | 'sending' | 'sent' | 'failed' | 'cleared';
 
-/** "1 December" from a UTC-minute string; no locale or time zone is read. */
+/**
+ * "1 December" from a UTC-minute string, in the device's local time so the parent sees today's date (an evening event
+ * in New York is still "12 December"). Display only: the report and the stored records stay in UTC and never carry the
+ * time zone (§6.13).
+ */
 export function sinceLabel(firstSeen: string): string {
   const d = new Date(parseUtcMinute(firstSeen));
-  return `${d.getUTCDate()} ${en.diagnostics.months[d.getUTCMonth()]}`;
+  return `${d.getDate()} ${en.diagnostics.months[d.getMonth()]}`;
 }
 
 export function statusLine(report: DiagReport): string {

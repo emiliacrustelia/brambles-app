@@ -34,4 +34,10 @@ describe('Segmented with large text', () => {
     expect(direction()).toBe('column');
     expect(screen.getAllByRole('radio')).toHaveLength(3);
   });
+
+  it('layout="column" stacks at normal sizes too (theme names in the picker, i3-06)', async () => {
+    mockFontScale = 1;
+    await render(<Segmented label="Game type" options={options} value="sprint" onChange={jest.fn()} layout="column" />);
+    expect(direction()).toBe('column');
+  });
 });

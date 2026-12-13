@@ -15,7 +15,7 @@ import { AppError } from '@/errors/codes';
 import { en } from '@/i18n/en';
 import { setLogSink } from '@/platform/log';
 import { createServices, ServicesProvider, type Services } from '../services';
-import { DiagnosticsScreen, statusLine } from './DiagnosticsScreen';
+import { DiagnosticsScreen, sinceLabel, statusLine } from './DiagnosticsScreen';
 
 jest.mock('expo-router', () => {
   const { Text } = jest.requireActual('react-native');
@@ -67,6 +67,22 @@ describe('Diagnostics screen', () => {
     diag.recordCode('JS_UNCAUGHT', 'error', 'route');
     await renderScreen();
     await waitFor(() => expect(screen.getByTestId('diagnostics-status').props.children).toBe('3 problems recorded since 11 December'));
+  });
+
+  it('shows the local day on screen, not the UTC day (i3-06: 20:07 in New York read "13 December")', () => {
+    // Jest ignores process.env.TZ changes, so stub the local getters: an event at 01:07 UTC on 13 December is
+    // 12 December on a phone in New York. The UTC getters must not be used for the label.
+    const date = jest.spyOn(Date.prototype, 'getDate').mockReturnValue(12);
+    const month = jest.spyOn(Date.prototype, 'getMonth').mockReturnValue(11);
+    const utcDate = jest.spyOn(Date.prototype, 'getUTCDate');
+    try {
+      expect(sinceLabel('2026-12-13T01:07Z')).toBe('12 December');
+      expect(utcDate).not.toHaveBeenCalled();
+    } finally {
+      date.mockRestore();
+      month.mockRestore();
+      utcDate.mockRestore();
+    }
   });
 
   it('formats singular and the first-seen day', async () => {
