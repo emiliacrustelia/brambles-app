@@ -4,8 +4,9 @@ import { RULES_VERSION } from '../game/types';
 import { ADAPTIVE_PARAMS as P, BUCKETS, DAY_MS } from './params';
 
 describe('adaptive parameters (§4.3 "Default parameters", §4.5)', () => {
-  it('match the plan exactly at RULES_VERSION 1', () => {
-    expect(RULES_VERSION).toBe(1);
+  it('match the plan exactly at RULES_VERSION 2', () => {
+    // 2: paused introduction and the real-introduction coverage floor (developer decision 2026-12-13)
+    expect(RULES_VERSION).toBe(2);
     expect([P.lambda, P.alpha0, P.wE, P.wT, P.hardBelow]).toEqual([0.8, 1, 0.6, 0.4, 0.7]);
     expect([P.validFloorMs, P.madK, P.madScale, P.madFloor, P.fullSlowness]).toEqual([400, 3, 1.4826, 0.1, 3]);
     expect([P.keystrokeDefaultMs, P.keystrokeMinMs, P.keystrokeMaxMs, P.paceDefaultMs, P.baselineMin]).toEqual([350, 150, 1000, 3000, 20]);

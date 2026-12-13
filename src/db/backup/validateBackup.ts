@@ -7,8 +7,8 @@
 // parser's stack), parse, `format` and `schemaVersion` (a newer schema is told apart), unknown keys
 // and forbidden keys at every level, value ranges, integrity (parents, uniqueness, config_json,
 // config_key, A23 score), settings whitelist.
-import { configKey, validateConfig } from '@/engine/config';
-import type { GameConfig } from '@/engine/game/types';
+import { configKeyAt, isKnownRulesVersion, validateConfig } from '@/engine/config';
+import { RULES_VERSION, type GameConfig } from '@/engine/game/types';
 import type { WarningReason } from '@/errors/codes';
 import { validateNickname } from '@/features/profiles/nickname';
 import type { ThemeId } from '@/theme/themes';
@@ -174,21 +174,28 @@ function profileRow(v: unknown): Profile {
   };
 }
 
-/** config_json must pass validateConfig for its mode and its key must be the recomputed one. */
-function configPair(mode: string, configJson: unknown, key: unknown): { config: GameConfig; key: string } {
+/**
+ * config_json must pass validateConfig for its mode and its key must be the recomputed one under
+ * one of `versions` (rules versions 1 to RULES_VERSION: rows stored before a bump keep their key,
+ * developer decision 2026-12-13).
+ */
+function configPair(mode: string, configJson: unknown, key: unknown, versions: readonly number[]): { config: GameConfig; key: string } {
   const checked = validateConfig(configJson);
   if (!checked.ok || checked.config.mode !== mode) return invalid();
-  const expected = configKey(checked.config);
-  if (key !== expected || expected.length > LIMITS.stringMax.configKey) return invalid();
+  const expected = versions.map((v) => configKeyAt(checked.config, v)).find((k) => k === key);
+  if (expected === undefined || expected.length > LIMITS.stringMax.configKey) return invalid();
   // The validated input itself is kept (not the fresh copy), so key order survives export -> restore -> export.
   return { config: configJson as GameConfig, key: expected };
 }
+
+const ALL_RULES_VERSIONS: readonly number[] = Array.from({ length: RULES_VERSION }, (_, k) => k + 1);
 
 function cardRow(v: unknown): GameCard {
   const r = record(v, CARD_KEYS, invalid);
   if (CARD_KEYS.some((k) => !(k in r))) return invalid();
   const mode = oneOf(r.mode, MODE_VALUES);
-  const { config, key } = configPair(mode, r.config_json, r.config_key);
+  // A card keeps the key it was saved under (any known rules version).
+  const { config, key } = configPair(mode, r.config_json, r.config_key, ALL_RULES_VERSIONS);
   return {
     id: id(r.id),
     profileId: id(r.profile_id),
@@ -204,7 +211,10 @@ function gameRow(v: unknown): Game {
   const r = record(v, GAME_KEYS, invalid);
   if (GAME_KEYS.some((k) => !(k in r))) return invalid();
   const mode = oneOf(r.mode, MODE_VALUES);
-  const { config, key } = configPair(mode, r.config_json, r.config_key);
+  // A game's key carries its own rules version, which must be one this app knows.
+  const rulesVersion = int(r.rules_version);
+  if (!isKnownRulesVersion(rulesVersion)) return invalid();
+  const { config, key } = configPair(mode, r.config_json, r.config_key, [rulesVersion]);
   return {
     id: id(r.id),
     profileId: id(r.profile_id),
@@ -213,7 +223,7 @@ function gameRow(v: unknown): Game {
     config,
     configKey: key,
     seed: int(r.seed),
-    rulesVersion: int(r.rules_version),
+    rulesVersion,
     appVersion: str(r.app_version, 1, LIMITS.stringMax.appVersion),
     themeId: keyString(r.theme_id, LIMITS.stringMax.themeId) as ThemeId,
     status: oneOf(r.status, GAME_STATUS_VALUES),

@@ -64,10 +64,10 @@ describe('config keys and records per setup (i2-06)', () => {
   it('Gentle, Off and Custom Versus get distinct cards and config keys', async () => {
     const keys = [GENTLE, OFF, CUSTOM, CUSTOM_OTHER].map(async (c) => (await saveCard(repos, profileId, c)).configKey);
     const [gentle, off, custom, customOther] = await Promise.all(keys);
-    expect(gentle).toBe('r1|sprint|d=180|f=gentle|ops=mul');
-    expect(off).toBe('r1|sprint|d=180|f=off|ops=mul');
-    expect(custom).toBe('r1|versus|d=300|npc=custom:acc=90,skip=20,avg=2.5|f=gentle|ops=mul');
-    expect(customOther).toBe('r1|versus|d=300|npc=custom:acc=90,skip=20,avg=3.0|f=gentle|ops=mul');
+    expect(gentle).toBe('r2|sprint|d=180|f=gentle|ops=mul');
+    expect(off).toBe('r2|sprint|d=180|f=off|ops=mul');
+    expect(custom).toBe('r2|versus|d=300|npc=custom:acc=90,skip=20,avg=2.5|f=gentle|ops=mul');
+    expect(customOther).toBe('r2|versus|d=300|npc=custom:acc=90,skip=20,avg=3.0|f=gentle|ops=mul');
     expect(new Set([gentle, off, custom, customOther]).size).toBe(4);
     expect(db.prepare('SELECT COUNT(*) AS n FROM game_card').get()).toEqual({ n: 4 });
     // Saving an identical setup reuses its card (A2).
@@ -101,10 +101,10 @@ describe('config keys and records per setup (i2-06)', () => {
       )
       .all();
     expect(rows).toEqual([
-      { key: 'r1|sprint|d=180|f=gentle|ops=mul', games: 2, best: 9 },
-      { key: 'r1|sprint|d=180|f=off|ops=mul', games: 2, best: 6 },
-      { key: 'r1|versus|d=300|npc=custom:acc=90,skip=20,avg=2.5|f=gentle|ops=mul', games: 2, best: 6 },
-      { key: 'r1|versus|d=300|npc=custom:acc=90,skip=20,avg=3.0|f=gentle|ops=mul', games: 1, best: 3 },
+      { key: 'r2|sprint|d=180|f=gentle|ops=mul', games: 2, best: 9 },
+      { key: 'r2|sprint|d=180|f=off|ops=mul', games: 2, best: 6 },
+      { key: 'r2|versus|d=300|npc=custom:acc=90,skip=20,avg=2.5|f=gentle|ops=mul', games: 2, best: 6 },
+      { key: 'r2|versus|d=300|npc=custom:acc=90,skip=20,avg=3.0|f=gentle|ops=mul', games: 1, best: 3 },
     ]);
     // Each game's attempts belong to it, and the A23 invariant holds.
     expect(

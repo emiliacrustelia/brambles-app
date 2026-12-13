@@ -4,7 +4,7 @@
 import * as Crypto from 'expo-crypto';
 import type { GameCard, Repos } from '@/db/types';
 import type { FactStatsSnapshot } from '@/engine/selector';
-import { configKey, validateConfig } from '@/engine/config';
+import { configKey, configKeyAt, validateConfig } from '@/engine/config';
 import { RULES_VERSION, type GameConfig } from '@/engine/game/types';
 import { AppError } from '@/errors/codes';
 import { loadFactStats } from '@/state/sessionStore';
@@ -13,11 +13,24 @@ import type { ThemeId } from '@/theme/themes';
 /**
  * Validates the config with the engine's strict validator before anything is written (§2.6, A41).
  * The setup form only produces valid configs, so a failure is a programming error.
+ *
+ * A card saved under an earlier RULES_VERSION keeps its key, so the same setup reuses that card
+ * instead of adding a second one with the current key (A2; RULES_VERSION 2, developer decision
+ * 2026-12-13). Its games still get the current key (`startCard`).
  */
 export async function saveCard(repos: Repos, profileId: number, config: GameConfig): Promise<GameCard> {
   const checked = validateConfig(config);
   if (!checked.ok) throw new AppError('ASSERTION_FAILED');
-  return repos.cards.upsert({ profileId, config: checked.config, configKey: configKey(checked.config) });
+  const key = configKey(checked.config);
+  const earlier = new Set(Array.from({ length: RULES_VERSION - 1 }, (_, k) => configKeyAt(checked.config, k + 1)));
+  if (earlier.size > 0) {
+    const cards = await repos.cards.listForProfile(profileId);
+    if (!cards.some((c) => c.configKey === key)) {
+      const old = cards.find((c) => earlier.has(c.configKey));
+      if (old) return old;
+    }
+  }
+  return repos.cards.upsert({ profileId, config: checked.config, configKey: key });
 }
 
 export interface StartedCard {
@@ -44,7 +57,9 @@ export function defaultSeed(e2e: boolean = process.env.EXPO_PUBLIC_E2E === '1'):
 /**
  * Marks the card played and inserts the `in_progress` game row with a random 32-bit seed (§3.2)
  * and the theme resolved for this game (A35, recorded for playtest analysis), then loads the
- * fact-stats snapshot for the adaptive selector (§4.8).
+ * fact-stats snapshot for the adaptive selector (§4.8). The game's key is recomputed under the
+ * current RULES_VERSION, never copied from the card: a card saved under an earlier version keeps
+ * its old key, and the game must match its `rules_version` (§2.6, developer decision 2026-12-13).
  */
 export async function startCard(
   repos: Repos,
@@ -58,7 +73,7 @@ export async function startCard(
     profileId: card.profileId,
     cardId: card.id,
     config: card.config,
-    configKey: card.configKey,
+    configKey: configKey(card.config),
     seed,
     rulesVersion: RULES_VERSION,
     appVersion,
