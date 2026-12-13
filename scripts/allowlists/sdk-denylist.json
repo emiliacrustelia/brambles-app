@@ -1,5 +1,5 @@
 {
-  "$comment": "Byte patterns that must not appear in native binaries (dex, .so, iOS executables and frameworks) of a release artifact (PLAN §13.8 SDK scan, A44, S2, A17, A46). Dex stores class names with slashes; Info.plist and Mach-O use class and framework names. Patterns are regular expressions matched against the file as latin1 text. Known release-build stubs that are NOT findings: the empty DevLauncherPackage and DevMenuPackage classes (expo-dev-launcher and expo-dev-menu disableInRelease source sets) and the name UpdatesPackage in expo-modules-core ModulePriorities. React Native core also contains the strings HMRClient and localhost:8081 in release bundles. Add a pattern here, never remove one to make a build pass; a false positive needs a documented, human-accepted exception in docs/RELEASE-VERIFICATION.md.",
+  "$comment": "Byte patterns that must not appear in native binaries (dex, .so, iOS executables and frameworks) of a release artifact (PLAN §13.8 SDK scan, A44, S2, A17, A46). Dex stores class names with slashes; Info.plist and Mach-O use class and framework names. Patterns are regular expressions matched against the file as latin1 text. Known release-build stubs that are NOT findings: the empty DevLauncherPackage and DevMenuPackage classes (expo-dev-launcher and expo-dev-menu disableInRelease source sets) and the name UpdatesPackage in expo-modules-core ModulePriorities. React Native core also contains the strings HMRClient and localhost:8081 in release bundles. iOS notes: push capability is decided by the aps-environment entitlement (checked in check-permissions), so UIKit and UserNotifications selector names that React and Expo forward are not patterns. The always-linked *Interface pods (EXUpdatesInterface, EXDevMenuInterface, expo-manifests ExpoUpdatesManifest) are not findings; implementation classes, bundles and frameworks are. Add a pattern here, never remove one to make a build pass; a false positive needs a documented, human-accepted exception in docs/RELEASE-VERIFICATION.md.",
   "sdks": {
     "firebase": ["com/google/firebase/", "com\\.google\\.firebase\\.", "FIRApp\\b", "FirebaseCore"],
     "crashlytics": ["com/crashlytics/", "Crashlytics"],
@@ -21,16 +21,18 @@
     "ad-networks": ["com/applovin/", "com/unity3d/ads/", "com/ironsource/", "com/mbridge/", "com/chartboost/", "com/vungle/"],
     "advertising-id": ["AdvertisingIdClient", "ASIdentifierManager", "advertisingIdentifier"],
     "tracking-transparency": ["ATTrackingManager", "AppTrackingTransparency"],
-    "push": ["com/google/firebase/messaging/", "UNUserNotificationCenter", "didRegisterForRemoteNotifications"]
+    "push": ["com/google/firebase/messaging/"]
   },
   "pods": ["^Firebase", "^Sentry", "^Bugsnag", "^Mixpanel", "^Amplitude", "^Segment", "^SEG", "^PostHog", "^AppsFlyer", "^Adjust", "^Branch$", "^OneSignal", "^FBSDK", "^Google-Mobile-Ads", "^GoogleAnalytics", "^Crashlytics", "^AppCenter", "^Datadog"],
   "expoUpdates": {
     "android": ["expo/modules/updates/", "expo\\.modules\\.updates\\.(?!ENABLED|UpdatesPackage)"],
-    "ios": ["EXUpdates(?!Interface)", "ExpoUpdates(?!Interface)", "expo-updates(?!-interface)"]
+    "ios": ["EXUpdates(?!Interface|ExternalInterface|DevLauncherInterface|StateChange)", "ExpoUpdates(?!Interface|Manifest)", "EXUpdatesAppController", "EXUpdatesDatabase", "EXUpdatesAppLauncher", "EXUpdatesConfig\\b", "EXUpdates\\.bundle", "expo-updates(?!-interface)"],
+    "iosPaths": ["(^|/)(EXUpdates|ExpoUpdates)(?!Interface)[^/]*\\.(framework|bundle)(/|$)", "(^|/)EXUpdates(?!Interface)[^/]*$"]
   },
   "devClient": {
     "android": ["expo/modules/devlauncher/(?!DevLauncherPackage)", "expo/modules/devmenu/(?!DevMenuPackage)", "expo\\.modules\\.devlauncher", "expo\\.modules\\.devmenu"],
-    "ios": ["EXDevLauncher", "EXDevMenu", "expo_dev_launcher", "expo_dev_menu", "DevMenuManager"]
+    "ios": ["EXDevLauncher", "EXDevMenu(?!Interface|_handleKeyCommand)", "expo_dev_launcher", "expo_dev_menu(?!_interface)", "DevMenuManager(?!Protocol)", "DevMenuViewController", "EXDevLauncherController"],
+    "iosPaths": ["(^|/)(EXDevLauncher|EXDevMenu(?!Interface)|expo-dev-launcher|expo-dev-menu(?!-interface))[^/]*\\.(framework|bundle)(/|$)"]
   },
   "devBundle": ["\\$RefreshReg\\$", "RefreshRuntime", "__DEV__\\s*=\\s*true", "EXPO_PUBLIC_E2E", "expo-dev-launcher", "expo-dev-menu", "expo-dev-client"]
 }

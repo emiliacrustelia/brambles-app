@@ -1,1 +1,1 @@
-9a7454f0ad17eaa8f2a943f9b9bee0894ec5cce049c49645ffdc8c343c5e1763  /private/tmp/claude-504/s/671919589429/scratchpad/apk-v0.3.0/mathfacts-0.3.0-preview.apk
+9a7454f0ad17eaa8f2a943f9b9bee0894ec5cce049c49645ffdc8c343c5e1763  <scratch>/apk-v0.3.0/mathfacts-0.3.0-preview.apk

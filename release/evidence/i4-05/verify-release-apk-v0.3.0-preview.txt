@@ -1,5 +1,6 @@
 note: git SHA marker is empty (documented exception: SHA-256 repository)
-verify-release FAILED for /private/tmp/claude-504/s/671919589429/scratchpad/apk-v0.3.0/mathfacts-0.3.0-preview.apk (profile preview):
+verify-release FAILED for <scratch>/apk-v0.3.0/mathfacts-0.3.0-preview.apk (profile preview):
 - android:allowBackup is false; A44 wants "true", limited by the backup rules
 - android:dataExtractionRules is missing (A44 backup rules)
 - android:fullBackupContent is missing (A44 backup rules)
+exit 1

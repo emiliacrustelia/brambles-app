@@ -1,0 +1,3 @@
+note: git SHA marker is empty (documented exception: SHA-256 repository)
+verify-release OK for <scratch>/e2e-builds/android/mathfacts-e2e.apk (profile e2e).
+exit 0

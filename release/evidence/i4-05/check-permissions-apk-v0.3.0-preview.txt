@@ -1,4 +1,5 @@
-check-permissions FAILED for /private/tmp/claude-504/s/671919589429/scratchpad/apk-v0.3.0/mathfacts-0.3.0-preview.apk (profile preview):
+check-permissions FAILED for <scratch>/apk-v0.3.0/mathfacts-0.3.0-preview.apk (profile preview):
 - apk: android:allowBackup is false; A44 wants "true", limited by the backup rules
 - apk: android:dataExtractionRules is missing (A44 backup rules)
 - apk: android:fullBackupContent is missing (A44 backup rules)
+exit 1

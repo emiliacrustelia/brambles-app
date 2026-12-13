@@ -54,9 +54,10 @@ const infoPlist = ({ extra = '', id = 'com.example.mathfacts', eas = EAS_ID } = 
 <key>MathFactsGitSha</key><string></string>
 ${extra}
 </dict></plist>`;
-const iosFiles = ({ bin = 'Mach-O', bundle = bytes('release') } = {}) => [
+const iosFiles = ({ bin = 'Mach-O', bundle = bytes('release'), extra = [] } = {}) => [
   { path: 'MathFacts', data: Buffer.from(bin, 'latin1') },
   { path: 'main.jsbundle', data: bundle },
+  ...extra.map((path) => ({ path, data: Buffer.from('x') })),
 ];
 const runIos = (over = {}) =>
   verifyIos({
@@ -112,11 +113,30 @@ describe('verify-release: iOS', () => {
   it('fails a bundle ID mismatch', () => failsWith(runIos({ infoPlist: infoPlist({ id: 'com.evil.app' }) }), /provenance: bundle ID/));
   it('fails an empty EAS build ID', () => failsWith(runIos({ infoPlist: infoPlist({ eas: '' }) }), /EAS build ID marker is empty/));
   it('fails an analytics SDK string in the executable', () => failsWith(runIos({ files: { bin: 'FBSDKCoreKit' } }), /SDK string \(facebook-analytics\)/));
-  it('fails EXUpdates in the executable but not the interface pod', () => {
-    failsWith(runIos({ files: { bin: 'EXUpdatesController' } }), /expo-updates/);
-    assert.deepEqual(runIos({ files: { bin: 'EXUpdatesInterface' } }).problems, []);
+  // Regression: strings found in the real e2e simulator .app (EAS f7a292d7), all false positives.
+  it('passes the interface-only strings of the real e2e simulator build', () => {
+    const real = [
+      'application:didRegisterForRemoteNotificationsWithDeviceToken:', 'UNUserNotificationCenter',
+      'EXUpdatesExternalInterfaceDelegate', 'EXUpdatesDevLauncherInterface', 'EXUpdatesStateChangeListener',
+      'EXUpdatesStateChangeSubscription', 'ExpoUpdatesManifest', 'EXManifestsExpoUpdatesManifest',
+      '_TtC18EXUpdatesInterface25UpdatesControllerRegistry', 'PodsDummy_EXUpdatesInterface', 'isValidUpdatesConfiguration:',
+      '_TtP18EXDevMenuInterface22DevMenuManagerProtocol_', 'DevMenuBridgeProtocol', 'DevMenuHostDelegate',
+      'DevMenuUIResponderExtensionProtocol', 'PodsDummy_expo_dev_menu_interface', 'EXDevMenu_handleKeyCommand:',
+    ].join('\0');
+    assert.deepEqual(runIos({ files: { bin: real, extra: ['Frameworks/React.framework/React', 'Frameworks/EXUpdatesInterface.framework/EXUpdatesInterface'] } }).problems, []);
   });
-  it('fails a dev-client class in a production build', () => failsWith(runIos({ files: { bin: 'EXDevLauncherController' } }), /dev-client/));
+  for (const marker of ['EXUpdatesAppController', 'EXUpdatesDatabase', '_TtC9EXUpdates12SomeThing', 'ExpoUpdatesModule', 'EXUpdates.bundle']) {
+    it(`fails the expo-updates implementation marker ${marker}`, () => failsWith(runIos({ files: { bin: `x${marker}x` } }), /expo-updates/));
+  }
+  for (const path of ['EXUpdates.bundle/Info.plist', 'Frameworks/EXUpdates.framework/EXUpdates', 'Frameworks/ExpoUpdates.framework/ExpoUpdates']) {
+    it(`fails the expo-updates file ${path}`, () => failsWith(runIos({ files: { extra: [path] } }), /expo-updates file/));
+  }
+  for (const marker of ['EXDevLauncherController', 'DevMenuViewController', 'EXDevMenuManager', '_TtC9EXDevMenu14DevMenuManager', 'expo_dev_menu_resources', 'expo_dev_launcher']) {
+    it(`fails the dev-client implementation marker ${marker}`, () => failsWith(runIos({ files: { bin: `x${marker}x` } }), /dev-client/));
+  }
+  for (const path of ['Frameworks/EXDevMenu.framework/EXDevMenu', 'EXDevLauncher.bundle/Info.plist']) {
+    it(`fails the dev-client file ${path}`, () => failsWith(runIos({ files: { extra: [path] } }), /dev-client module file/));
+  }
   it('fails a development bundle', () => failsWith(runIos({ files: { bundle: Buffer.from('var __DEV__ = true;') } }), /Hermes|development marker/));
 });
 

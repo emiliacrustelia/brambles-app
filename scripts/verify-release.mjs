@@ -57,6 +57,15 @@ function scanFiles(files, patterns, label) {
   return problems;
 }
 
+/** File and folder names (frameworks, bundles) of the artifact against path patterns. */
+function scanPaths(files, patterns, label) {
+  const problems = [];
+  for (const f of files) {
+    for (const p of patterns) if (new RegExp(p).test(f.path)) problems.push(`${label} file in artifact: ${f.path} (/${p}/)`);
+  }
+  return problems;
+}
+
 const allSdkPatterns = () => Object.entries(DENYLIST.sdks).flatMap(([name, ps]) => ps.map((p) => ({ name, p })));
 
 function scanSdks(files) {
@@ -165,6 +174,8 @@ export function verifyIos({ infoPlist, entitlements, files, hasProvision, appCon
   problems.push(...scanSdks(native));
   problems.push(...scanFiles(native, DENYLIST.expoUpdates.ios, 'expo-updates'));
   if (!dev) problems.push(...scanFiles(native, DENYLIST.devClient.ios, 'dev-client module'));
+  problems.push(...scanPaths(files, DENYLIST.expoUpdates.iosPaths, 'expo-updates'));
+  if (!dev) problems.push(...scanPaths(files, DENYLIST.devClient.iosPaths, 'dev-client module'));
   problems.push(...checkBundle(files.find((f) => basename(f.path) === 'main.jsbundle')));
 
   const info = parsePlist(infoPlist);
