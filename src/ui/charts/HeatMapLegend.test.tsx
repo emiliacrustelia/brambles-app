@@ -9,7 +9,6 @@ import { themeOrder, themes, type ThemeId } from '@/theme/themes';
 import { HeatMapLegend } from './HeatMap';
 import { SWATCH } from './Legend';
 
-jest.mock('react-native-reanimated', () => jest.requireActual('../../../test/mocks/reanimated'));
 
 function As({ id, children }: { id: ThemeId; children: ReactNode }) {
   const value = { theme: themes[id], parentChrome: false, locked: false, lockTheme: () => undefined, unlockTheme: () => undefined };
