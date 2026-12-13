@@ -126,6 +126,8 @@ const config: ExpoConfig = {
       { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false },
     ],
     'expo-sharing',
+    // Local native modules: diagnostics flag and build provenance (§6.13, A32). No permissions.
+    './plugins/withMathFactsNative.js',
   ],
   experiments: {
     typedRoutes: true,

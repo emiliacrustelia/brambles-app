@@ -11,6 +11,8 @@ const MAX_DRIFT_NAMES = 20;
 
 export interface IngestOptions {
   readonly expectProduction: boolean;
+  /** Production profile only: the embedded-provision check applies to store builds (§6.13). */
+  readonly expectStoreBuild?: boolean;
   readonly expected: Expected;
 }
 
@@ -37,7 +39,7 @@ export async function ingestNextLaunch(reader: DiagnosticsReaderAdapter, diag: D
       diag.recordCode('PERM_DRIFT', 'error', 'drift', { source: 'selfCheck', permission: name });
       n += 1;
     }
-    for (const f of detectProvenance(opts.expectProduction, snapshot.provenance, opts.expected)) {
+    for (const f of detectProvenance(opts.expectProduction, snapshot.provenance, opts.expected, opts.expectStoreBuild ?? false)) {
       diag.recordCode(f.code, 'error', 'provenance', { source: 'selfCheck', ...f.context });
       n += 1;
     }

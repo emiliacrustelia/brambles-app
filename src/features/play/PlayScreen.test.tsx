@@ -226,13 +226,14 @@ describe('PlayScreen', () => {
     expect(phase()).toBe('answering');
   });
 
-  it('finishing releases keep-awake and replaces play with results after the writes settle', async () => {
+  it('finishing releases keep-awake and the 60 Hz request (A32) and replaces play with results after the writes settle', async () => {
     const gameId = await mount();
     await advance(3000);
     await type(problemAnswer());
     await advance(180_400);
     expect(phase()).toBe('finished');
     expect(h.platform.keepAwake.active).toBe(false);
+    expect(h.platform.frameRate.calls).toEqual(['request', 'release']);
     await act(async () => {
       await h.services.session.getState().settled();
     });

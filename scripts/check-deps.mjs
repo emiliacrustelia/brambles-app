@@ -109,6 +109,21 @@ export function findNativeModules(nodeModules) {
   return [...out.entries()].map(([name, path]) => ({ name, path })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/** Local Expo modules in `modules/<dir>` (autolinked without a package.json), named `modules/<dir>`. */
+export function findLocalModules(modulesDir) {
+  if (!existsSync(modulesDir)) return [];
+  return readdirSync(modulesDir, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && !e.name.startsWith('.') && existsSync(join(modulesDir, e.name, 'expo-module.config.json')))
+    .map((e) => ({ name: `modules/${e.name}`, path: join(modulesDir, e.name) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Every local module must be on the allowlist's `localModules` (§11.5, human review). */
+export function checkLocal(found, allow) {
+  const listed = allow.localModules ?? {};
+  return found.filter(({ name }) => !(name in listed)).map(({ name, path }) => `local native module not on scripts/allowlists/native-modules.json localModules: ${name} (${path})`);
+}
+
 export function checkNative(found, allow) {
   const problems = [];
   for (const { name, path } of found) {
@@ -131,6 +146,7 @@ function main() {
   } else {
     problems.push('node_modules missing: run `npm ci` first (the native-module scan needs it)');
   }
+  problems.push(...checkLocal(findLocalModules(join(root, 'modules')), read('scripts/allowlists/native-modules.json')));
   for (const w of warnings) console.log(`check-deps note: ${w}`);
   if (problems.length) {
     console.error(`check-deps FAILED:\n- ${problems.join('\n- ')}`);

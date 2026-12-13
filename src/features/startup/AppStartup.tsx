@@ -89,8 +89,10 @@ export function AppStartup({
   useEffect(() => {
     const diag = getDiagnostics();
     if (!ready || !services || !diag) return;
+    const flags = currentJsFlags();
     void ingestNextLaunch(services.platform.diagnostics, diag, {
-      expectProduction: currentJsFlags().expectProduction,
+      expectProduction: flags.expectProduction,
+      expectStoreBuild: flags.expectStoreBuild,
       expected: expectedProvenance(),
     });
   }, [ready, services]);

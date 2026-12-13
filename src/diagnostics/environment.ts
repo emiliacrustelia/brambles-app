@@ -43,6 +43,7 @@ export function currentJsFlags(): JsFlags {
   const profile = process.env.EXPO_PUBLIC_BUILD_PROFILE;
   return {
     expectProduction: profile === 'preview' || profile === 'production',
+    expectStoreBuild: profile === 'production',
     isDev: typeof __DEV__ !== 'undefined' && __DEV__ === true,
     e2eFlag: process.env.EXPO_PUBLIC_E2E === '1' || process.env.EXPO_PUBLIC_E2E === 'true',
     devClientPresent: requireOptionalNativeModule('ExpoDevLauncher') !== null || requireOptionalNativeModule('ExpoDevMenu') !== null,

@@ -36,5 +36,9 @@
     "react-native-screens": "Native screens",
     "react-native-svg": "SVG",
     "react-native-worklets": "Reanimated runtime"
+  },
+  "localModules": {
+    "modules/diagnostics": "First-party next-launch diagnostics reader (MetricKit, ApplicationExitInfo, clean-exit marker, permission drift, provenance); no network, no permission (PLAN §6.13, A45; i3-05)",
+    "modules/frame-rate": "First-party Android 11+ 60 Hz play request via preferredDisplayModeId; no iOS code, no permission (A32; i3-05)"
   }
 }

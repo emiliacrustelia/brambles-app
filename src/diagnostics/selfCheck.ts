@@ -17,6 +17,9 @@ export interface Expected {
 export interface JsFlags {
   /** True for a build that should be a shipping build (preview or production profile). */
   readonly expectProduction: boolean;
+  /** True for a store build (production profile). Internal (ad hoc) preview IPAs always carry
+   *  embedded.mobileprovision, so only store builds are checked for it (§6.13). */
+  readonly expectStoreBuild: boolean;
   readonly isDev: boolean;
   readonly e2eFlag: boolean;
   readonly devClientPresent: boolean;
@@ -39,12 +42,13 @@ export function detectJsFlags(f: JsFlags): Finding[] {
   return out;
 }
 
-/** The checks over the native module's provenance: debuggable, embedded provision, mismatches. */
-export function detectProvenance(expectProduction: boolean, p: Provenance | null, expected: Expected): Finding[] {
+/** The checks over the native module's provenance: debuggable, embedded provision (store builds
+ *  only), mismatches. */
+export function detectProvenance(expectProduction: boolean, p: Provenance | null, expected: Expected, expectStoreBuild = false): Finding[] {
   if (!expectProduction || p === null) return [];
   const out: Finding[] = [];
   if (p.debuggable) out.push({ code: 'DEBUGGABLE_IN_PROD' });
-  if (p.embeddedProvision) out.push({ code: 'PROVENANCE_MISMATCH', context: { mismatch: 'embeddedProvision' } });
+  if (expectStoreBuild && p.embeddedProvision) out.push({ code: 'PROVENANCE_MISMATCH', context: { mismatch: 'embeddedProvision' } });
   const pairs: readonly (readonly ['bundleId' | 'buildNumber' | 'gitSha' | 'easBuildId', string | null, string | null])[] = [
     ['bundleId', p.bundleId, expected.bundleId],
     ['buildNumber', p.buildNumber, expected.buildNumber],
@@ -58,5 +62,5 @@ export function detectProvenance(expectProduction: boolean, p: Provenance | null
 }
 
 export function detectDevInProd(f: JsFlags, p: Provenance | null, expected: Expected): Finding[] {
-  return [...detectJsFlags(f), ...detectProvenance(f.expectProduction, p, expected)];
+  return [...detectJsFlags(f), ...detectProvenance(f.expectProduction, p, expected, f.expectStoreBuild)];
 }

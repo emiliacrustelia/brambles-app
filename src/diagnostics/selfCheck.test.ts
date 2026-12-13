@@ -1,6 +1,6 @@
 import { detectDevInProd, type Expected, type JsFlags, type Provenance } from './selfCheck';
 
-const clean: JsFlags = { expectProduction: true, isDev: false, e2eFlag: false, devClientPresent: false, expoUpdatesPresent: false };
+const clean: JsFlags = { expectProduction: true, expectStoreBuild: true, isDev: false, e2eFlag: false, devClientPresent: false, expoUpdatesPresent: false };
 const prov: Provenance = { bundleId: 'com.example.mathfacts', gitSha: 'abc1234', buildNumber: '7', easBuildId: 'build-1234', debuggable: false, embeddedProvision: false };
 const expected: Expected = { bundleId: 'com.example.mathfacts', buildNumber: '7', gitSha: 'abc1234', easBuildId: 'build-1234' };
 
@@ -33,8 +33,14 @@ describe('dev-in-production detectors', () => {
     expect(codes(clean, prov, { ...expected, gitSha: null })).toEqual([]);
   });
 
+  it('an internal (ad hoc) preview build may carry embedded.mobileprovision; only store builds are checked', () => {
+    const preview: JsFlags = { ...clean, expectStoreBuild: false };
+    expect(codes(preview, { ...prov, embeddedProvision: true })).toEqual([]);
+    expect(codes(preview, { ...prov, debuggable: true })).toEqual(['DEBUGGABLE_IN_PROD']);
+  });
+
   it('stay silent in development and E2E builds, whatever is set', () => {
-    const dev: JsFlags = { expectProduction: false, isDev: true, e2eFlag: true, devClientPresent: true, expoUpdatesPresent: true };
+    const dev: JsFlags = { expectProduction: false, expectStoreBuild: false, isDev: true, e2eFlag: true, devClientPresent: true, expoUpdatesPresent: true };
     expect(codes(dev, { ...prov, debuggable: true, embeddedProvision: true, bundleId: 'other' })).toEqual([]);
   });
 });
