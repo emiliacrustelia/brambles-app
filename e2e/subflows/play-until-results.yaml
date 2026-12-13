@@ -1,0 +1,11 @@
+# Skips every problem until the results screen shows (Skip costs nothing, PLAN §2.1).
+appId: com.example.mathfacts
+---
+- repeat:
+    while:
+      notVisible: { id: "results-title" }
+    times: 400
+    commands:
+      - tapOn:
+          id: "skip-button"
+          optional: true

@@ -1,0 +1,49 @@
+# PLAN §6.6, A40, §14.3: a link to any parent route, from a cold or a warm start, lands on the
+# profile picker and never on the gated screen. (An e2e build is a release build, so
+# `app/+native-intent.tsx` rewrites every inbound path to `/`.) Two profiles, so `/` is the picker.
+appId: com.example.mathfacts
+tags: [security]
+---
+- runFlow:
+    file: ../subflows/new-profile.yaml
+    env:
+      NAME: Fay
+- tapOn: { id: "setup-save" }
+- tapOn: { id: "parent-add-child" }
+- tapOn: { id: "nickname-input" }
+- inputText: "Gus"
+- hideKeyboard
+- tapOn: { id: "profile-save" }
+- assertVisible: { id: "parent-title" }
+- tapOn: { id: "parent-lock" }
+- assertVisible: { id: "picker-title" }
+- runFlow:
+    file: ../subflows/deep-link.yaml
+    env: { LINK: "mathfacts://parent" }
+- runFlow:
+    file: ../subflows/deep-link.yaml
+    env: { LINK: "mathfacts://parent/setup/1" }
+- runFlow:
+    file: ../subflows/deep-link.yaml
+    env: { LINK: "mathfacts://parent/profiles" }
+- runFlow:
+    file: ../subflows/deep-link.yaml
+    env: { LINK: "mathfacts://parent/profiles/new" }
+- runFlow:
+    file: ../subflows/deep-link.yaml
+    env: { LINK: "mathfacts://parent/profiles/1" }
+- runFlow:
+    file: ../subflows/deep-link.yaml
+    env: { LINK: "mathfacts://parent/settings" }
+- runFlow:
+    file: ../subflows/deep-link.yaml
+    env: { LINK: "mathfacts://parent/data" }
+- runFlow:
+    file: ../subflows/deep-link.yaml
+    env: { LINK: "mathfacts://parent/privacy" }
+- runFlow:
+    file: ../subflows/deep-link.yaml
+    env: { LINK: "mathfacts://parent/diagnostics" }
+- runFlow:
+    file: ../subflows/deep-link.yaml
+    env: { LINK: "mathfacts://gate?returnTo=/parent/data&stepUp=delete_all" }

@@ -1,0 +1,36 @@
+# Flow 4 (PLAN §14.3, §2.5, §6.11): leaving the app mid-game pauses it and nothing auto-resumes;
+# a pause longer than 10 minutes of wall time abandons the game. Both clocks run 10x in an e2e
+# build, so 65 real seconds in the background count as 650 s (> 600 s).
+appId: com.example.mathfacts
+tags: [core]
+---
+- runFlow:
+    file: ../subflows/new-profile.yaml
+    env:
+      NAME: Di
+- tapOn: { id: "setup-start" }
+- extendedWaitUntil:
+    visible: { id: "keypad" }
+    timeout: 20000
+# Background, then foreground: paused, with Resume.
+- pressKey: home
+- launchApp:
+    stopApp: false
+- assertVisible: { id: "pause-overlay" }
+- assertVisible: { id: "pause-resume" }
+- tapOn: { id: "pause-resume" }
+- assertNotVisible: { id: "pause-overlay" }
+# Pause cap.
+- tapOn: { id: "pause-button" }
+- assertVisible: { id: "pause-overlay" }
+- pressKey: home
+- runFlow:
+    file: ../subflows/sleep.yaml
+    env:
+      MS: "65000"
+- launchApp:
+    stopApp: false
+- assertVisible: "This game was paused for a long time, so it won't be scored."
+- tapOn: { id: "pause-cap-ok" }
+- assertVisible: { id: "child-title" }
+- assertVisible: { id: "notice" }

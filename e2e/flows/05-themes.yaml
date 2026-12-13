@@ -1,0 +1,27 @@
+# Flow 5 (PLAN §14.3, §9): switch through all four themes, with a screenshot of the picker and of
+# the play screen in each. Screenshots land in the run's output folder (e2e/artifacts/...).
+appId: com.example.mathfacts
+tags: [core]
+---
+- runFlow:
+    file: ../subflows/new-profile.yaml
+    env:
+      NAME: Eli
+- tapOn: { id: "setup-save" }
+- runFlow: ../subflows/lock-to-child.yaml
+- runFlow:
+    file: ../subflows/theme-shot.yaml
+    env:
+      THEME: sunnySquares
+- runFlow:
+    file: ../subflows/theme-shot.yaml
+    env:
+      THEME: squaredPaper
+- runFlow:
+    file: ../subflows/theme-shot.yaml
+    env:
+      THEME: cairn
+- runFlow:
+    file: ../subflows/theme-shot.yaml
+    env:
+      THEME: lanternHour

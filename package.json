@@ -25,8 +25,10 @@
     "check:lockfile": "node scripts/check-lockfile.mjs",
     "check:contracts": "node scripts/check-contracts.mjs",
     "check:engine-tests": "node scripts/check-engine-tests.mjs",
-    "ci": "npm run typecheck && npm run lint && npm test && npm run test:sql && npm run test:scripts && npm run check:lockfile && npm run check:deps && npm run check:contracts && npm run check:engine-tests && npm run check:migrations",
-    "check:migrations": "node scripts/gen-migrations.mjs --check"
+    "ci": "npm run typecheck && npm run lint && npm test && npm run test:sql && npm run test:scripts && npm run check:lockfile && npm run check:deps && npm run check:contracts && npm run check:engine-tests && npm run check:migrations && npm run check:e2e-flag && npm run check:e2e-script",
+    "check:migrations": "node scripts/gen-migrations.mjs --check",
+    "check:e2e-flag": "node scripts/check-e2e-flag.mjs",
+    "check:e2e-script": "node --test e2e/"
   },
   "dependencies": {
     "@expo-google-fonts/atkinson-hyperlegible": "0.4.1",

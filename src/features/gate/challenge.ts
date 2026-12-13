@@ -15,6 +15,9 @@ const RANGES: Record<ChallengeKind, readonly [number, number]> = {
   stepUp: [100_000, 999_999],
 };
 
+/** Fixed challenge values in an E2E build (EXPO_PUBLIC_E2E=1, §14.3) so flows can type them. */
+export const E2E_CHALLENGE_VALUES: Record<ChallengeKind, number> = { gate: 4821, stepUp: 482160 };
+
 /** Uniform integer in [lo, hi] from expo-crypto, by rejection sampling (no modulo bias). */
 export function cryptoInt(lo: number, hi: number): number {
   const n = hi - lo + 1;
@@ -27,7 +30,15 @@ export function cryptoInt(lo: number, hi: number): number {
 }
 
 /** `random` returns [0, 1) and is an injection seam for tests; production uses expo-crypto. */
-export function generateChallenge(kind: ChallengeKind, random?: () => number): Challenge {
+export function generateChallenge(
+  kind: ChallengeKind,
+  random?: () => number,
+  e2e: boolean = process.env.EXPO_PUBLIC_E2E === '1',
+): Challenge {
+  if (e2e && !random) {
+    const fixed = E2E_CHALLENGE_VALUES[kind];
+    return { kind, value: fixed, words: numberToWords(fixed) };
+  }
   const [lo, hi] = RANGES[kind];
   const value = random ? Math.min(hi, lo + Math.floor(random() * (hi - lo + 1))) : cryptoInt(lo, hi);
   return { kind, value, words: numberToWords(value) };

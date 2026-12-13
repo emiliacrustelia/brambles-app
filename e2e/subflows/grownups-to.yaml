@@ -1,0 +1,7 @@
+# From the child home to a parent screen. Env: TARGET (testID of the dashboard row to open).
+appId: com.example.mathfacts
+---
+- tapOn: { id: "child-grownups" }
+- runFlow: gate.yaml
+- assertVisible: { id: "parent-title" }
+- tapOn: { id: "${TARGET}" }

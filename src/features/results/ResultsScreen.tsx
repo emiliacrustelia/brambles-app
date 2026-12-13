@@ -69,10 +69,10 @@ export function ResultsScreen({ game, fromHistory, onDone, onBack, onPlayAgain, 
   ) : (
     <View style={{ gap: t.spacing.sm }}>
       {game.cardId !== null ? (
-        <Button label={en.results.playAgain} variant="primary" onPress={() => onPlayAgain(game.cardId as number)} />
+        <Button testID="results-play-again" label={en.results.playAgain} variant="primary" onPress={() => onPlayAgain(game.cardId as number)} />
       ) : null}
-      {onFactMap ? <Button label={en.charts.factMap} variant="secondary" onPress={onFactMap} /> : null}
-      <Button label={en.results.done} variant={game.cardId !== null ? 'secondary' : 'primary'} onPress={onDone} />
+      {onFactMap ? <Button testID="results-fact-map" label={en.charts.factMap} variant="secondary" onPress={onFactMap} /> : null}
+      <Button testID="results-done" label={en.results.done} variant={game.cardId !== null ? 'secondary' : 'primary'} onPress={onDone} />
     </View>
   );
 
@@ -97,7 +97,7 @@ export function ResultsScreen({ game, fromHistory, onDone, onBack, onPlayAgain, 
 
   return (
     <Screen scroll>
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="title" accessibilityRole="header" testID="results-title">
         {en.results.title}
       </Text>
       <View style={{ alignItems: 'center', gap: t.spacing.sm }}>

@@ -24,13 +24,14 @@ export default function ProfilePicker() {
 
   return (
     <Screen plain scroll>
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="title" accessibilityRole="header" testID="picker-title">
         {en.picker.title}
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.md }}>
         {profiles.map((p) => (
           <Pressable
             key={p.id}
+            testID={`profile-tile-${p.id}`}
             accessibilityRole="button"
             accessibilityLabel={en.picker.tileLabel(p.nickname, colourName(p.colour), glyphName(p.glyph))}
             onPress={() => {
@@ -57,6 +58,7 @@ export default function ProfilePicker() {
         ))}
       </View>
       <Button
+        testID="picker-grownups"
         label={en.picker.grownUps}
         onPress={() => router.push({ pathname: '/gate', params: { returnTo: '/parent' } })}
       />

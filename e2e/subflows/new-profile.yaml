@@ -1,0 +1,14 @@
+# Fresh install to the setup screen of the first child. Env: NAME (nickname).
+appId: com.example.mathfacts
+---
+- launchApp:
+    clearState: true
+- assertVisible: { id: "welcome-title" }
+- tapOn: { id: "welcome-setup" }
+- runFlow: gate.yaml
+- tapOn: { id: "parent-add-first" }
+- tapOn: { id: "nickname-input" }
+- inputText: "${NAME}"
+- hideKeyboard
+- tapOn: { id: "profile-save" }
+- assertVisible: { id: "setup-start" }

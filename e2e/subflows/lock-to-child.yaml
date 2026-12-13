@@ -1,0 +1,5 @@
+# From the parent area back to the child home (one profile: the picker redirects there).
+appId: com.example.mathfacts
+---
+- tapOn: { id: "parent-lock" }
+- assertVisible: { id: "child-title" }

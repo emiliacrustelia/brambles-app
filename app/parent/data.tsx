@@ -12,7 +12,7 @@ export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBou
 export default function Data() {
   return (
     <Screen plain scroll>
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="title" accessibilityRole="header" testID="data-title">
         {en.backup.title}
       </Text>
       <ExportSection />

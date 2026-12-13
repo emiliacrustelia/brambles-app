@@ -62,6 +62,7 @@ export function ExportSection({ random }: { random?: () => number }) {
     <View style={{ gap: t.spacing.md }}>
       <Text tone="textMuted">{en.backup.notice}</Text>
       <Button
+        testID="data-export-json"
         label={en.backup.exportJson}
         variant="primary"
         disabled={phase === 'working'}

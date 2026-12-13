@@ -1,0 +1,7 @@
+# Env: MS (real milliseconds).
+appId: com.example.mathfacts
+---
+- runScript:
+    file: ../scripts/sleep.js
+    env:
+      SLEEP_MS: "${MS}"

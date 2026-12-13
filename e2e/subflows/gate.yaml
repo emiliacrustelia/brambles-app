@@ -1,0 +1,11 @@
+# Parental gate in an E2E build: the number is fixed at 4821 (src/features/gate/challenge.ts).
+appId: com.example.mathfacts
+---
+- assertVisible:
+    id: challenge-words
+    text: "four thousand eight hundred twenty-one"
+- tapOn: { id: "key-4" }
+- tapOn: { id: "key-8" }
+- tapOn: { id: "key-2" }
+- tapOn: { id: "key-1" }
+- tapOn: { id: "key-submit" }

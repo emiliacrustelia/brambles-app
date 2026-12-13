@@ -23,11 +23,11 @@ export default function ParentDashboard() {
 
   return (
     <Screen plain scroll>
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="title" accessibilityRole="header" testID="parent-title">
         {en.parent.title}
       </Text>
       {profiles.length === 0 ? (
-        <Button label={en.parent.addFirst} variant="primary" onPress={() => router.push('/parent/profiles/new')} />
+        <Button testID="parent-add-first" label={en.parent.addFirst} variant="primary" onPress={() => router.push('/parent/profiles/new')} />
       ) : (
         <View style={{ gap: t.spacing.md }}>
           {profiles.map((p) => (
@@ -40,6 +40,7 @@ export default function ParentDashboard() {
               </Text>
               <View style={{ flexDirection: 'row', gap: t.spacing.sm }}>
                 <Button
+                  testID={`parent-new-game-${p.id}`}
                   label={en.parent.newGame}
                   accessibilityLabel={`${en.parent.newGame}, ${p.nickname}`}
                   onPress={() =>
@@ -47,6 +48,7 @@ export default function ParentDashboard() {
                   }
                 />
                 <Button
+                  testID={`parent-edit-${p.id}`}
                   label={en.parent.edit}
                   accessibilityLabel={`${en.parent.edit}, ${p.nickname}`}
                   onPress={() =>
@@ -61,6 +63,7 @@ export default function ParentDashboard() {
       {profiles.length > 0 ? (
         <>
           <Button
+            testID="parent-add-child"
             label={en.parent.addChild}
             disabled={atLimit}
             onPress={() => router.push('/parent/profiles/new')}
@@ -68,11 +71,12 @@ export default function ParentDashboard() {
           {atLimit ? <Text tone="textMuted">{en.parent.limitReached}</Text> : null}
         </>
       ) : null}
-      <Button label={en.parent.settings} onPress={() => router.push('/parent/settings')} />
-      <Button label={en.parent.data} onPress={() => router.push('/parent/data')} />
-      <Button label={en.parent.privacy} onPress={() => router.push('/parent/privacy')} />
-      <Button label={en.diagnostics.title} onPress={() => router.push('/parent/diagnostics')} />
+      <Button testID="parent-settings" label={en.parent.settings} onPress={() => router.push('/parent/settings')} />
+      <Button testID="parent-data" label={en.parent.data} onPress={() => router.push('/parent/data')} />
+      <Button testID="parent-privacy" label={en.parent.privacy} onPress={() => router.push('/parent/privacy')} />
+      <Button testID="parent-diagnostics" label={en.diagnostics.title} onPress={() => router.push('/parent/diagnostics')} />
       <Button
+        testID="parent-lock"
         label={en.parent.lock}
         variant="quiet"
         onPress={() => {

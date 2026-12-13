@@ -1,0 +1,62 @@
+# Flow 6 (PLAN §14.3, §8.2 Data, A39), part 1: step-up before export, export JSON, Reset
+# progress, Undo. Restore is flow 06b (needs a fixture file). Uses the testIDs i4-01 provides
+# (see e2e/README.md): data-reset, reset-child-<id>, hold-confirm, data-undo, data-undo-done.
+appId: com.example.mathfacts
+tags: [data]
+---
+- runFlow:
+    file: ../subflows/new-profile.yaml
+    env:
+      NAME: Ivy
+# One finished game so there is something to export and reset (Countdown, nothing answered).
+- tapOn: { id: "segment-countdown" }
+- tapOn: { id: "setup-start" }
+- extendedWaitUntil:
+    visible: { id: "results-title" }
+    timeout: 90000
+- tapOn: { id: "results-done" }
+- runFlow:
+    file: ../subflows/grownups-to.yaml
+    env:
+      TARGET: parent-data
+- assertVisible: { id: "data-title" }
+
+# Step-up before export: a six-digit challenge, even though the gate is unlocked.
+- tapOn: { id: "data-export-json" }
+- assertVisible: { id: "challenge-words" }
+- runFlow: ../subflows/step-up.yaml
+- extendedWaitUntil:
+    visible: { id: "export-done" }
+    timeout: 30000
+# (Hidden share sheet, if still up: Android Back, iOS drag down. Both are no-ops when it is gone.)
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: back
+- assertVisible: { id: "data-title" }
+
+# Reset progress: step-up, choose the child, hold to confirm.
+- tapOn: { id: "data-reset" }
+- runFlow: ../subflows/step-up.yaml
+- tapOn: { id: "reset-child-.*" }
+- longPressOn: { id: "hold-confirm" }
+- assertVisible: { id: "data-undo" }
+# Reset really emptied the history.
+- tapOn: "Back"
+- runFlow: ../subflows/lock-to-child.yaml
+- tapOn: { id: "child-progress" }
+- assertVisible: { id: "history-empty" }
+- tapOn: "Back"
+
+# Undo needs the unlocked gate but no step-up (A39).
+- runFlow:
+    file: ../subflows/grownups-to.yaml
+    env:
+      TARGET: parent-data
+- tapOn: { id: "data-undo" }
+- assertVisible: { id: "data-undo-done" }
+- tapOn: "Back"
+- runFlow: ../subflows/lock-to-child.yaml
+- tapOn: { id: "child-progress" }
+- assertNotVisible: { id: "history-empty" }

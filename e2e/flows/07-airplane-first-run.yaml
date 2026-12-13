@@ -1,0 +1,10 @@
+# Flow 7 (PLAN §14.3, §11.5): the whole of flow 1 with airplane mode on. Run it on a build from the
+# `e2e` profile, which has no INTERNET permission (npm run check:permissions --profile e2e), so the
+# app is as offline as a store build. Android only: iOS simulators have no airplane mode.
+# On a real phone this is "not available (no devices)" until a device is attached.
+appId: com.example.mathfacts
+tags: [android-only]
+---
+- setAirplaneMode: enabled
+- runFlow: 01-first-run.yaml
+- setAirplaneMode: disabled

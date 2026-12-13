@@ -39,3 +39,6 @@ npm-debug.*
 yarn-debug.*
 yarn-error.*
 *.tsbuildinfo
+
+# Maestro run output
+e2e/artifacts/
