@@ -3,8 +3,9 @@
 import Database from 'better-sqlite3';
 import bundle from '@/db/migrations/migrations';
 
-export function openMigratedDb(): Database.Database {
-  const db = new Database(':memory:');
+/** `path` defaults to an in-memory database; pass a file path to test WAL behaviour. */
+export function openMigratedDb(path = ':memory:'): Database.Database {
+  const db = new Database(path);
   db.pragma('foreign_keys = ON');
   for (const entry of bundle.journal.entries) {
     const key = `m${String(entry.idx).padStart(4, '0')}` as keyof typeof bundle.migrations;

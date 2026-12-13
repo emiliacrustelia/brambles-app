@@ -10,6 +10,7 @@ import type {
   BackupRepo,
   BackupRows,
   CardInput,
+  DataCounts,
   CardsRepo,
   CompletedGame,
   Game,
@@ -83,6 +84,8 @@ export interface InMemoryTables {
   games: Game[];
   attempts: StoredAttempt[];
   settings: Map<string, string>;
+  /** C5 v3: how many times `backup.checkpoint()` ran (the fake has no WAL). */
+  checkpoints: number;
 }
 
 export interface InMemoryRepos extends Repos {
@@ -119,7 +122,7 @@ const byCellThenIdDesc = (x: StoredAttempt, y: StoredAttempt) =>
 
 export function createInMemoryRepos(deps: { wallClock: WallClock }): InMemoryRepos {
   const { wallClock } = deps;
-  const t: InMemoryTables = { profiles: [], cards: [], games: [], attempts: [], settings: new Map() };
+  const t: InMemoryTables = { profiles: [], cards: [], games: [], attempts: [], settings: new Map(), checkpoints: 0 };
   const writeQueue = new InMemoryWriteQueue();
 
   // ------------------------------------------------------------------------------- profiles
@@ -477,7 +480,30 @@ export function createInMemoryRepos(deps: { wallClock: WallClock }): InMemoryRep
     },
   };
 
-  // ------------------------------------------------------------------------------- backup (C5 v2)
+  // ------------------------------------------------------------------------------- backup (C5 v2, v3)
+
+  const BACKUP_KEYS: readonly SettingKey[] = ['onboarding_done', 'last_profile_id'];
+
+  /** The schema rules replaceAll can break (§7.2): unique ids, NOCASE nicknames, cards per config, parents. */
+  function checkRestorable(rows: BackupRows): void {
+    const unique = (ids: number[]) => new Set(ids).size === ids.length;
+    const profileIds = new Set(rows.profiles.map((p) => p.id));
+    const cardIds = new Set(rows.gameCards.map((c) => c.id));
+    const gameIds = new Set(rows.games.map((g) => g.id));
+    const ok =
+      unique(rows.profiles.map((p) => p.id)) &&
+      unique(rows.gameCards.map((c) => c.id)) &&
+      unique(rows.games.map((g) => g.id)) &&
+      unique(rows.attempts.map((a) => a.id)) &&
+      new Set(rows.profiles.map((p) => nocase(p.nickname))).size === rows.profiles.length &&
+      new Set(rows.gameCards.map((c) => `${c.profileId}|${c.configKey}`)).size === rows.gameCards.length &&
+      new Set(rows.attempts.map((a) => `${a.gameId}|${a.seq}`)).size === rows.attempts.length &&
+      rows.gameCards.every((c) => profileIds.has(c.profileId)) &&
+      rows.games.every((g) => profileIds.has(g.profileId) && (g.cardId === null || cardIds.has(g.cardId))) &&
+      rows.attempts.every((a) => gameIds.has(a.gameId) && profileIds.has(a.profileId));
+    if (!ok) throw new AppError('DB_INTEGRITY');
+    for (const a of rows.attempts) checkAttempt(a);
+  }
 
   const backup: BackupRepo = {
     readAll() {
@@ -504,6 +530,54 @@ export function createInMemoryRepos(deps: { wallClock: WallClock }): InMemoryRep
             ...(typeof lastProfile === 'number' ? { last_profile_id: lastProfile } : {}),
           },
         };
+      });
+    },
+    counts(profileId?: number) {
+      return writeQueue.enqueue(async (): Promise<DataCounts> => {
+        const mine = (id: number) => profileId === undefined || id === profileId;
+        return {
+          profiles: t.profiles.filter((p) => mine(p.id)).length,
+          games: t.games.filter((g) => mine(g.profileId)).length,
+          attempts: t.attempts.filter((a) => mine(a.profileId)).length,
+        };
+      });
+    },
+    replaceAll(rows: BackupRows) {
+      return writeQueue.enqueue(async () => {
+        // Checked before anything changes, so a refusal leaves the tables as they were (rollback).
+        checkRestorable(rows);
+        t.profiles = clone([...rows.profiles]);
+        t.cards = clone([...rows.gameCards]);
+        t.games = clone([...rows.games]);
+        t.attempts = clone([...rows.attempts]);
+        for (const key of BACKUP_KEYS) t.settings.delete(key);
+        if (rows.settings.onboarding_done !== undefined) {
+          t.settings.set('onboarding_done', JSON.stringify(rows.settings.onboarding_done));
+        }
+        if (rows.settings.last_profile_id !== undefined) {
+          t.settings.set('last_profile_id', JSON.stringify(rows.settings.last_profile_id));
+        }
+      });
+    },
+    resetProfile(profileId: number) {
+      return writeQueue.enqueue(async () => {
+        t.attempts = t.attempts.filter((a) => a.profileId !== profileId);
+        t.games = t.games.filter((g) => g.profileId !== profileId);
+      });
+    },
+    deleteAll() {
+      return writeQueue.enqueue(async () => {
+        t.profiles = [];
+        t.cards = [];
+        t.games = [];
+        t.attempts = [];
+        t.settings.clear();
+      });
+    },
+    checkpoint() {
+      return writeQueue.enqueue(async () => {
+        t.checkpoints++;
+        return true;
       });
     },
   };

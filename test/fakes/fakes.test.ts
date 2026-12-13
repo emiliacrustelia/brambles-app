@@ -99,3 +99,48 @@ describe('FakeDiagnosticsReader', () => {
     expect(p.diagnostics.reads).toBe(3);
   });
 });
+
+describe('C8 v5 fakes', () => {
+  it('document picker: size check before reading, typed read failures, discard', async () => {
+    const p = createFakePlatform();
+    const big = { uri: 'file:///cache/picked/big.json', size: 65 };
+    const small = { uri: 'file:///cache/picked/small.json', size: null };
+    p.documentPicker.contents.set(big.uri, '{}');
+    p.documentPicker.contents.set(small.uri, '{"a":1}');
+    expect(await p.documentPicker.readText(big, 64)).toEqual({ ok: false, reason: 'RESTORE_TOO_LARGE' });
+    expect(await p.documentPicker.readText(small, 64)).toEqual({ ok: true, text: '{"a":1}' });
+    expect(await p.documentPicker.readText(small, 3)).toEqual({ ok: false, reason: 'RESTORE_TOO_LARGE' });
+    expect(p.documentPicker.reads).toEqual([small.uri]);
+    p.documentPicker.failNextRead = 'PERM_URI_REVOKED';
+    await expect(p.documentPicker.readText(small, 64)).rejects.toMatchObject({ code: 'PERM_URI_REVOKED' });
+    await p.documentPicker.discard(small);
+    await p.documentPicker.discard(small);
+    await expect(p.documentPicker.readText(small, 64)).rejects.toMatchObject({ code: 'RESTORE_READ_FAILED' });
+    expect(p.documentPicker.discarded).toEqual([small.uri, small.uri]);
+  });
+
+  it('undo files: one snapshot at a time, a failed write keeps the previous one, clear empties', async () => {
+    const p = createFakePlatform();
+    expect(await p.undoFiles.latest()).toBeNull();
+    const first = await p.undoFiles.write(1000, 'A');
+    expect(first).toEqual({ uri: 'file:///documents/undo/undo-1000.json', createdAt: 1000 });
+    p.undoFiles.failNextWrite = true;
+    await expect(p.undoFiles.write(2000, 'B')).rejects.toMatchObject({ code: 'UNDO_WRITE_FAILED' });
+    expect(await p.undoFiles.latest()).toEqual(first);
+    const second = await p.undoFiles.write(3000, 'C');
+    expect(await p.undoFiles.latest()).toEqual(second);
+    expect(await p.undoFiles.read(second)).toBe('C');
+    await expect(p.undoFiles.read(first)).rejects.toMatchObject({ code: 'UNDO_READ_FAILED' });
+    await p.undoFiles.clear();
+    await p.undoFiles.clear();
+    expect(await p.undoFiles.latest()).toBeNull();
+  });
+
+  it('share: copyExportFile copies a known source into the exports folder', async () => {
+    const p = createFakePlatform();
+    p.share.sources.set('file:///documents/SQLite/mathfacts.db', 'DB');
+    const uri = await p.share.copyExportFile('file:///documents/SQLite/mathfacts.db', 'db.db');
+    expect(p.share.files.get(uri)).toBe('DB');
+    await expect(p.share.copyExportFile('file:///nope', 'db.db')).rejects.toMatchObject({ code: 'EXPORT_WRITE_FAILED' });
+  });
+});

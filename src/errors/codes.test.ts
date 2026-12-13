@@ -50,6 +50,19 @@ describe('AppError', () => {
     }
   });
 
+  it('lists the C9 v3 additions (Increment 4) as I/O codes', () => {
+    for (const code of [
+      'RESTORE_INTERRUPTED',
+      'UNDO_WRITE_FAILED',
+      'UNDO_READ_FAILED',
+      'UNDO_DELETE_FAILED',
+      'DB_CHECKPOINT_FAILED',
+    ]) {
+      expect(isErrorCode(code)).toBe(true);
+      expect(ERROR_CODES[code as ErrorCode]).toBe('io');
+    }
+  });
+
   it('uses only upper-snake codes, one class each', () => {
     const classes = new Set(['io', 'permission', 'js', 'render', 'native', 'dev']);
     for (const [code, cls] of Object.entries(ERROR_CODES)) {

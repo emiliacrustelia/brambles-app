@@ -280,7 +280,9 @@ export interface SettingsRepo {
 /**
  * Every row a JSON backup, an undo snapshot or the CSV export needs (§7.5, A21, A39, A41, A43),
  * read as one consistent snapshot. Rows use the same domain shapes as the repositories above; the
- * export stream maps them to the §7.5 file format. Each list is ordered by id.
+ * export stream maps them to the §7.5 file format. Each list is ordered by id. C5 v3: the same
+ * shape is the input of `replaceAll`, so restore is the inverse of `readAll`; `validateBackup` maps
+ * a checked v1 file to it.
  *
  * `settings` holds only the backup whitelist (§7.5 check 5): gate state (`gate_failures`,
  * `gate_locked_until`) and `restore_in_progress` are never read into a backup. An unset key, or a
@@ -294,7 +296,28 @@ export interface BackupRows {
   readonly settings: Readonly<Partial<Pick<AppSettings, BackupSettingKey>>>;
 }
 
-/** Read side of backup and export (§7.5). Restore and Delete all arrive with Increment 4. */
+/**
+ * Row counts (C5 v3) for the consequence lines on Data and Profile edit ("Deletes Maya's 42
+ * games. This can't be undone.", §8.2). Every row counts, whatever the game's status, because
+ * Reset and Delete remove every row; the restore preview counts a validated file the same way.
+ */
+export interface DataCounts {
+  readonly profiles: number;
+  readonly games: number;
+  readonly attempts: number;
+}
+
+/**
+ * Backup, export, restore, reset and delete (§7.5, §6.7, A21, A39, A41, A43, A44). C5 v2 added
+ * `readAll`; C5 v3 (Increment 4) adds the rest. Every method runs on the write queue, so it sees
+ * every write enqueued before it and never overlaps one. Each write method is one transaction and
+ * changes nothing when it rejects. Rejections carry a typed code only (§6.13), never row values.
+ *
+ * The undo snapshot (A39) and the `restore_in_progress` marker (A41) are the caller's job
+ * (`src/db/backup/`): snapshot first, then the marker, then `replaceAll`, then clear the marker.
+ * These methods never read or write snapshot files and never touch the marker, except
+ * `deleteAll`, which empties every table.
+ */
 export interface BackupRepo {
   /**
    * Runs on the write queue, so it sees every write enqueued before it, and reads all tables in
@@ -302,6 +325,39 @@ export interface BackupRepo {
    * when the read fails); never with row values (§6.13).
    */
   readAll(): Promise<BackupRows>;
+  /** C5 v3: counts for one profile (`profiles` is 1, or 0 for an unknown id), or for the whole database. */
+  counts(profileId?: number): Promise<DataCounts>;
+  /**
+   * C5 v3, Restore and Undo (§7.5 step 6, A41). One transaction: deletes every profile, card,
+   * game and attempt and the whitelisted settings (`BackupSettingKey`), inserts `rows` with
+   * their own ids and every column as given (stamps are not renewed), then runs
+   * `PRAGMA foreign_key_check`. Gate state and `restore_in_progress` are left as they are.
+   * `rows` must already have passed `validateBackup`; the schema still checks it: a CHECK, the
+   * NOCASE nickname index, a duplicate id or a missing parent rolls everything back and rejects
+   * with `DB_INTEGRITY`; storage failures reject with `DB_WRITE_FULL` or `DB_WRITE_FAILED`.
+   * `readAll()` afterwards returns `rows` (each list ordered by id).
+   */
+  replaceAll(rows: BackupRows): Promise<void>;
+  /**
+   * C5 v3, Reset a child's progress (§8.2 Data and Profile edit): one transaction deleting the
+   * profile's games and attempts. The profile and its cards are kept unchanged (including
+   * `last_played_at`). An unknown id changes nothing.
+   */
+  resetProfile(profileId: number): Promise<void>;
+  /**
+   * C5 v3, Delete all data (§8.2 Data, safe mode): one transaction emptying every table,
+   * `app_setting` included (onboarding, last profile, gate state and the restore marker), so the
+   * next screen is Welcome. `diagnostics.db` and the undo file are not in this database: the
+   * caller empties diagnostics (§6.13) and keeps the undo snapshot it wrote first (A39).
+   */
+  deleteAll(): Promise<void>;
+  /**
+   * C5 v3: `PRAGMA wal_checkpoint(TRUNCATE)` (A44 on going to the background; A43 before the
+   * raw-database export). On the write queue, never inside a transaction. Resolves true when
+   * the WAL was fully written back and truncated, false when a reader kept it busy (try again
+   * later; the raw export then must not copy the file). Rejects with `DB_CHECKPOINT_FAILED`.
+   */
+  checkpoint(): Promise<boolean>;
 }
 
 // ------------------------------------------------------------------------------- query rows (§7.3, §4.8)
@@ -401,7 +457,7 @@ export interface Repos {
   readonly attempts: AttemptsRepo;
   readonly settings: SettingsRepo;
   readonly queries: QueriesRepo;
-  /** C5 v2 (Increment 2): backup and export reads (§7.5). */
+  /** C5 v2 (Increment 2): backup and export reads; C5 v3 (Increment 4): restore, reset, delete all, checkpoint (§7.5). */
   readonly backup: BackupRepo;
   readonly writeQueue: WriteQueue;
 }

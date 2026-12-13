@@ -11,9 +11,12 @@ import type {
   NativeDiagnosticsSnapshot,
   PickedDocument,
   PlatformAdapters,
+  ReadPickedResult,
   ShareAdapter,
   SoundAdapter,
   SoundClip,
+  UndoFilesAdapter,
+  UndoSnapshotFile,
 } from '@/platform/types';
 import { AppError } from '@/errors/codes';
 import { FakeClock, FakeWallClock } from './clock';
@@ -106,6 +109,18 @@ export class FakeShare implements ShareAdapter {
     this.files.set(uri, contents);
     return uri;
   }
+  /** C8 v5. Test control: source URI → contents of files outside the exports folder (e.g. the raw database). */
+  readonly sources = new Map<string, string>();
+  async copyExportFile(sourceUri: string, fileName: string): Promise<string> {
+    const contents = this.sources.get(sourceUri);
+    if (this.failNextWrite || contents === undefined || fileName === '' || /[/\\]/.test(fileName)) {
+      this.failNextWrite = false;
+      throw new AppError('EXPORT_WRITE_FAILED');
+    }
+    const uri = `file:///cache/exports/${fileName}`;
+    this.files.set(uri, contents);
+    return uri;
+  }
   async deleteExportFile(uri: string): Promise<void> {
     this.files.delete(uri);
   }
@@ -120,9 +135,74 @@ export class FakeDocumentPicker implements DocumentPickerAdapter {
   /** Queue of results; null = the parent cancelled. */
   readonly next: (PickedDocument | null)[] = [];
   picks = 0;
+  /** C8 v5 test control: picked URI → file text. Its UTF-16 length stands in for the size when `size` is null. */
+  readonly contents = new Map<string, string>();
+  /** C8 v5: URIs read and discarded, in order. */
+  readonly reads: string[] = [];
+  readonly discarded: string[] = [];
+  /** Test control: the next `readText` rejects with this code. */
+  failNextRead: 'RESTORE_READ_FAILED' | 'PERM_URI_REVOKED' | null = null;
   async pickJson(): Promise<PickedDocument | null> {
     this.picks++;
     return this.next.length ? (this.next.shift() ?? null) : null;
+  }
+  async readText(doc: PickedDocument, maxBytes: number): Promise<ReadPickedResult> {
+    if (this.failNextRead) {
+      const code = this.failNextRead;
+      this.failNextRead = null;
+      throw new AppError(code);
+    }
+    const text = this.contents.get(doc.uri);
+    if (text === undefined) throw new AppError('RESTORE_READ_FAILED');
+    if ((doc.size ?? text.length) > maxBytes) return { ok: false, reason: 'RESTORE_TOO_LARGE' };
+    this.reads.push(doc.uri);
+    return { ok: true, text };
+  }
+  async discard(doc: PickedDocument): Promise<void> {
+    this.discarded.push(doc.uri);
+    this.contents.delete(doc.uri);
+  }
+}
+
+/** C8 v5: the private `undo/` folder in memory; at most one snapshot, as the real adapter. */
+export class FakeUndoFiles implements UndoFilesAdapter {
+  /** file URI → contents. */
+  readonly files = new Map<string, string>();
+  /** Test control: the next `write` rejects with UNDO_WRITE_FAILED (the previous snapshot is kept). */
+  failNextWrite = false;
+  /** Test control: the next `read` rejects with UNDO_READ_FAILED. */
+  failNextRead = false;
+  static uriFor(createdAt: number): string {
+    return `file:///documents/undo/undo-${createdAt}.json`;
+  }
+  async write(createdAt: number, contents: string): Promise<UndoSnapshotFile> {
+    if (this.failNextWrite) {
+      this.failNextWrite = false;
+      throw new AppError('UNDO_WRITE_FAILED');
+    }
+    const uri = FakeUndoFiles.uriFor(createdAt);
+    this.files.clear();
+    this.files.set(uri, contents);
+    return { uri, createdAt };
+  }
+  async latest(): Promise<UndoSnapshotFile | null> {
+    let best: UndoSnapshotFile | null = null;
+    for (const uri of this.files.keys()) {
+      const m = /\/undo-(\d+)\.json$/.exec(uri);
+      if (m && (best === null || Number(m[1]) > best.createdAt)) best = { uri, createdAt: Number(m[1]) };
+    }
+    return best;
+  }
+  async read(file: UndoSnapshotFile): Promise<string> {
+    const text = this.files.get(file.uri);
+    if (this.failNextRead || text === undefined) {
+      this.failNextRead = false;
+      throw new AppError('UNDO_READ_FAILED');
+    }
+    return text;
+  }
+  async clear(): Promise<void> {
+    this.files.clear();
   }
 }
 
@@ -147,6 +227,7 @@ export interface FakePlatform extends PlatformAdapters {
   readonly share: FakeShare;
   readonly documentPicker: FakeDocumentPicker;
   readonly diagnostics: FakeDiagnosticsReader;
+  readonly undoFiles: FakeUndoFiles;
 }
 
 export function createFakePlatform(): FakePlatform {
@@ -161,5 +242,6 @@ export function createFakePlatform(): FakePlatform {
     share: new FakeShare(),
     documentPicker: new FakeDocumentPicker(),
     diagnostics: new FakeDiagnosticsReader(),
+    undoFiles: new FakeUndoFiles(),
   };
 }

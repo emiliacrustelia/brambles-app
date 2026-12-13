@@ -46,6 +46,28 @@ export const shareAdapter: ShareAdapter = {
     }
   },
 
+  async copyExportFile(sourceUri, fileName) {
+    // C8 v5: the raw-database recovery export (§6.7, A43); the caller checkpoints the WAL first.
+    if (!PLAIN_NAME.test(fileName) || fileName.includes('..')) throw new AppError('EXPORT_WRITE_FAILED');
+    let target: File | undefined;
+    try {
+      const source = new File(sourceUri);
+      if (!source.exists) throw new AppError('EXPORT_WRITE_FAILED');
+      const dir = exportDir();
+      dir.create({ idempotent: true, intermediates: true });
+      target = new File(dir, fileName);
+      await source.copy(target, { overwrite: true });
+      return target.uri;
+    } catch {
+      try {
+        if (target?.exists) target.delete();
+      } catch {
+        // The launch sweep removes it.
+      }
+      throw new AppError('EXPORT_WRITE_FAILED');
+    }
+  },
+
   async deleteExportFile(uri) {
     // Only ever deletes inside <cache>/exports/; any other URI is ignored.
     if (!uri.startsWith(`${exportDir().uri.replace(/\/+$/, '')}/`)) return;
