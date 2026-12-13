@@ -14,6 +14,11 @@ describe('check-human-review', () => {
     'app/play/[gameId].tsx',
     'modules/frame-rate/index.ts',
     'plugins/withBackupRules.ts',
+    'app.config.ts',
+    'eas.json',
+    'package.json',
+    'scripts/write-build-markers.mjs',
+    'src/diagnostics/install.ts',
   ]) {
     it(`requires the label for ${file}`, () => {
       assert.equal(checkHumanReview({ changedFiles: [file], labels: [] }).length, 1);
@@ -21,7 +26,7 @@ describe('check-human-review', () => {
     });
   }
   it('does not require it elsewhere', () => {
-    assert.deepEqual(checkHumanReview({ changedFiles: ['src/engine/rng.ts', 'src/ui/primitives/Button.tsx', 'docs/PROGRESS.md'], labels: [] }), []);
+    assert.deepEqual(checkHumanReview({ changedFiles: ['src/engine/rng.ts', 'src/ui/primitives/Button.tsx', 'docs/PROGRESS.md', 'package-lock.json', 'app/parent/index.tsx'], labels: [] }), []);
   });
   it('ignores other labels', () => {
     assert.equal(checkHumanReview({ changedFiles: ['src/state/appStore.ts'], labels: ['urgent-dependency'] }).length, 1);
