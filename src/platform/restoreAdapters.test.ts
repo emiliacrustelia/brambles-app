@@ -1,9 +1,12 @@
 // The real undo-file and document-picker adapters over a mocked expo-file-system (PLAN §7.5, A39,
-// A41, C8 v5): undo files live in <documents>/undo/ (outside SQLite/), one at a time, only
-// `undo-<digits>.json` names are read; the picker checks size before reading and never leaks names.
+// A41, C8 v6): undo files live in <cache>/undo/ on iOS (Library/Caches, never backed up) and in
+// <documents>/undo/ on Android (outside SQLite/, so the A44 backup rules leave it out), one at a
+// time, only `undo-<digits>.json` names are read; the picker checks size before reading and never
+// leaks names.
+import { Platform } from 'react-native';
 import { isAppError } from '@/errors/codes';
 import { documentPickerAdapter } from './documentPicker';
-import { undoFilesAdapter } from './undoFiles';
+import { createUndoFilesAdapter, undoFilesAdapter, type UndoFilesOs } from './undoFiles';
 
 const mockFs = new Map<string, string>();
 const mockDirs = new Set<string>();
@@ -87,53 +90,84 @@ async function code(p: Promise<unknown>): Promise<string | null> {
   return isAppError(e) ? e.code : e === null ? null : 'NOT_AN_APP_ERROR';
 }
 
-describe('undoFilesAdapter', () => {
-  it('writes <documents>/undo/undo-<ms>.json, never under SQLite/ or the cache', async () => {
-    const f = await undoFilesAdapter.write(1_700_000_000_000, '{"a":1}');
-    expect(f).toEqual({ uri: 'file:///documents/undo/undo-1700000000000.json', createdAt: 1_700_000_000_000 });
+const BASES: Record<UndoFilesOs, { base: string; other: string }> = {
+  ios: { base: 'file:///cache', other: 'file:///documents' },
+  android: { base: 'file:///documents', other: 'file:///cache' },
+};
+
+describe.each(['ios', 'android'] as const)('undoFilesAdapter on %s', (os) => {
+  const { base, other } = BASES[os];
+  const undo = createUndoFilesAdapter(os);
+
+  it(`writes ${base}/undo/undo-<ms>.json, never under SQLite/ or ${other}`, async () => {
+    const f = await undo.write(1_700_000_000_000, '{"a":1}');
+    expect(f).toEqual({ uri: `${base}/undo/undo-1700000000000.json`, createdAt: 1_700_000_000_000 });
     expect(f.uri).not.toContain('SQLite');
-    expect(f.uri).not.toContain('cache');
-    expect(await undoFilesAdapter.read(f)).toBe('{"a":1}');
+    expect(f.uri.startsWith(other)).toBe(false);
+    expect([...mockFs.keys()]).toEqual([`${base}/undo/undo-1700000000000.json`]);
+    expect(await undo.read(f)).toBe('{"a":1}');
   });
 
   it('keeps at most one snapshot: the next write replaces the last', async () => {
-    await undoFilesAdapter.write(1000, 'one');
-    await undoFilesAdapter.write(2000, 'two');
-    expect([...mockFs.keys()]).toEqual(['file:///documents/undo/undo-2000.json']);
-    expect((await undoFilesAdapter.latest())?.createdAt).toBe(2000);
+    await undo.write(1000, 'one');
+    await undo.write(2000, 'two');
+    expect([...mockFs.keys()]).toEqual([`${base}/undo/undo-2000.json`]);
+    expect(await undo.latest()).toEqual({ uri: `${base}/undo/undo-2000.json`, createdAt: 2000 });
   });
 
-  it('latest ignores other names and is null when there is nothing (or the folder is missing)', async () => {
-    expect(await undoFilesAdapter.latest()).toBeNull();
-    mockDirs.add('file:///documents/undo');
-    mockFs.set('file:///documents/undo/notes.txt', 'x');
-    mockFs.set('file:///documents/undo/undo-abc.json', 'x');
-    expect(await undoFilesAdapter.latest()).toBeNull();
+  it('latest ignores other names, is null when there is nothing (or the folder is missing), and ignores the other base', async () => {
+    expect(await undo.latest()).toBeNull();
+    mockDirs.add(`${base}/undo`);
+    mockFs.set(`${base}/undo/notes.txt`, 'x');
+    mockFs.set(`${base}/undo/undo-abc.json`, 'x');
+    mockDirs.add(`${other}/undo`);
+    mockFs.set(`${other}/undo/undo-9000.json`, 'x');
+    expect(await undo.latest()).toBeNull();
   });
 
   it('a failed write rejects UNDO_WRITE_FAILED only, keeps the previous snapshot and leaves no partial file', async () => {
-    await undoFilesAdapter.write(1000, 'one');
+    await undo.write(1000, 'one');
     mockFlags.failWrite = true;
-    expect(await code(undoFilesAdapter.write(2000, 'two'))).toBe('UNDO_WRITE_FAILED');
-    expect([...mockFs.keys()]).toEqual(['file:///documents/undo/undo-1000.json']);
+    expect(await code(undo.write(2000, 'two'))).toBe('UNDO_WRITE_FAILED');
+    expect([...mockFs.keys()]).toEqual([`${base}/undo/undo-1000.json`]);
   });
 
-  it('read refuses a URI outside undo/ and a non-snapshot name, with UNDO_READ_FAILED only', async () => {
+  it('read refuses a URI from the other base, outside undo/ or with a non-snapshot name, with UNDO_READ_FAILED only', async () => {
     mockFs.set('file:///documents/SQLite/mathfacts.db', 'raw');
-    mockFs.set('file:///documents/undo/other.json', 'x');
-    expect(await code(undoFilesAdapter.read({ uri: 'file:///documents/SQLite/mathfacts.db', createdAt: 1 }))).toBe('UNDO_READ_FAILED');
-    expect(await code(undoFilesAdapter.read({ uri: 'file:///documents/undo/other.json', createdAt: 1 }))).toBe('UNDO_READ_FAILED');
-    expect(await code(undoFilesAdapter.read({ uri: 'file:///documents/undo/undo-5.json', createdAt: 5 }))).toBe('UNDO_READ_FAILED');
+    mockFs.set(`${base}/undo/other.json`, 'x');
+    mockFs.set(`${base}/exports/undo-5.json`, 'x');
+    mockFs.set(`${other}/undo/undo-5.json`, 'x');
+    const refused = [
+      'file:///documents/SQLite/mathfacts.db',
+      `${base}/undo/other.json`,
+      `${base}/exports/undo-5.json`,
+      `${base}/undo/../exports/undo-5.json`,
+      `${base}/undo/sub/undo-5.json`,
+      `${other}/undo/undo-5.json`,
+      `${base}/undo/undo-6.json`,
+    ];
+    for (const uri of refused) expect(await code(undo.read({ uri, createdAt: 5 }))).toBe('UNDO_READ_FAILED');
   });
 
-  it('clear deletes everything in undo/, is idempotent and never throws', async () => {
-    await undoFilesAdapter.write(1000, 'one');
-    await undoFilesAdapter.clear();
-    expect([...mockFs.keys()]).toEqual([]);
-    await expect(undoFilesAdapter.clear()).resolves.toBeUndefined();
-    await undoFilesAdapter.write(1000, 'one');
+  it(`clear deletes everything in ${base}/undo/ only, is idempotent and never throws`, async () => {
+    mockFs.set(`${other}/undo/undo-1.json`, 'kept');
+    mockFs.set(`${base}/exports/a.json`, 'kept');
+    await undo.write(1000, 'one');
+    await undo.clear();
+    expect([...mockFs.keys()].sort()).toEqual([`${base}/exports/a.json`, `${other}/undo/undo-1.json`].sort());
+    expect(await undo.latest()).toBeNull();
+    await expect(undo.clear()).resolves.toBeUndefined();
+    await undo.write(1000, 'one');
     mockFlags.failDelete = true;
-    await expect(undoFilesAdapter.clear()).resolves.toBeUndefined();
+    await expect(undo.clear()).resolves.toBeUndefined();
+  });
+});
+
+describe('undoFilesAdapter (the wired instance)', () => {
+  it('uses the base for Platform.OS: <cache> on iOS, <documents> elsewhere', async () => {
+    const f = await undoFilesAdapter.write(1000, 'one');
+    const base = Platform.OS === 'ios' ? 'file:///cache' : 'file:///documents';
+    expect(f.uri).toBe(`${base}/undo/undo-1000.json`);
   });
 });
 

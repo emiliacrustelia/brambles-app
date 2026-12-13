@@ -36,7 +36,7 @@ The app keeps the following in its private storage on the phone or tablet it is 
 - **Game history:** for each game, the date and time, its settings, the score, the best score at that time, the computer opponent's result, how long it lasted and was paused, whether it was finished or stopped early, and technical details (the app version, the theme and a random number used to pick problems).
 - **Answers:** for each problem, the problem shown, the answer typed, whether it was right, wrong, skipped or ran out of time, and timings (how long it took, when the first key was pressed, how many keys were pressed), and how the app chose that problem. The app uses these to show progress charts and fact maps and to choose practice problems.
 - **App settings:** whether setup has been completed, the last child selected, and the state of the parental gate (for example a short lock after wrong answers).
-- **A short-lived undo copy:** before a restore, a reset or a delete, the app keeps a copy of the data in its private storage for 24 hours so a parent can undo the change. The copy is deleted after 24 hours or when the next one replaces it.
+- **A short-lived undo copy:** before a restore, a reset or a delete, the app keeps a copy of the data in its private storage for up to 24 hours so a parent can undo the change. The copy is deleted after 24 hours or when the next one replaces it, and it is never included in device backups. On iPhone and iPad the system may remove it sooner to free space; Undo is then no longer offered.
 - **A diagnostics list:** a short list of the app's own technical problems (error codes with counts and times (to the minute), the app version and build identifiers, the platform and system version, a rough device class (phone or tablet and a memory range, no model name), the name of the screen (without any details) and up to 20 code locations from the app itself). It contains no nicknames, answers, scores or settings, and it stays on the device unless a parent sends a report (see below).
 
 The app does not ask for or store real names, photos, audio, video, location, contacts, email addresses, phone numbers, advertising IDs or device identifiers.
@@ -68,14 +68,14 @@ The parent area is behind a parental gate: the adult types a number that is show
 - **Reset a child's progress:** removes that child's games and answers and keeps the profile and saved setups.
 - **Delete a child:** removes the profile and everything stored for it.
 - **Delete all data:** removes everything the app stored, including the diagnostics list, and returns the app to its first screen.
-- **Undo:** after a restore, reset or delete, **Undo last change** is offered for 24 hours. After that the undo copy is deleted and the change cannot be reversed.
+- **Undo:** after a restore, reset or delete, **Undo last change** is offered for up to 24 hours. After that the undo copy is deleted and the change cannot be reversed.
 - **Uninstall:** uninstalling the app, or clearing its storage in the device settings, permanently deletes everything it stored on the device.
 
 ## Backups
 
 **Android.** The app allows Android's backup and device-to-device transfer for its database only. Its backup rules include only the app database folder and require the backup to be encrypted on the device (client-side encryption) before it is uploaded; if the device cannot do that, Android does not make a cloud backup of the app. Undo copies, export files, the diagnostics list and caches are never included. The backup is held in the parent's own Google account; we cannot access it. Removing the app's backup is done in the device's Android backup settings.
 
-**iOS.** [To be written at the first iOS build: the device's own iCloud or computer backup may include the app's data, under the parent's account; we cannot access it.]
+**iOS.** [To be written at the first iOS build: the device's own iCloud or computer backup may include the app's data, under the parent's account; we cannot access it.] The undo copy is kept in a cache area that iOS does not back up.
 
 ## Security
 

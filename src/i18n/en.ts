@@ -422,7 +422,7 @@ export const en = {
         heading: 'What the app stores on this device',
         body: [
           'Child profiles (a nickname a parent types, a colour and symbol, theme, sound and vibration settings), saved game setups, every game and every answer with its timings, and a few app settings such as the state of the parental gate.',
-          'Before a restore, reset or delete, a copy of the data is kept in the app for 24 hours so a parent can undo the change, then deleted.',
+          'Before a restore, reset or delete, a copy of the data is kept in the app for up to 24 hours so a parent can undo the change, then deleted. It is never included in device backups.',
           "A short list of the app's own technical problems. It has no nicknames, answers, scores or settings.",
           'No real names, photos, audio, location, contacts, email addresses or device identifiers.',
         ],
@@ -443,13 +443,14 @@ export const en = {
         heading: 'What a parent can do',
         body: [
           'View progress in the app. Export a backup (JSON) or the results (CSV) through the share sheet; the temporary file is deleted when the sheet closes, and the copy you save is not encrypted.',
-          "Restore from a backup, reset a child's progress, delete a child, or delete all data. Undo is offered for 24 hours. Uninstalling the app deletes everything it stored.",
+          "Restore from a backup, reset a child's progress, delete a child, or delete all data. Undo is offered for up to 24 hours. Uninstalling the app deletes everything it stored.",
         ],
       },
       {
         heading: 'Backups',
         body: [
           'On Android, backup and device transfer include only the app database, and cloud backup needs encryption on the device. Undo copies, exports, the diagnostics list and caches are never included. The backup is in your own Google account and we cannot access it.',
+          'On iPhone and iPad, the undo copy is kept in a cache area that iOS does not back up.',
         ],
       },
       {
