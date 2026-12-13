@@ -3,13 +3,17 @@
 appId: com.example.mathfacts
 ---
 - tapOn: { id: "child-themes" }
+- scrollUntilVisible:
+    element: { id: "theme-${THEME}" }
+    direction: DOWN
+    centerElement: true
 - tapOn: { id: "theme-${THEME}" }
 - assertVisible: { id: "theme-${THEME}" }
 - takeScreenshot: "theme-${THEME}-picker"
 - tapOn: "Back"
 - tapOn: { id: "child-card-.*" }
 - extendedWaitUntil:
-    visible: { id: "keypad" }
+    visible: { id: "problem-line" }   # not "keypad": it is in the tree during the 3-2-1
     timeout: 20000
 - assertVisible: { id: "skip-button" }
 - takeScreenshot: "theme-${THEME}-play"

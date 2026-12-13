@@ -1,6 +1,6 @@
 # Flow 6 (PLAN §14.3, §8.2 Data, A39), part 1: step-up before export, export JSON, Reset
 # progress, Undo. Restore is flow 06b (needs a fixture file). Uses the testIDs i4-01 provides
-# (see e2e/README.md): data-reset, reset-child-<id>, hold-confirm, data-undo, data-undo-done.
+# (i4-01's DataTools): reset-button, the child's nickname button, hold-reset, undo-button, data-done.
 appId: com.example.mathfacts
 tags: [data]
 ---
@@ -13,7 +13,11 @@ tags: [data]
 - tapOn: { id: "setup-start" }
 - extendedWaitUntil:
     visible: { id: "results-title" }
-    timeout: 90000
+    timeout: 180000   # 20 problems x 5 s, real time
+- scrollUntilVisible:
+    element: { id: "results-done" }
+    direction: DOWN
+    centerElement: true
 - tapOn: { id: "results-done" }
 - runFlow:
     file: ../subflows/grownups-to.yaml
@@ -25,10 +29,22 @@ tags: [data]
 - tapOn: { id: "data-export-json" }
 - assertVisible: { id: "challenge-words" }
 - runFlow: ../subflows/step-up.yaml
+# iOS: "export done" shows only after the share sheet closes, so close it first by tapping the
+# dimmed area above it (the Data title when the sheet is already gone, which does nothing).
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: "Save to Files"
+          timeout: 15000
+          optional: true
+      - tapOn:
+          point: "50%,12%"
 - extendedWaitUntil:
     visible: { id: "export-done" }
     timeout: 30000
-# (Hidden share sheet, if still up: Android Back, iOS drag down. Both are no-ops when it is gone.)
+# Android: the chooser can still be up after "export done"; Back closes it.
 - runFlow:
     when:
       platform: Android
@@ -37,11 +53,23 @@ tags: [data]
 - assertVisible: { id: "data-title" }
 
 # Reset progress: step-up, choose the child, hold to confirm.
-- tapOn: { id: "data-reset" }
+- tapOn: { id: "reset-button" }
 - runFlow: ../subflows/step-up.yaml
-- tapOn: { id: "reset-child-.*" }
-- longPressOn: { id: "hold-confirm" }
-- assertVisible: { id: "data-undo" }
+- tapOn: "Ivy"   # the reset picker lists each child by nickname
+# Hold to confirm, pressed by position (developer decision 2026-12-13): Maestro's long press
+# lasts exactly 3000 ms, the same as HOLD_MS, so its release can beat the timer. A same-point
+# swipe holds for 5 s instead. The point is where "Hold to reset" sits on the reference device
+# (iOS: iPhone 18 Pro Simulator); re-measure it if the Data screen layout or device changes.
+- assertVisible: { id: "hold-reset" }
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: "50%,60%"
+          end: "50%,60%"
+          duration: 5000
+- assertVisible: { id: "undo-button" }
 # Reset really emptied the history.
 - tapOn: "Back"
 - runFlow: ../subflows/lock-to-child.yaml
@@ -54,8 +82,8 @@ tags: [data]
     file: ../subflows/grownups-to.yaml
     env:
       TARGET: parent-data
-- tapOn: { id: "data-undo" }
-- assertVisible: { id: "data-undo-done" }
+- tapOn: { id: "undo-button" }
+- assertVisible: { id: "data-done" }
 - tapOn: "Back"
 - runFlow: ../subflows/lock-to-child.yaml
 - tapOn: { id: "child-progress" }

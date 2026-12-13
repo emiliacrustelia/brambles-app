@@ -11,7 +11,8 @@ tags: [core]
 - tapOn: { id: "setup-start" }
 - extendedWaitUntil:
     visible: { id: "results-title" }
-    timeout: 90000
+    timeout: 180000   # 20 problems x 5 s, real time
 - assertVisible: { id: "results-counts" }
-- assertVisible: "20 ran out"
+# iOS reads the counts as one element ("Skipped: 20, 20 ran out"), so match inside the text.
+- assertVisible: ".*20 ran out.*"
 - assertVisible: { id: "none-answered", optional: true }

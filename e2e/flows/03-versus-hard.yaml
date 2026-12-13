@@ -14,20 +14,22 @@ tags: [core]
     visible: { id: "versus-row" }
     timeout: 20000
 - assertVisible: { id: "scoreboard" }
-- copyTextFrom: { id: "score-npc" }
+- copyTextFrom: { id: "scoreboard" }
 - runScript: ../scripts/remember.js
-# Idle: poll until the computer's score has changed (bounded by `times`).
+# Idle: poll until the computer's score has changed (bounded by `times`). The scoreboard is one
+# accessibility element on iOS ("You 0, Computer 141. …"), so copy it, not `score-npc`; the child
+# is idle, so only the computer's part can change.
 - repeat:
     while:
       true: "${output.moved !== true}"
     times: 60
     commands:
-      - copyTextFrom: { id: "score-npc" }
+      - copyTextFrom: { id: "scoreboard" }
       - runScript: ../scripts/changed.js
 - assertTrue: "${output.moved === true}"
 - extendedWaitUntil:
     visible: { id: "results-title" }
-    timeout: 120000
+    timeout: 420000   # Versus lasts 5 minutes, real time
 - assertVisible:
     id: "versus-line"
     text: ".*(Tie|Computer got more points).*"
