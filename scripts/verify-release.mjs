@@ -38,6 +38,11 @@ const DENYLIST = JSON.parse(readFileSync(join(ROOT, 'scripts', 'allowlists', 'sd
 const HERMES_MAGIC = Buffer.from([0xc6, 0x1f, 0xbc, 0x03]);
 const SHA_RE = /^[0-9a-f]{7,40}$/;
 
+/** A release gate: only these profiles are accepted (never development, never a missing value). */
+export const RELEASE_PROFILES = ['preview', 'production', 'e2e'];
+export const isReleaseProfile = (p) => RELEASE_PROFILES.includes(p);
+const badProfile = (profile) => (isReleaseProfile(profile) ? [] : [`--profile must be one of ${RELEASE_PROFILES.join('|')} (got ${profile ?? 'nothing'}); development rules are not a release gate`]);
+
 /** First match of each pattern in `data` (a Buffer), as `{ pattern, sample }`. */
 export function scanBuffer(data, patterns) {
   const text = data.toString('latin1');
@@ -113,6 +118,8 @@ function provenanceProblems({ got, config, expected, dev }) {
   if (got.gitSha) {
     if (!SHA_RE.test(got.gitSha)) problems.push(`git SHA marker is not hex (${got.gitSha})`);
     if (expected.gitSha && got.gitSha !== expected.gitSha) problems.push(`git SHA marker ${got.gitSha} differs from expected ${expected.gitSha}`);
+  } else if (expected.gitSha) {
+    problems.push(`git SHA marker is empty but ${expected.gitSha} was expected`);
   } else {
     notes.push('git SHA marker is empty (documented exception: SHA-256 repository)');
   }
@@ -126,6 +133,7 @@ function provenanceProblems({ got, config, expected, dev }) {
 export function verifyAndroid({ manifest, files, appConfig, profile, expected = {} }) {
   const dev = isDevProfile(profile);
   const problems = [
+    ...badProfile(profile),
     ...checkAndroid({ manifest, profile, merged: true }),
     ...checkAndroidBackup({ manifest }),
   ];
@@ -135,7 +143,9 @@ export function verifyAndroid({ manifest, files, appConfig, profile, expected = 
   problems.push(...scanFiles(native, DENYLIST.expoUpdates.android, 'expo-updates'));
   if (!dev) problems.push(...scanFiles(native, DENYLIST.devClient.android, 'dev-client module'));
   if (metaValue(manifest, 'expo.modules.updates.ENABLED') === 'true') problems.push('expo.modules.updates.ENABLED is true');
-  problems.push(...checkBundle(files.find((f) => f.path === 'assets/index.android.bundle')));
+  const bundle = files.find((f) => f.path === 'assets/index.android.bundle');
+  problems.push(...checkBundle(bundle));
+  if (bundle) problems.push(...scanSdks([bundle]));
 
   const dp = metaValue(manifest, 'mathfacts.devPermissions');
   if (dp === undefined) problems.push('mathfacts.devPermissions marker is missing (config plugin did not run)');
@@ -163,7 +173,10 @@ export function verifyAndroid({ manifest, files, appConfig, profile, expected = 
 /** `infoPlist` and `entitlements` are XML plist text. `store` means App Store distribution. */
 export function verifyIos({ infoPlist, entitlements, files, hasProvision, appConfig, profile, store, expected = {} }) {
   const dev = isDevProfile(profile);
-  const problems = [...checkIos({ infoPlist, entitlements, profile })];
+  const problems = [...badProfile(profile), ...checkIos({ infoPlist, entitlements, profile })];
+  if (!entitlements && !dev) {
+    problems.push('entitlements were not read; a release gate cannot rely on aps-environment without them (pass --entitlements <file> from `codesign -d --entitlements - --xml`)');
+  }
   const notes = [];
   if (hasProvision) {
     if (store) problems.push('embedded.mobileprovision is present in a store build');
@@ -176,7 +189,9 @@ export function verifyIos({ infoPlist, entitlements, files, hasProvision, appCon
   if (!dev) problems.push(...scanFiles(native, DENYLIST.devClient.ios, 'dev-client module'));
   problems.push(...scanPaths(files, DENYLIST.expoUpdates.iosPaths, 'expo-updates'));
   if (!dev) problems.push(...scanPaths(files, DENYLIST.devClient.iosPaths, 'dev-client module'));
-  problems.push(...checkBundle(files.find((f) => basename(f.path) === 'main.jsbundle')));
+  const bundle = files.find((f) => basename(f.path) === 'main.jsbundle');
+  problems.push(...checkBundle(bundle));
+  if (bundle) problems.push(...scanSdks([bundle]));
 
   const info = parsePlist(infoPlist);
   if (info.MathFactsNativeDiagnostics === undefined) problems.push('MathFactsNativeDiagnostics marker is missing (config plugin did not run)');
@@ -201,15 +216,24 @@ export function verifyIos({ infoPlist, entitlements, files, hasProvision, appCon
 
 /** Allowlist names for `expo-modules-autolinking resolve --json` output. */
 export function autolinkedNames(resolved) {
-  return (resolved.modules ?? []).map((m) => {
+  if (!Array.isArray(resolved?.modules) || resolved.modules.length === 0) throw new Error('autolinking list is empty or malformed');
+  return resolved.modules.map((m) => {
     const dir = m.projects?.[0]?.sourceDir ?? m.pods?.[0]?.podspecDir ?? '';
     const local = dir.split(sep).join('/').match(/\/modules\/([^/]+)\/(?:android|ios)$/);
     return local && !dir.includes('node_modules') ? `modules/${local[1]}` : m.packageName;
   });
 }
 
+/** Package names of `react-native-config --json` (React Native community modules and Expo). */
+export function reactNativeConfigNames(config) {
+  const names = Object.keys(config?.dependencies ?? {});
+  if (names.length === 0) throw new Error('react-native-config dependency list is empty or malformed');
+  return names;
+}
+
 export function checkAutolinking(names, allow) {
   const problems = [];
+  if (!names.includes('expo')) problems.push('autolinking: the list does not contain expo, so it is not trustworthy');
   const listed = { ...allow.modules, ...allow.localModules };
   for (const name of names) {
     if (BANNED.some((re) => re.test(name))) problems.push(`autolinking: banned native module ${name}`);
@@ -249,6 +273,11 @@ function autolinkingJson(platform) {
   return JSON.parse(execFileSync(bin, ['resolve', '--platform', platform, '--json'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }));
 }
 
+function rnConfigJson(platform) {
+  const bin = join(ROOT, 'node_modules', '.bin', 'expo-modules-autolinking');
+  return JSON.parse(execFileSync(bin, ['react-native-config', '--platform', platform, '--json'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }));
+}
+
 function parseArgs(argv) {
   const args = {};
   for (let i = 0; i < argv.length; i++) {
@@ -275,20 +304,28 @@ function main() {
   if (args.autolinking) {
     const allow = JSON.parse(readFileSync(join(ROOT, 'scripts/allowlists/native-modules.json'), 'utf8'));
     const problems = [];
-    for (const platform of ['android', 'ios']) problems.push(...checkAutolinking(autolinkedNames(autolinkingJson(platform)), allow));
+    for (const platform of ['android', 'ios']) {
+      const expoNames = autolinkedNames(autolinkingJson(platform));
+      const rnNames = reactNativeConfigNames(rnConfigJson(platform));
+      problems.push(...checkAutolinking([...new Set([...expoNames, ...rnNames])], allow));
+    }
     const notes = [];
     if (typeof args['podfile-lock'] === 'string') {
       if (existsSync(args['podfile-lock'])) problems.push(...checkPodfileLock(readFileSync(args['podfile-lock'], 'utf8')));
-      else notes.push(`${args['podfile-lock']} not found (needs \`pod install\` on a Mac); Podfile.lock scan not done`);
+      else problems.push(`${args['podfile-lock']} not found (run \`pod install\` on a Mac first)`);
     }
     return finish('autolinking (android, ios)', { problems, notes });
   }
   const artifact = args.artifact;
   if (typeof artifact !== 'string') {
-    console.error('usage: verify-release.mjs --artifact <apk|ipa|.app> --profile <p> | --autolinking');
+    console.error('usage: verify-release.mjs --artifact <apk|ipa|.app> --profile preview|production|e2e [--store] [--expect-eas-build-id <id>] [--expect-bundle-id <id>] [--expect-git-sha <sha>] [--aapt2 <path>] [--entitlements <file>]\n       verify-release.mjs --autolinking [--podfile-lock <Podfile.lock>]');
     process.exit(2);
   }
   const profile = typeof args.profile === 'string' ? args.profile : undefined;
+  if (!isReleaseProfile(profile)) {
+    console.error(badProfile(profile)[0]);
+    process.exit(2);
+  }
   const expected = { easBuildId: args['expect-eas-build-id'], bundleId: args['expect-bundle-id'], gitSha: args['expect-git-sha'] };
   if (/\.aab$/.test(artifact)) {
     console.error('verify-release: AAB needs bundletool, which is not installed. Build an APK set with bundletool and verify the universal APK, or run this on the APK from the same build.');
@@ -308,7 +345,7 @@ function main() {
       const manifest = xmltreeToXml(execFileSync(aapt2, ['dump', 'xmltree', '--file', 'AndroidManifest.xml', artifact], { encoding: 'utf8', maxBuffer: 1 << 26 }));
       const files = loadFiles(dir);
       const cfg = files.find((f) => f.path === 'assets/app.config');
-      return finish(`${artifact} (profile ${profile ?? 'development'})`, verifyAndroid({ manifest, files, appConfig: cfg ? JSON.parse(cfg.data.toString('utf8')) : null, profile, expected }));
+      return finish(`${artifact} (profile ${profile})`, verifyAndroid({ manifest, files, appConfig: cfg ? JSON.parse(cfg.data.toString('utf8')) : null, profile, expected }));
     }
     const appDir = /\.app$/.test(artifact) ? dir : join(dir, 'Payload', readdirSync(join(dir, 'Payload')).find((e) => e.endsWith('.app')));
     const files = loadFiles(appDir);
@@ -336,8 +373,7 @@ function main() {
       store: args.store === true || profile === 'production',
       expected,
     });
-    if (!entitlements) result.notes.push('entitlements not read (unsigned .app or no codesign); pass --entitlements <file> from `codesign -d --entitlements - --xml`');
-    return finish(`${artifact} (profile ${profile ?? 'development'})`, result);
+    return finish(`${artifact} (profile ${profile})`, result);
   } finally {
     if (tmp) rmSync(tmp, { recursive: true, force: true });
   }
