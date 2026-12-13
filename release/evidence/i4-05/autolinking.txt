@@ -1,0 +1,2 @@
+note: ios/Podfile.lock not found (needs `pod install` on a Mac); Podfile.lock scan not done
+verify-release OK for autolinking (android, ios).
