@@ -1,5 +1,100 @@
 # Release notes
 
+## v0.3.0 (Increment 3)
+
+v0.2 plus three more themes with a theme picker, optional soft sounds, a screen-reader and large-text pass, and on-device diagnostics that a parent can choose to send. Still fully offline.
+
+- **Date:** 2026-12-12 (Android preview build; iOS checked in the Simulator only)
+- **Version:** 0.3.0
+- **Build:** EAS preview (pending). APK SHA-256 (pending).
+- **Artifact check:** (pending) `check-permissions --apk` on the APK.
+- **Platforms:** Android. iOS runs in the Simulator (development build `ac42382b`); a device build waits on Apple Developer enrollment.
+
+### What's new in v0.3
+
+**Themes**
+- Three new themes next to Sunny Squares:
+  - **Squared Paper:** graphite and blue pencil on squared paper.
+  - **Cairn:** smooth stones and lichen.
+  - **Lantern Hour:** the dark theme.
+- **Themes** on the child's home opens the picker, which shows a small preview of each theme.
+- **Automatic** (the default) follows the phone: Lantern Hour when the phone is in dark mode, and the light look you pick otherwise.
+- The theme is per child. A game keeps the theme it started with.
+- The keypad, Skip and ✓ sit in the same place in every theme. Themes change the look, not the scores.
+
+**Sound**
+- **Soft sounds** is a per-child switch, off by default, on Add a child and Edit.
+- Each theme has its own quiet set: pencil, stone, chime or pop. Sounds play for a right answer and for time up, and in Cairn and Sunny Squares also for key taps.
+- A wrong answer never makes a sound or vibration in any theme.
+- Sound mixes with other audio and never plays in the background; on iPhone it stays quiet when the silent switch is on. It needs no permission.
+
+**Accessibility**
+- Screen readers speak problems in words ("7 times 8") and announce feedback.
+- In Sprint and Versus, the time left is announced once a minute.
+- Text follows the phone's text size up to 2×; the play numbers grow up to 1.3× so the keypad still fits.
+- With reduce motion on, keys don't animate and the answer feedback fades in place instead of hopping.
+
+**Diagnostics (Grown-ups → Diagnostics)**
+- The app keeps a short list of its own problems on the phone, such as a screen that couldn't be drawn, a save that failed, a crash, or the app closing unexpectedly.
+- The list holds problem types, counts, dates, the app version and build, and the platform, OS version and whether it's a phone or tablet. It never holds names, answers or scores, and the app never sends it anywhere.
+- **View details** shows exactly what a report contains. **Send a report** opens the share sheet, where you choose the app and the recipient. **Clear diagnostics** empties the list.
+- On Android 11 and later the app also reads the phone's own record of why it last closed. On iPhone, it reads Apple's crash and hang reports (MetricKit).
+- Dates on this screen are in the phone's time; the report itself uses UTC.
+
+**Smoother timers on Android**
+- During play, the app asks Android for 60 Hz and releases it afterwards, so the timer steps evenly without running the screen faster than needed.
+
+**Fixes since the Simulator walkthrough**
+- Selecting a shape on Add a child no longer moves the other shapes.
+- The light-look choices in the theme picker are one per line, so "✓ Sunny Squares" fits.
+- The Automatic card says "Right now: …" only while Automatic is chosen.
+- Diagnostics dates are shown in the phone's time.
+
+### Known issues
+
+- **Not yet checked on a phone:**
+  - the A11Y manual pass (`docs/A11Y-CHECKLIST.md`) with VoiceOver and TalkBack;
+  - Lantern Hour in a dim room;
+  - sound on a phone (Android blocks `WAKE_LOCK`, which the audio library may ask for);
+  - the 60 Hz request (whether the screen blinks when it switches);
+  - a forced crash and a frozen app appearing in Diagnostics;
+  - MetricKit on iPhone (waits on Apple enrollment).
+  The developer deferred these on 2026-12-12; they move to the first phone session.
+- **Diagnostics edge cases (from the native-modules review):**
+  - On Android 10 and older, a crash while the share sheet is open counts as a clean exit.
+  - Native records are marked as read before the app stores them, so a crash at that exact moment loses them.
+  - If the saved-games database fails to open at every launch, native crash records wait until a launch succeeds.
+- **Build commit ID:** reports show no git commit, because the repository uses SHA-256 commit IDs that EAS doesn't read. The EAS build ID is there.
+- **Sunny Squares contrast:** one secondary colour pair is 1.67:1; it waits on the designer's sign-off.
+- **App icon:** still the Expo placeholder.
+- **Google Play closed test:** not started (no Play Console account).
+- **Still open from v0.1 and v0.2:** the phone sign-offs and the Increment 2 device checks.
+
+### Deferred to later increments
+
+| Item | Where |
+| --- | --- |
+| Phone checks above, sign-offs for v0.1–v0.3 | First phone session |
+| iOS device build and MetricKit check | Apple enrollment |
+| Diagnostics edge cases (Android 10 share sheet, acknowledge order, ingest once) | Increment 4 |
+| Git commit ID in build markers | Release verification (Increment 4) |
+| App icon | Store submission (Increment 4) |
+| In-app privacy page (`app/parent/privacy.tsx` is still a placeholder) | `/inc4-02-csv-backup-privacy` |
+| CSV export, restore, reset and delete | Increment 4 |
+| Google Play closed test | When the Play Console account exists |
+
+### Review
+
+- **Release review of `main`** by the test-and-security reviewer at f0384c3: merge, no blockers.
+  - Nothing can reach the network, in JS or in the Swift and Kotlin modules; no `expo-updates`.
+  - Permission checks pass on prebuilds for production and development. The native modules add only the build-marker entries (no permission, no usage description, no background mode), and `CADisableMinimumFrameDurationOnPhone` is gone.
+  - Diagnostics records keep no child data: native records are reduced to counts and reason codes before they reach JS and are scrubbed before storage.
+  - `npm audit`: no high or critical advisories; signatures verified. The lockfile is unchanged since v0.2.0.
+  - Contract changes C8 v3, C9 v2 and C11 v4, each with a changelog row.
+- **Engine coverage:** 99.8% lines.
+- **Tests:** 1,344 component and engine tests, 104 SQL tests, 126 script tests (before the release fixes).
+- **PRs:** #48 contracts, #49 kickoff, #50 themes and picker, #51 sound, #52 diagnostics, #53 accessibility, #54 review paths, #55 native modules, #56 progress, plus the release PR.
+
 ## v0.2.0 (Increment 2)
 
 v0.1 plus practice that adapts to the child, fact maps, progress charts, a custom computer opponent and a parent data export. Still fully offline.
