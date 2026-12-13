@@ -17,7 +17,7 @@ import { Screen } from '@/ui/primitives/Screen';
 import { Segmented } from '@/ui/primitives/Segmented';
 import { Sheet } from '@/ui/primitives/Sheet';
 import { Text } from '@/ui/primitives/Text';
-import { cellDetail, loadFactMaps, type FactMapData } from './factMapModel';
+import { cellDetail, loadFactMaps, triedCount, type FactMapData } from './factMapModel';
 
 const f = en.factMap;
 
@@ -62,7 +62,7 @@ export function FactMapsScreen({ profileId, initialOp = 'add', onBack }: FactMap
           <Text tone="textMuted" testID="fact-map-summary">
             {f.mapSummary(
               f.opNames[op],
-              cells.filter((c) => c.n > 0).length,
+              triedCount(cells),
               cells.filter((c) => c.status.kind === 'unreliable').length,
             )}
           </Text>

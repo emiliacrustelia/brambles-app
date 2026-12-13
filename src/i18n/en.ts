@@ -355,8 +355,9 @@ export const en = {
       mul: 'Columns: second number',
       div: 'Columns: the answer',
     },
+    /** `tried` counts facts with at least 3 tries (shaded or often wrong), the same rule as the cells (S19). */
     mapSummary: (opName: string, tried: number, often: number) =>
-      `${opName} fact map. ${tried} facts tried, ${often} often wrong.`,
+      `${opName} fact map. ${plural(tried, 'fact', 'facts')} tried, ${often} often wrong.`,
     divZeroBand: '÷ 0 is not used',
     empty: 'Play a few games to fill in your map',
     loading: 'Loading your map',
@@ -376,6 +377,9 @@ export const en = {
     cellLabelUsually: (spoken: string, status: string, secs: string) => `${spoken}, ${status}, usually ${secs} s`,
     detailTitle: (fact: string) => fact,
     rightOf: (right: number, n: number) => `Right ${right} of the last ${n} tries`,
+    /** A fact with 1 or 2 tries: still "Not tried yet" on the map until it has enough tries. */
+    rightSoFar: (right: number, n: number, needed: number) =>
+      `Right ${right} of ${plural(n, 'try', 'tries')} so far. Needs ${plural(needed, 'more try', 'more tries')} to show on the map.`,
     noTries: 'No tries yet',
     usually: (secs: string) => `usually ${secs} s`,
     lastTries: 'Last tries, oldest first',

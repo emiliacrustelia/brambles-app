@@ -121,6 +121,15 @@ describe('FactMapsScreen', () => {
     expect(screen.getByLabelText('7 times 8, Quickest, usually 1.5 s', { hidden: true }).props.accessibilityState).toMatchObject({ selected: false });
   });
 
+  it('detail for a fact with fewer than 3 tries says how many more it needs, not "of the last"', async () => {
+    await seed();
+    await mount();
+    await fireEvent.press(screen.getByLabelText('4 times 4, Not tried yet'));
+    expect(screen.getByText('4 × 4 = 16')).toBeTruthy();
+    expect(screen.getByText('Right 1 of 1 try so far. Needs 2 more tries to show on the map.')).toBeTruthy();
+    expect(screen.queryByText(/of the last/)).toBeNull();
+  });
+
   it('detail for a shaded cell says "usually"', async () => {
     await seed();
     await mount();
@@ -132,7 +141,8 @@ describe('FactMapsScreen', () => {
   it('shows the map summary and puts Show as list before the first cell', async () => {
     await seed();
     await mount();
-    expect(screen.getByTestId('fact-map-summary')).toHaveTextContent(/fact map\. \d+ facts tried, \d+ often wrong\./);
+    // 4 × 4 has 1 try, so it is "Not tried yet" on the map and not counted as tried.
+    expect(screen.getByTestId('fact-map-summary')).toHaveTextContent('Multiplication fact map. 3 facts tried, 1 often wrong.');
     const buttons = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel ?? '');
     const toggle = buttons.indexOf('Show as list');
     const firstCell = buttons.findIndex((l: string) => / times /.test(l));
