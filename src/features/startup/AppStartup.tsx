@@ -9,11 +9,14 @@ import { ingestNextLaunch } from '@/diagnostics/ingest';
 import { getDiagnostics } from '@/diagnostics/recorder';
 import type { WallClock } from '@/engine/ports';
 import { appStateAdapter } from '@/platform/appState';
+import { undoFilesAdapter } from '@/platform/undoFiles';
 import { shareAdapter } from '@/platform/share';
 import { systemWallClock } from '@/platform/wallClock';
 import type { AppStateAdapter } from '@/platform/types';
 import { useAppFonts } from '@/theme/fonts';
+import { appVersion } from '../appVersion';
 import { ServicesProvider } from '../services';
+import type { SafeModeDeps } from './safeModeActions';
 import { SafeMode } from './SafeMode';
 import { runStartup, type OpenDatabase, type StartupResult } from './startup';
 
@@ -37,6 +40,8 @@ export interface AppStartupProps {
   readonly wallClock?: WallClock;
   readonly onReady?: () => void;
   readonly sweepExports?: () => Promise<number>;
+  /** Safe-mode adapters (A39, A43); the app uses the real share and undo-file adapters. */
+  readonly safeMode?: Pick<SafeModeDeps, 'share' | 'undoFiles' | 'clearDiagnostics'>;
 }
 
 export function AppStartup({
@@ -46,6 +51,7 @@ export function AppStartup({
   wallClock = systemWallClock,
   onReady = hideSplash,
   sweepExports,
+  safeMode,
 }: AppStartupProps) {
   const [fontsLoaded, fontError] = useAppFonts();
   const fontsSettled = fontsLoaded || fontError !== null;
@@ -66,6 +72,7 @@ export function AppStartup({
       wallClock,
       appState,
       sweepExports: sweepExports ?? shareAdapter.sweepExports,
+      undoFiles: safeMode?.undoFiles ?? undoFilesAdapter,
     }).then((r) => {
       if (r.ok) unbind = r.unbind;
       if (live) setResult(r);
@@ -102,6 +109,18 @@ export function AppStartup({
     setResult(null);
     setAttempt((n) => n + 1);
   };
-  if (!result.ok) return <SafeMode code={result.code} onRetry={retry} />;
+  if (!result.ok) {
+    const open = openDatabase ?? (() => openAppDatabase(wallClock));
+    const actions: SafeModeDeps = {
+      recovery: result.recovery,
+      share: safeMode?.share ?? shareAdapter,
+      undoFiles: safeMode?.undoFiles ?? undoFilesAdapter,
+      clearDiagnostics: safeMode?.clearDiagnostics ?? (async () => void (await getDiagnostics()?.log.clear())),
+      wallClock,
+      appVersion: appVersion(),
+      openDatabase: open,
+    };
+    return <SafeMode code={result.code} onRetry={retry} actions={actions} />;
+  }
   return <ServicesProvider services={result.services}>{children}</ServicesProvider>;
 }

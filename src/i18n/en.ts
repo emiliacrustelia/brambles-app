@@ -467,6 +467,76 @@ export const en = {
       { heading: 'Contact', body: ['Questions about privacy: [contact email].'] },
     ],
   },
+  // Hold-to-confirm (§8.2).
+  hold: {
+    hint: (seconds: number) => `Press and hold for ${seconds} seconds`,
+    holding: 'Keep holding…',
+  },
+  // Data screen: restore, reset, delete all, undo (§8.2 Data, A39, A41). Calm, no blame, no counts of errors.
+  dataTools: {
+    restore: 'Restore from backup',
+    restoreNote: 'Pick a backup file made by this app. It replaces everything on this device.',
+    reset: 'Reset a child’s progress',
+    resetNote: 'Removes a child’s games and answers. The child and their game cards stay.',
+    resetPick: 'Whose progress?',
+    deleteAll: 'Delete all data',
+    deleteAllNote: 'Removes every child, game and answer, then returns to the welcome screen.',
+    undo: 'Undo last change',
+    undoNote: 'Available for 24 hours after a restore, reset or delete.',
+    undone: 'Done. Everything is back as it was.',
+    undoUnavailable: 'There is nothing to undo.',
+    undoFailed: 'The saved copy could not be used. Nothing was changed.',
+    challengeHint: 'Solve the challenge to continue.',
+    previewTitle: 'Restore this backup?',
+    preview: (children: number, games: number, answers: number) =>
+      `${children} ${children === 1 ? 'child' : 'children'}, ${games} ${games === 1 ? 'game' : 'games'}, ${answers.toLocaleString('en-US')} ${answers === 1 ? 'answer' : 'answers'}. This replaces everything on this device.`,
+    undoPromise: 'You can undo this for 24 hours.',
+    holdRestore: 'Hold to restore',
+    holdReset: 'Hold to reset',
+    holdDelete: 'Hold to delete',
+    cancel: 'Cancel',
+    working: 'Working…',
+    restored: 'Restored. You can undo this for 24 hours.',
+    resetDone: 'Progress reset. You can undo this for 24 hours.',
+    deleteDone: 'All data deleted. You can undo this for 24 hours.',
+    failed: 'That did not work, and nothing was changed.',
+    undoSaveFailed: 'A safety copy could not be saved, so nothing was changed.',
+    restoreErrors: {
+      RESTORE_TOO_LARGE: 'That file is too large to be a backup. Nothing was changed.',
+      RESTORE_BAD_FORMAT: 'That is not a backup made by this app. Nothing was changed.',
+      RESTORE_NEWER_SCHEMA: 'That backup was made by a newer version of the app. Update the app and try again. Nothing was changed.',
+      RESTORE_INVALID_ROWS: 'That backup is damaged or inconsistent. Nothing was changed.',
+      RESTORE_READ_FAILED: 'That file could not be read. Nothing was changed.',
+      PERM_URI_REVOKED: 'The file is no longer available. Pick it again. Nothing was changed.',
+    },
+    resetConsequence: (name: string, games: number) =>
+      `Deletes ${name}’s ${games} ${games === 1 ? 'game' : 'games'}. ${name} and their game cards stay. This can’t be undone after 24 hours.`,
+    deleteConsequence: (name: string, games: number) =>
+      `Deletes ${name}’s ${games} ${games === 1 ? 'game' : 'games'}. This can’t be undone after 24 hours.`,
+    deleteAllConsequence: (children: number, games: number) =>
+      `Deletes ${children} ${children === 1 ? 'child' : 'children'} and ${games} ${games === 1 ? 'game' : 'games'}. You can undo this for 24 hours.`,
+  },
+  // Profile edit (§8.2).
+  profileDanger: {
+    reset: 'Reset progress',
+    delete: 'Delete profile',
+    holdReset: 'Hold to reset progress',
+    holdDelete: 'Hold to delete profile',
+  },
+  // Safe mode actions (§6.7, A41, A43).
+  safeActions: {
+    restoreInterrupted: 'A restore did not finish. Your earlier data was kept safe.',
+    export: 'Export data',
+    exportNote: 'Shares a copy of the saved-games file. The copy leaves this app once shared.',
+    restoreSaved: 'Restore the saved copy',
+    restoreSavedNote: 'Puts back the data as it was before the last change.',
+    deleteAll: 'Delete all data',
+    deleteAllNote: 'Removes everything and starts fresh.',
+    challengeHint: 'Solve the challenge to continue.',
+    working: 'Working…',
+    failed: 'That did not work. Nothing else was changed.',
+    exportBusy: 'The file is busy. Try again in a moment.',
+  },
   // Practice focus (§4.5, §8.2 Game setup): parent-only control, one plain line per level.
   focus: {
     label: 'Practice focus',
