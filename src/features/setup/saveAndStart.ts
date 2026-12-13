@@ -33,6 +33,14 @@ export interface StartedCard {
   readonly stats: FactStatsSnapshot;
 }
 
+/** Fixed game seed in an E2E build (EXPO_PUBLIC_E2E=1, §14.3); never used otherwise. */
+export const E2E_SEED = 20261212;
+
+/** The seed for a new game: random (§3.2), or `E2E_SEED` when `e2e` (the `e2e` EAS profile only). */
+export function defaultSeed(e2e: boolean = process.env.EXPO_PUBLIC_E2E === '1'): number {
+  return e2e ? E2E_SEED : Crypto.getRandomValues(new Uint32Array(1))[0];
+}
+
 /**
  * Marks the card played and inserts the `in_progress` game row with a random 32-bit seed (§3.2)
  * and the theme resolved for this game (A35, recorded for playtest analysis), then loads the
@@ -43,7 +51,7 @@ export async function startCard(
   card: GameCard,
   appVersion: string,
   themeId: ThemeId,
-  seed: number = Crypto.getRandomValues(new Uint32Array(1))[0],
+  seed: number = defaultSeed(),
 ): Promise<StartedCard> {
   await repos.cards.touch(card.id);
   const started = await repos.games.start({

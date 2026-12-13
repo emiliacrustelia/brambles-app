@@ -1,0 +1,19 @@
+# From the child home: choose a theme, screenshot the picker, play one problem screen, screenshot,
+# end the game, come back to the child home. Env: THEME (theme id).
+appId: com.example.mathfacts
+---
+- tapOn: { id: "child-themes" }
+- tapOn: { id: "theme-${THEME}" }
+- assertVisible: { id: "theme-${THEME}" }
+- takeScreenshot: "theme-${THEME}-picker"
+- tapOn: "Back"
+- tapOn: { id: "child-card-.*" }
+- extendedWaitUntil:
+    visible: { id: "keypad" }
+    timeout: 20000
+- assertVisible: { id: "skip-button" }
+- takeScreenshot: "theme-${THEME}-play"
+- tapOn: { id: "pause-button" }
+- tapOn: { id: "pause-end" }
+- tapOn: { id: "pause-end-confirm" }
+- assertVisible: { id: "child-title" }

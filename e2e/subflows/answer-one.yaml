@@ -1,0 +1,20 @@
+# Answers the problem on screen correctly: reads its spoken label, computes, types the digits, checks.
+appId: com.example.mathfacts
+---
+- extendedWaitUntil:
+    visible: { id: "problem-line" }
+    timeout: 20000
+- copyTextFrom: { id: "problem-line" }
+- runScript: ../scripts/solve.js
+- tapOn: { id: "key-${output.d0}" }
+- runFlow:
+    when:
+      true: "${output.d1 !== ''}"
+    commands:
+      - tapOn: { id: "key-${output.d1}" }
+- runFlow:
+    when:
+      true: "${output.d2 !== ''}"
+    commands:
+      - tapOn: { id: "key-${output.d2}" }
+- tapOn: { id: "key-submit" }

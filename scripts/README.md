@@ -13,3 +13,4 @@ CI checks, each tested with Node's test runner (`npm run test:scripts`):
 | `osv-gate.mjs` | Fails on High or Critical osv-scanner findings in runtime dependencies. |
 | `gen-migrations.mjs` | Bundles drizzle-kit SQL into `src/db/migrations/migrations.ts` (`--check` in CI). |
 | `eslint-rules.test.mjs` | The ESLint bans fire where they apply, and only there. |
+| `check-e2e-flag.mjs` | `EXPO_PUBLIC_E2E` is set only by the `e2e` EAS profile and read only by allowlisted files, never the engine (i4-03). |

@@ -1,0 +1,27 @@
+# PLAN §14.3, A39: three wrong gate entries lock the gate with a cooldown, and the lockout
+# survives killing the app. (The gate number is fixed at 4821 in an e2e build, so 1111 is wrong.)
+appId: com.example.mathfacts
+tags: [security]
+---
+- runFlow:
+    file: ../subflows/new-profile.yaml
+    env:
+      NAME: Hal
+- tapOn: { id: "setup-save" }
+- runFlow: ../subflows/lock-to-child.yaml
+- tapOn: { id: "child-grownups" }
+- repeat:
+    times: 3
+    commands:
+      - tapOn: { id: "key-1" }
+      - tapOn: { id: "key-1" }
+      - tapOn: { id: "key-1" }
+      - tapOn: { id: "key-1" }
+      - tapOn: { id: "key-submit" }
+- assertVisible: { id: "gate-cooldown" }
+# Kill and relaunch without clearing state: still locked.
+- killApp
+- launchApp
+- tapOn: { id: "child-grownups" }
+- assertVisible: { id: "gate-cooldown" }
+- assertNotVisible: { id: "parent-title" }

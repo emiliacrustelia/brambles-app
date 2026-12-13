@@ -146,7 +146,8 @@ export function ProfileForm({ initial, onSubmit, onDone, onCancel, onChangeTheme
       <Toggle label={en.profileForm.haptics} value={hapticsOn} onValueChange={setHapticsOn} />
       <Toggle label={en.profileForm.sound} value={soundOn} onValueChange={setSoundOn} />
 
-      <Button label={en.profileForm.save} variant="primary" onPress={() => void save()} disabled={saving} />
+      <Button testID="profile-save"
+        label={en.profileForm.save} variant="primary" onPress={() => void save()} disabled={saving} />
       <Button label={en.profileForm.cancel} variant="quiet" onPress={onCancel} />
     </View>
   );

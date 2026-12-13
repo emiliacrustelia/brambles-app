@@ -1,0 +1,13 @@
+# Step-up challenge in an E2E build: fixed at 482160.
+appId: com.example.mathfacts
+---
+- assertVisible:
+    id: challenge-words
+    text: "four hundred eighty-two thousand one hundred sixty"
+- tapOn: { id: "key-4" }
+- tapOn: { id: "key-8" }
+- tapOn: { id: "key-2" }
+- tapOn: { id: "key-1" }
+- tapOn: { id: "key-6" }
+- tapOn: { id: "key-0" }
+- tapOn: { id: "key-submit" }

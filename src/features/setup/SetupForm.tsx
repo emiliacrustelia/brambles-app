@@ -206,8 +206,10 @@ export function SetupForm({ nickname, screenReaderOn, loadBest, onStart, onSave 
         <Text tone="textMuted">{en.setup.bestForSetup(best)}</Text>
       </View>
 
-      <Button label={en.setup.startNow} variant="primary" onPress={() => onStart(toConfig(s))} />
-      <Button label={en.setup.saveForLater} onPress={() => onSave(toConfig(s))} />
+      <Button testID="setup-start"
+        label={en.setup.startNow} variant="primary" onPress={() => onStart(toConfig(s))} />
+      <Button testID="setup-save"
+        label={en.setup.saveForLater} onPress={() => onSave(toConfig(s))} />
     </View>
   );
 }

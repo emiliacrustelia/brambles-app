@@ -1,0 +1,17 @@
+# Flow 2 (PLAN §14.3): Countdown with nothing answered. 20 problems time out (5 s each, 0.5 s here)
+# and the results show them as "ran out".
+appId: com.example.mathfacts
+tags: [core]
+---
+- runFlow:
+    file: ../subflows/new-profile.yaml
+    env:
+      NAME: Bo
+- tapOn: { id: "segment-countdown" }
+- tapOn: { id: "setup-start" }
+- extendedWaitUntil:
+    visible: { id: "results-title" }
+    timeout: 90000
+- assertVisible: { id: "results-counts" }
+- assertVisible: "20 ran out"
+- assertVisible: { id: "none-answered", optional: true }

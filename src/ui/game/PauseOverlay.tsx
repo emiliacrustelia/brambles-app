@@ -39,7 +39,7 @@ export function PauseOverlay({ score, onResume, onEndGame, capReached }: PauseOv
             </Text>
             <Text style={{ textAlign: 'center' }}>{en.play.pauseCapMessage}</Text>
             <View style={s.actions}>
-              <Button label={en.play.pauseCapOk} variant="primary" onPress={onEndGame} />
+              <Button testID="pause-cap-ok" label={en.play.pauseCapOk} variant="primary" onPress={onEndGame} />
             </View>
           </>
         ) : confirming ? (
@@ -49,8 +49,8 @@ export function PauseOverlay({ score, onResume, onEndGame, capReached }: PauseOv
             </Text>
             <Text style={{ textAlign: 'center' }}>{en.play.endConfirmBody}</Text>
             <View style={s.actions}>
-              <Button label={en.play.keepPlaying} variant="primary" onPress={() => setConfirming(false)} />
-              <Button label={en.play.endConfirm} variant="quiet" onPress={onEndGame} />
+              <Button testID="pause-keep-playing" label={en.play.keepPlaying} variant="primary" onPress={() => setConfirming(false)} />
+              <Button testID="pause-end-confirm" label={en.play.endConfirm} variant="quiet" onPress={onEndGame} />
             </View>
           </>
         ) : (
@@ -62,8 +62,8 @@ export function PauseOverlay({ score, onResume, onEndGame, capReached }: PauseOv
               {en.play.pausedScore(formatScore(score))}
             </Text>
             <View style={s.actions}>
-              <Button label={en.play.resume} variant="primary" onPress={onResume} />
-              <Button label={en.play.endGame} variant="quiet" onPress={() => setConfirming(true)} />
+              <Button testID="pause-resume" label={en.play.resume} variant="primary" onPress={onResume} />
+              <Button testID="pause-end" label={en.play.endGame} variant="quiet" onPress={() => setConfirming(true)} />
             </View>
           </>
         )}

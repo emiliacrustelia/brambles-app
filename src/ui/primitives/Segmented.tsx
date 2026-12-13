@@ -60,6 +60,7 @@ export function Segmented<T extends string>({
         return (
           <Pressable
             key={o.value}
+            testID={`segment-${o.value}`}
             accessibilityRole="radio"
             accessibilityLabel={o.label}
             accessibilityState={{ checked: on, selected: on, disabled }}

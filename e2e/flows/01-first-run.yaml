@@ -1,0 +1,33 @@
+# Flow 1 (PLAN §14.3): first run. Gate, create a profile, save a Sprint card, play it, results,
+# progress, fact map. Needs an `e2e` build (fixed gate number, 10x clock: a 3 minute Sprint lasts 18 s).
+appId: com.example.mathfacts
+tags: [core]
+---
+- runFlow:
+    file: ../subflows/new-profile.yaml
+    env:
+      NAME: Ada
+- tapOn: { id: "setup-save" }
+- runFlow: ../subflows/lock-to-child.yaml
+- assertVisible: { id: "child-play-again", optional: true }
+- tapOn: { id: "child-card-.*" }
+# 3-2-1, then three correct answers, then skip to the end of the 3 minute Sprint (18 s here).
+- extendedWaitUntil:
+    visible: { id: "keypad" }
+    timeout: 20000
+- runFlow: ../subflows/answer-one.yaml
+- runFlow: ../subflows/answer-one.yaml
+- runFlow: ../subflows/answer-one.yaml
+- runFlow: ../subflows/play-until-results.yaml
+- extendedWaitUntil:
+    visible: { id: "results-title" }
+    timeout: 60000
+- assertVisible: { id: "result-points" }
+- assertVisible: { id: "results-counts" }
+- tapOn: { id: "results-fact-map" }
+- assertVisible: { id: "fact-map-summary" }
+- tapOn: "Back"
+- tapOn: { id: "results-done" }
+- tapOn: { id: "child-progress" }
+- assertVisible: { id: "lifetime-totals" }
+- assertNotVisible: { id: "history-empty" }

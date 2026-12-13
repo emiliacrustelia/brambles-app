@@ -1,0 +1,22 @@
+# Opens LINK from a cold start and then from a warm start; both must land on the profile picker.
+# Env: LINK.
+appId: com.example.mathfacts
+---
+# Cold: the app is not running.
+- killApp
+- openLink: "${LINK}"
+- extendedWaitUntil:
+    visible: { id: "picker-title" }
+    timeout: 20000
+- assertNotVisible: { id: "parent-title" }
+- assertNotVisible: { id: "data-title" }
+- assertNotVisible: { id: "challenge-words" }
+# Warm: the app is running, on a child's home.
+- tapOn: { id: "profile-tile-.*" }
+- assertVisible: { id: "child-title" }
+- openLink: "${LINK}"
+- extendedWaitUntil:
+    visible: { id: "picker-title" }
+    timeout: 20000
+- assertNotVisible: { id: "parent-title" }
+- assertNotVisible: { id: "challenge-words" }

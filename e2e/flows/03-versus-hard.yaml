@@ -1,0 +1,33 @@
+# Flow 3 (PLAN §14.3): Versus against the Hard computer opponent. The child does nothing, the
+# computer's score moves on its own, and the game ends as a loss or a tie (5 minutes, 30 s here).
+appId: com.example.mathfacts
+tags: [core]
+---
+- runFlow:
+    file: ../subflows/new-profile.yaml
+    env:
+      NAME: Cy
+- tapOn: { id: "segment-versus" }
+- tapOn: { id: "segment-hard" }
+- tapOn: { id: "setup-start" }
+- extendedWaitUntil:
+    visible: { id: "versus-row" }
+    timeout: 20000
+- assertVisible: { id: "scoreboard" }
+- copyTextFrom: { id: "score-npc" }
+- runScript: ../scripts/remember.js
+# Idle: poll until the computer's score has changed (bounded by `times`).
+- repeat:
+    while:
+      true: "${output.moved !== true}"
+    times: 60
+    commands:
+      - copyTextFrom: { id: "score-npc" }
+      - runScript: ../scripts/changed.js
+- assertTrue: "${output.moved === true}"
+- extendedWaitUntil:
+    visible: { id: "results-title" }
+    timeout: 120000
+- assertVisible:
+    id: "versus-line"
+    text: ".*(Tie|Computer got more points).*"

@@ -36,7 +36,7 @@ export function ChildHome({ profile, cards, canSwitch, onPlay, onSwitch, onGrown
 
   return (
     <View style={{ gap: t.spacing.lg }}>
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="title" accessibilityRole="header" testID="child-title">
         {en.childHome.hi(profile.nickname)}
       </Text>
       {notices.map((n) => (
@@ -62,6 +62,7 @@ export function ChildHome({ profile, cards, canSwitch, onPlay, onSwitch, onGrown
         <>
           {last ? (
             <Pressable
+              testID="child-play-again"
               accessibilityRole="button"
               accessibilityLabel={`${en.childHome.playAgain}: ${cardTitle(last.card.config)}`}
               onPress={() => onPlay(last.card)}
@@ -87,6 +88,7 @@ export function ChildHome({ profile, cards, canSwitch, onPlay, onSwitch, onGrown
             return (
               <Pressable
                 key={card.id}
+                testID={`child-card-${card.id}`}
                 accessibilityRole="button"
                 accessibilityLabel={text}
                 onPress={() => onPlay(card)}
@@ -106,11 +108,11 @@ export function ChildHome({ profile, cards, canSwitch, onPlay, onSwitch, onGrown
           })}
         </>
       )}
-      {onProgress ? <Button label={en.childHome.progress} onPress={onProgress} /> : null}
-      {onFactMaps ? <Button label={en.factMap.open} onPress={onFactMaps} /> : null}
-      {onThemes ? <Button label={en.themePicker.open} onPress={onThemes} /> : null}
-      {canSwitch ? <Button label={en.childHome.switchPlayer} onPress={onSwitch} /> : null}
-      <Button label={en.childHome.grownUps} variant="quiet" onPress={onGrownUps} />
+      {onProgress ? <Button testID="child-progress" label={en.childHome.progress} onPress={onProgress} /> : null}
+      {onFactMaps ? <Button testID="child-fact-maps" label={en.factMap.open} onPress={onFactMaps} /> : null}
+      {onThemes ? <Button testID="child-themes" label={en.themePicker.open} onPress={onThemes} /> : null}
+      {canSwitch ? <Button testID="child-switch" label={en.childHome.switchPlayer} onPress={onSwitch} /> : null}
+      <Button testID="child-grownups" label={en.childHome.grownUps} variant="quiet" onPress={onGrownUps} />
     </View>
   );
 }
