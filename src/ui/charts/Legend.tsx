@@ -17,7 +17,8 @@ export interface LegendItem {
   node?: ReactNode;
 }
 
-const SWATCH = 16;
+/** Legend swatch size in points, the same in every theme. */
+export const SWATCH = 16;
 
 export function Swatch({ swatch, id }: { swatch: OutcomeFill; id: string }) {
   return (
