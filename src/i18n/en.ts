@@ -179,6 +179,7 @@ export const en = {
     childList: 'Children',
     backToChild: 'Back to the child area',
     data: 'Data',
+    privacy: 'Privacy policy',
   },
   profileForm: {
     titleNew: 'Add a child',
@@ -399,6 +400,72 @@ export const en = {
     failed: 'The backup could not be made. Nothing was shared.',
     shareTitle: 'Math Facts backup',
     back: 'Back',
+    exportCsv: 'Export results (CSV)',
+    csvNotice:
+      'The results file lists every answer with the child\'s nickname. Once you share it, the file leaves this app and the app cannot take it back.',
+    csvWorking: 'Preparing the results…',
+    csvDone: 'The share sheet has closed. The temporary copy in this app has been deleted.',
+    csvFailed: 'The results could not be prepared. Nothing was shared.',
+    csvShareTitle: 'Math Facts results',
+  },
+  // In-app privacy policy (PLAN §11.4, i4-02). Mirrors docs/PRIVACY-POLICY.md in shorter form.
+  // Bracketed placeholders are filled when the hosted policy is published; wording marked
+  // "to confirm with counsel" is not final (A46).
+  privacy: {
+    title: 'Privacy policy',
+    back: 'Back',
+    effective: 'Effective date: [YYYY-MM-DD]',
+    intro:
+      '[App name] is a math-facts practice game for children, published by [Publisher name]. The app has no accounts, no ads, no analytics and no network access. Everything it records stays on this device.',
+    sections: [
+      {
+        heading: 'What the app stores on this device',
+        body: [
+          'Child profiles (a nickname a parent types, a colour and symbol, theme, sound and vibration settings), saved game setups, every game and every answer with its timings, and a few app settings such as the state of the parental gate.',
+          'Before a restore, reset or delete, a copy of the data is kept in the app for 24 hours so a parent can undo the change, then deleted.',
+          "A short list of the app's own technical problems. It has no nicknames, answers, scores or settings.",
+          'No real names, photos, audio, location, contacts, email addresses or device identifiers.',
+        ],
+      },
+      {
+        heading: 'What we receive',
+        body: [
+          'Nothing automatically. The app cannot connect to the internet, and it has no analytics, ads, crash-reporting or tracking software.',
+          'Only if a parent chooses to send it: a diagnostics report, which is the technical list above and which you can read first in Diagnostics. You pick the mail app and the recipient. We use it only to find and fix problems.',
+          'If a parent emails us a support request, including an export, we use it only to answer that request and then delete it. [Wording to confirm with counsel.]',
+        ],
+      },
+      {
+        heading: 'Sharing',
+        body: ['We do not share, sell or transfer any data. An export goes only where the parent sends it.'],
+      },
+      {
+        heading: 'What a parent can do',
+        body: [
+          'View progress in the app. Export a backup (JSON) or the results (CSV) through the share sheet; the temporary file is deleted when the sheet closes, and the copy you save is not encrypted.',
+          "Restore from a backup, reset a child's progress, delete a child, or delete all data. Undo is offered for 24 hours. Uninstalling the app deletes everything it stored.",
+        ],
+      },
+      {
+        heading: 'Backups',
+        body: [
+          'On Android, backup and device transfer include only the app database, and cloud backup needs encryption on the device. Undo copies, exports, the diagnostics list and caches are never included. The backup is in your own Google account and we cannot access it.',
+        ],
+      },
+      {
+        heading: "Children's privacy",
+        body: [
+          "The app is designed for children and collects no personal information from them. All data stays on the family's device, under the parent's control. [To confirm with counsel.]",
+        ],
+      },
+      {
+        heading: 'Retention and changes',
+        body: [
+          'We keep nothing the app does not send us. Data on the device stays until a parent deletes it or the app is uninstalled. If this policy changes we update the date above, and we explain any change that would let data leave the device before releasing it.',
+        ],
+      },
+      { heading: 'Contact', body: ['Questions about privacy: [contact email].'] },
+    ],
   },
   // Practice focus (§4.5, §8.2 Game setup): parent-only control, one plain line per level.
   focus: {

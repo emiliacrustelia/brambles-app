@@ -50,6 +50,7 @@ describe('runStartup', () => {
       'get:gate_failures',
       'get:gate_locked_until',
       'bindAppState',
+      'bindAppState',
       'get:last_profile_id',
     ]);
   });

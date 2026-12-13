@@ -23,6 +23,7 @@
     "test/**/*.ts",
     "test/**/*.tsx",
     "app.config.ts",
+    "plugins/**/*.ts",
     "drizzle.config.ts",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
