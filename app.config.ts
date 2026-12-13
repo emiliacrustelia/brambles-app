@@ -94,8 +94,8 @@ const config: ExpoConfig = {
       monochromeImage: './assets/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
-    // Off until Increment 4 adds the A44 backup rules plugin.
-    allowBackup: false,
+    // Explicit (A44): plugins/withBackupRules.ts limits backups to the encrypted SQLite folder.
+    allowBackup: true,
     blockedPermissions: [
       'com.google.android.gms.permission.AD_ID',
       ...unusedModulePermissions,
@@ -128,6 +128,8 @@ const config: ExpoConfig = {
     'expo-sharing',
     // Local native modules: diagnostics flag and build provenance (§6.13, A32). No permissions.
     './plugins/withMathFactsNative.js',
+    // Android backup rules: only the SQLite folder, client-side encrypted (A44).
+    './plugins/withBackupRules',
   ],
   experiments: {
     typedRoutes: true,

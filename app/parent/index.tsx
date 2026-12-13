@@ -70,6 +70,7 @@ export default function ParentDashboard() {
       ) : null}
       <Button label={en.parent.settings} onPress={() => router.push('/parent/settings')} />
       <Button label={en.parent.data} onPress={() => router.push('/parent/data')} />
+      <Button label={en.parent.privacy} onPress={() => router.push('/parent/privacy')} />
       <Button label={en.diagnostics.title} onPress={() => router.push('/parent/diagnostics')} />
       <Button
         label={en.parent.lock}

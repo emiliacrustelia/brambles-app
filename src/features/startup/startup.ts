@@ -12,6 +12,7 @@ import { isAppError, type ErrorCode } from '@/errors/codes';
 import { log } from '@/platform/log';
 import type { AppStateAdapter } from '@/platform/types';
 import { bindGateToAppState } from '@/state/appStore';
+import { bindCheckpointToAppState } from './checkpointOnBackground';
 import { createServices, type Services } from '../services';
 
 export type OpenDatabase = () => Promise<
@@ -48,7 +49,12 @@ export async function runStartup(deps: StartupDeps): Promise<StartupResult> {
     await deps.waitForFonts();
     const services = createServices(repos, deps.wallClock);
     await services.appStore.getState().loadCooldown();
-    unbind = bindGateToAppState(services.appStore, deps.appState);
+    const unbindGate = bindGateToAppState(services.appStore, deps.appState);
+    const unbindCheckpoint = bindCheckpointToAppState(repos, deps.appState); // A44
+    unbind = () => {
+      unbindGate();
+      unbindCheckpoint();
+    };
     const lastProfileId = await repos.settings.get('last_profile_id');
     if (lastProfileId !== null) services.appStore.getState().setActiveProfile(lastProfileId);
     return { ok: true, services, lastProfileId, unbind };
