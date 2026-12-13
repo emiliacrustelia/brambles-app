@@ -1,11 +1,12 @@
 // CONTRACT (see docs/CONTRACTS.md). Change only through the integration-owner agent.
 //
 // C8: platform adapter interfaces (PLAN §6.1, §6.4, §6.9–§6.11). Type-only. Implemented in
-// src/platform/ over expo-haptics, expo-keep-awake, expo-audio, expo-sharing,
+// src/platform/ over expo-haptics, expo-keep-awake, expo-audio, expo-sharing, expo-file-system,
 // expo-document-picker, React Native AppState, the local frame-rate module (A32) and the local
 // diagnostics module (§6.13, C8 v3); faked in test/fakes/platform.ts. Changes here need the
 // `human-reviewed` label.
 import type { Clock, WallClock } from '@/engine/ports';
+import type { WarningReason } from '@/errors/codes';
 import type { HapticHint, SoundSet } from '@/theme/themes';
 
 export type { Clock, WallClock };
@@ -76,6 +77,13 @@ export interface ShareAdapter {
   deleteExportFile(uri: string): Promise<void>;
   /** C8 v2: launch sweep (A43): deletes every file left in `<cache>/exports/`; resolves with the count. Never throws. */
   sweepExports(): Promise<number>;
+  /**
+   * C8 v5: copies an existing file (the raw database for the safe-mode recovery export, §6.7,
+   * A43: the caller checkpoints the WAL first) to `<cache>/exports/<fileName>` and resolves with
+   * the copy's URI for `shareFile`. `fileName` follows the `writeExportFile` rule. Rejects with
+   * `AppError('EXPORT_WRITE_FAILED')` only (a partial copy is deleted); the source is never changed.
+   */
+  copyExportFile(sourceUri: string, fileName: string): Promise<string>;
 }
 
 /** A picked restore file (§7.5). Its name is never logged or stored (§6.13). */
@@ -85,9 +93,59 @@ export interface PickedDocument {
   readonly size: number | null;
 }
 
-/** expo-document-picker for Restore (§7.5). null when the parent cancels. */
+/** C8 v5: `readText` result. Too large is an expected user-input failure (a warning reason, §6.13). */
+export type ReadPickedResult =
+  | { readonly ok: true; readonly text: string }
+  | { readonly ok: false; readonly reason: Extract<WarningReason, 'RESTORE_TOO_LARGE'> };
+
+/**
+ * expo-document-picker for Restore (§7.5, A41). C8 v5 pins the reading side so the 64 MB check
+ * runs before a byte is read (§7.5 check 1).
+ */
 export interface DocumentPickerAdapter {
+  /**
+   * One file, JSON type, copied into the app's cache so the URI stays readable (Android URI
+   * grants can lapse). null when the parent cancels. Never logs the name or URI (§6.13).
+   */
   pickJson(): Promise<PickedDocument | null>;
+  /**
+   * C8 v5: the size check, then the read. Uses `doc.size`, or the file's size on disk when that
+   * is null; above `maxBytes` resolves `{ ok: false, reason: 'RESTORE_TOO_LARGE' }` without
+   * reading. Otherwise reads the whole file as UTF-8 text (no parsing). Rejects with
+   * `AppError('RESTORE_READ_FAILED')`, or `AppError('PERM_URI_REVOKED')` when the grant lapsed.
+   */
+  readText(doc: PickedDocument, maxBytes: number): Promise<ReadPickedResult>;
+  /** C8 v5: deletes the app's cached copy of a picked file (after reading, or on cancel). Idempotent; never throws. */
+  discard(doc: PickedDocument): Promise<void>;
+}
+
+/** C8 v5: the undo snapshot on disk (A39, §7.5). `createdAt` is the wall-clock ms in its file name. */
+export interface UndoSnapshotFile {
+  readonly uri: string;
+  readonly createdAt: number;
+}
+
+/**
+ * C8 v5: undo snapshots (A39, A41, §7.5): `undo/undo-<createdAt>.json` in the app's private
+ * documents directory, outside the SQLite folder, so the A44 backup rules leave it out of OS
+ * backups. At most one snapshot exists. Contents are a v1 JSON backup and are never logged; nor
+ * are URIs (§6.13). The 24-hour expiry is the caller's rule (it compares `createdAt` with the
+ * WallClock and calls `clear`); the adapter keeps no clock.
+ */
+export interface UndoFilesAdapter {
+  /**
+   * Writes the new snapshot (UTF-8), then deletes every other file in `undo/` (the next
+   * snapshot replaces the last). Rejects with `AppError('UNDO_WRITE_FAILED')` only; on failure
+   * the partial file is deleted and the previous snapshot is kept, and the caller must not go
+   * on with the destructive action.
+   */
+  write(createdAt: number, contents: string): Promise<UndoSnapshotFile>;
+  /** The newest `undo-<digits>.json`, or null when there is none. Other names are ignored. Never throws (null on failure). */
+  latest(): Promise<UndoSnapshotFile | null>;
+  /** Reads a snapshot from `undo/` as UTF-8 text. Rejects with `AppError('UNDO_READ_FAILED')` only, also for a URI outside `undo/`. */
+  read(file: UndoSnapshotFile): Promise<string>;
+  /** Deletes every file in `undo/` (expiry, after an undo). Idempotent; never throws (logs `UNDO_DELETE_FAILED`). */
+  clear(): Promise<void>;
 }
 
 /** C8 v3: raw next-launch data from `modules/diagnostics` (§6.13). Untrusted: never stored as is,
@@ -122,7 +180,20 @@ export interface DiagnosticsReaderAdapter {
   readNextLaunch(): Promise<NativeDiagnosticsSnapshot | null>;
 }
 
-/** Every adapter, as one object for dependency injection. */
+/**
+ * Every adapter, as one object for dependency injection.
+ *
+ * C8 v5 (E2E time scale, i4-03, §14.3): in a build with `EXPO_PUBLIC_E2E=1` (the `e2e` EAS
+ * profile) and only there, the real `clock` and `wallClock` both run 10 times faster: each
+ * returns `anchor + (raw() - anchor) × 10`, with its anchor taken once when the module loads, so
+ * both stay non-decreasing whenever the raw source is and the pause cap (wall clock) keeps its
+ * ratio to game time (monotonic clock). The scale lives in `src/platform/clock.ts` and
+ * `src/platform/wallClock.ts` only: the engine, stores, features and fakes never read the flag or
+ * know the scale. In every other build the scale is exactly 1 (`performance.now()` and
+ * `Date.now()` unchanged), and a release check proves production builds lack the flag. Stamps
+ * persisted in one e2e run may lie ahead of the next run's clock; callers already treat a
+ * negative delta as 0 (§2.5, A39).
+ */
 export interface PlatformAdapters {
   readonly clock: Clock;
   readonly wallClock: WallClock;
@@ -135,4 +206,6 @@ export interface PlatformAdapters {
   readonly documentPicker: DocumentPickerAdapter;
   /** C8 v3. */
   readonly diagnostics: DiagnosticsReaderAdapter;
+  /** C8 v5. */
+  readonly undoFiles: UndoFilesAdapter;
 }

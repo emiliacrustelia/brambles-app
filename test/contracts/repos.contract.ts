@@ -481,6 +481,112 @@ export function describeRepoContract(name: string, makeHarness: () => Promise<Re
       });
     });
 
+    // ----------------------------------------------------------------------------- restore, reset, delete (C5 v3)
+
+    describe('restore, reset, delete and checkpoint (C5 v3, §7.5, A39, A41, A44)', () => {
+      /** Two children: Ben (a card, a completed Countdown game, 2 attempts) and Ada (a Sprint game, 1 attempt). */
+      const seed = async () => {
+        const b = await newProfile('Ben');
+        const a = await newProfile('Ada');
+        const card = await r.cards.upsert({ profileId: b.id, config: COUNTDOWN, configKey: COUNTDOWN_KEY });
+        const g1 = await newGame(b.id, { cardId: card.id, config: COUNTDOWN, configKey: COUNTDOWN_KEY });
+        await r.attempts.insert(g1.id, b.id, attemptRecord(1));
+        await r.attempts.insert(g1.id, b.id, attemptRecord(2, { outcome: 'wrong', givenAnswer: 1, points: -1 }));
+        await r.games.complete(g1.id, summary(2));
+        const g2 = await newGame(a.id);
+        await r.attempts.insert(g2.id, a.id, attemptRecord(1));
+        await r.settings.set('onboarding_done', true);
+        await r.settings.set('last_profile_id', b.id);
+        return { b, a, card, g1, g2 };
+      };
+
+      it('counts every row, for the whole database or one profile', async () => {
+        expect(await r.backup.counts()).toEqual({ profiles: 0, games: 0, attempts: 0 });
+        const { b, a } = await seed();
+        expect(await r.backup.counts()).toEqual({ profiles: 2, games: 2, attempts: 3 });
+        expect(await r.backup.counts(b.id)).toEqual({ profiles: 1, games: 1, attempts: 2 });
+        expect(await r.backup.counts(a.id)).toEqual({ profiles: 1, games: 1, attempts: 1 });
+        expect(await r.backup.counts(9999)).toEqual({ profiles: 0, games: 0, attempts: 0 });
+      });
+
+      it('replaceAll restores readAll exactly, ids and stamps included, and keeps gate state and the marker', async () => {
+        const { b } = await seed();
+        const before = await r.backup.readAll();
+        const history = await r.queries.history(b.id, 'countdown');
+        await r.backup.deleteAll();
+        await r.settings.set('gate_failures', { misses: 1, lockouts: 2 });
+        await r.settings.set('restore_in_progress', true);
+        await r.settings.set('last_profile_id', 777);
+        await r.backup.replaceAll(before);
+        expect(await r.backup.readAll()).toEqual(before);
+        expect(await r.queries.history(b.id, 'countdown')).toEqual(history);
+        expect(await r.settings.get('gate_failures')).toEqual({ misses: 1, lockouts: 2 });
+        expect(await r.settings.get('restore_in_progress')).toBe(true);
+      });
+
+      it('replaceAll replaces existing data and drops whitelisted settings the rows lack', async () => {
+        const { b } = await seed();
+        const snapshot = await r.backup.readAll();
+        const onlyBen = {
+          profiles: snapshot.profiles.filter((p) => p.id === b.id),
+          gameCards: snapshot.gameCards,
+          games: snapshot.games.filter((g) => g.profileId === b.id),
+          attempts: snapshot.attempts.filter((x) => x.profileId === b.id),
+          settings: {},
+        };
+        await r.backup.replaceAll(onlyBen);
+        expect(await r.backup.readAll()).toEqual(onlyBen);
+        expect(await r.settings.get('onboarding_done')).toBeNull();
+      });
+
+      it('replaceAll rejects a missing parent or a duplicate nickname with DB_INTEGRITY and changes nothing', async () => {
+        await seed();
+        const before = await r.backup.readAll();
+        await expectAppError(
+          r.backup.replaceAll({ ...before, attempts: [...before.attempts, { ...before.attempts[0], id: 99, seq: 50, gameId: 4242 }] }),
+          'DB_INTEGRITY',
+        );
+        expect(await r.backup.readAll()).toEqual(before);
+        await expectAppError(
+          r.backup.replaceAll({ ...before, profiles: [...before.profiles, { ...before.profiles[0], id: 50, nickname: 'BEN' }] }),
+          'DB_INTEGRITY',
+        );
+        expect(await r.backup.readAll()).toEqual(before);
+      });
+
+      it('resetProfile deletes one child\'s games and attempts and keeps the profile and cards', async () => {
+        const { b, a, card } = await seed();
+        const cardBefore = await r.cards.get(card.id);
+        await r.backup.resetProfile(b.id);
+        expect(await r.backup.counts(b.id)).toEqual({ profiles: 1, games: 0, attempts: 0 });
+        expect(await r.backup.counts(a.id)).toEqual({ profiles: 1, games: 1, attempts: 1 });
+        expect(await r.cards.get(card.id)).toEqual(cardBefore);
+        expect(await r.queries.history(b.id, 'countdown')).toEqual([]);
+        await r.backup.resetProfile(9999);
+        expect(await r.backup.counts()).toEqual({ profiles: 2, games: 1, attempts: 1 });
+      });
+
+      it('deleteAll empties every table, settings included', async () => {
+        await seed();
+        await r.settings.set('gate_locked_until', 1_796_000_000_000);
+        await r.settings.set('restore_in_progress', true);
+        await r.backup.deleteAll();
+        expect(await r.backup.readAll()).toEqual({ profiles: [], gameCards: [], games: [], attempts: [], settings: {} });
+        expect(await r.settings.get('gate_locked_until')).toBeNull();
+        expect(await r.settings.get('restore_in_progress')).toBeNull();
+        expect(await r.profiles.list()).toEqual([]);
+      });
+
+      it('checkpoint runs after earlier writes and resolves true when nothing holds the WAL', async () => {
+        const p = await newProfile();
+        const g = await newGame(p.id);
+        const write = r.attempts.insert(g.id, p.id, attemptRecord(1));
+        await expect(r.backup.checkpoint()).resolves.toBe(true);
+        expect(await r.attempts.listForGame(g.id)).toHaveLength(1);
+        await write;
+      });
+    });
+
     // ----------------------------------------------------------------------------- queries
 
     describe('queries (§7.3, §4.8)', () => {

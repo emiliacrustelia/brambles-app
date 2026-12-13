@@ -8,6 +8,7 @@ const mockFs = new Map<string, string>();
 const mockDirs = new Set<string>();
 let mockFailWrite = false;
 let mockFailDelete = false;
+let mockFailCopy = false;
 
 jest.mock('expo-sharing', () => ({
   isAvailableAsync: jest.fn(async () => true),
@@ -33,6 +34,10 @@ jest.mock('expo-file-system', () => {
     delete() {
       if (mockFailDelete) throw new Error('busy');
       mockFs.delete(this.uri);
+    }
+    async copy(to: { uri: string }) {
+      mockFs.set(to.uri, mockFailCopy ? 'partial' : (mockFs.get(this.uri) ?? ''));
+      if (mockFailCopy) throw new Error('disk full at /private/path');
     }
   }
   class Directory {
@@ -61,6 +66,7 @@ beforeEach(() => {
   mockDirs.clear();
   mockFailWrite = false;
   mockFailDelete = false;
+  mockFailCopy = false;
 });
 
 describe('shareAdapter', () => {
@@ -76,6 +82,28 @@ describe('shareAdapter', () => {
       await expect(shareAdapter.writeExportFile(name, 'x')).rejects.toMatchObject({ code: 'EXPORT_WRITE_FAILED' });
     }
     expect(mockFs.size).toBe(0);
+  });
+
+  it('copyExportFile copies into the cache exports folder and leaves the source alone (C8 v5)', async () => {
+    mockFs.set('file:///documents/SQLite/mathfacts.db', 'DB');
+    const uri = await shareAdapter.copyExportFile('file:///documents/SQLite/mathfacts.db', 'mathfacts-database-2026-12-12.db');
+    expect(uri).toBe('file:///cache/exports/mathfacts-database-2026-12-12.db');
+    expect(mockFs.get(uri)).toBe('DB');
+    expect(mockFs.get('file:///documents/SQLite/mathfacts.db')).toBe('DB');
+  });
+
+  it('copyExportFile rejects with EXPORT_WRITE_FAILED only: odd name, missing source, failed copy (partial deleted)', async () => {
+    mockFs.set('file:///documents/SQLite/mathfacts.db', 'DB');
+    await expect(shareAdapter.copyExportFile('file:///documents/SQLite/mathfacts.db', '../x.db')).rejects.toMatchObject({
+      code: 'EXPORT_WRITE_FAILED',
+    });
+    await expect(shareAdapter.copyExportFile('file:///documents/SQLite/missing.db', 'a.db')).rejects.toMatchObject({
+      code: 'EXPORT_WRITE_FAILED',
+    });
+    mockFailCopy = true;
+    const e = await shareAdapter.copyExportFile('file:///documents/SQLite/mathfacts.db', 'a.db').catch((x: unknown) => x);
+    expect(e).toMatchObject({ code: 'EXPORT_WRITE_FAILED', message: 'EXPORT_WRITE_FAILED' });
+    expect([...mockFs.keys()]).toEqual(['file:///documents/SQLite/mathfacts.db']);
   });
 
   it('deleteExportFile is idempotent', async () => {

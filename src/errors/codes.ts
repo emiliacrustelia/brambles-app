@@ -17,6 +17,14 @@ export type ErrorClass = 'io' | 'permission' | 'js' | 'render' | 'native' | 'dev
  *   `REASON_CRASH`, a JVM crash, kept apart from `NATIVE_CRASH`); `IOS_CPU_EXCEPTION` and
  *   `IOS_LAUNCH_DIAGNOSTIC` (MetricKit CPU exceptions and launch diagnostics);
  *   `EXPO_UPDATES_IN_PROD` (the dev-in-production check "`expo-updates` is present").
+ * - C9 v3 (Increment 4, §6.7, §7.5, A39, A41, A44), all I/O: `RESTORE_INTERRUPTED` (the
+ *   `restore_in_progress` marker was found set at launch, so the app starts in safe mode; the
+ *   code safe mode shows); `UNDO_WRITE_FAILED` (the undo snapshot before Delete all, Restore,
+ *   Delete profile or Reset could not be written, so that action does not run);
+ *   `UNDO_READ_FAILED` (an undo snapshot could not be listed or read); `UNDO_DELETE_FAILED` (an
+ *   expired or replaced undo snapshot could not be deleted; a warning, the adapter never throws
+ *   it); `DB_CHECKPOINT_FAILED` (`PRAGMA wal_checkpoint(TRUNCATE)` failed, on going to the
+ *   background or before the raw-database export).
  */
 export const ERROR_CODES = {
   // I/O
@@ -32,6 +40,11 @@ export const ERROR_CODES = {
   ASSET_LOAD_FAILED: 'io',
   IOS_DISK_WRITE_EXCEPTION: 'io',
   RESTORE_READ_FAILED: 'io',
+  RESTORE_INTERRUPTED: 'io',
+  UNDO_WRITE_FAILED: 'io',
+  UNDO_READ_FAILED: 'io',
+  UNDO_DELETE_FAILED: 'io',
+  DB_CHECKPOINT_FAILED: 'io',
   // Permission
   PERM_URI_REVOKED: 'permission',
   PERM_UNEXPECTED_REQUEST: 'permission',
