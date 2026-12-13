@@ -210,8 +210,8 @@ describe('verify-release: reviewer fixes (profile, entitlements, bundle SDKs, de
     failsWith(runAndroid({ files: { dex: 'expo.modules.devlauncher.DevLauncherModule' } }), /dev-client/);
   });
   it('fails near-miss names that extend the allowed iOS interface names', () => {
-    for (const name of ['EXUpdatesStateChangeEventImpl', 'ExpoUpdatesManifestLoader', 'EXDevMenuInterfaceImpl', 'EXUpdatesExternalInterfaceImpl', 'DevMenuManagerProtocolImpl']) {
-      assert.ok(runIos({ files: { bin: name } }).problems.length > 0, name);
+    for (const name of ['EXUpdatesStateChangeEventImpl', 'ExpoUpdatesManifestLoader', 'EXDevMenuInterfaceImpl', 'EXUpdatesExternalInterfaceImpl', 'DevMenuManagerProtocolImpl', 'EXUpdatesInterfaceC', 'ExpoUpdatesManifestDB', 'EXDevMenuInterfaceUI', 'DevMenuManagerProtocolVM']) {
+      failsWith(runIos({ files: { bin: name } }), /expo-updates|dev-client/);
     }
   });
   it('passes Swift-mangled suffixes of the allowed interface names', () => {

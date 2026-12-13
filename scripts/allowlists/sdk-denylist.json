@@ -1,5 +1,5 @@
 {
-  "$comment": "Byte patterns that must not appear in a release artifact (PLAN §13.8 SDK scan, A44, S2, A17, A46). Dex stores class names with slashes; Info.plist and Mach-O use class and framework names. Patterns are regular expressions matched against the file as latin1 text. Android release builds contain the empty DevLauncherPackage and DevMenuPackage classes (disableInRelease source sets) and the name expo.modules.updates.UpdatesPackage (expo-modules-core ModulePriorities): these exact names are allowed, nothing else. iOS: push capability is decided by the aps-environment entitlement (check-permissions), so UIKit and UserNotifications selector names forwarded by React and Expo are not patterns. The always-linked interface pods (EXUpdatesInterface, EXDevMenuInterface, expo-manifests ExpoUpdatesManifest) are allowed by exact name only, followed at most by a Swift mangling suffix such as C, CMa, CfD or MXM (so ExpoUpdatesManifestLoader and EXDevMenuInterfaceImpl still fail); implementation classes, frameworks and bundles fail. React Native core contains HMRClient and localhost:8081 in release bundles, so those are not patterns. Never add WKWebView or android/webkit/WebView: @expo/dom-webview is allowlisted. Add a pattern here, never remove one to make a build pass; a false positive needs a documented, human-accepted exception in docs/RELEASE-VERIFICATION.md.",
+  "$comment": "Byte patterns that must not appear in a release artifact (PLAN §13.8 SDK scan, A44, S2, A17, A46). Dex stores class names with slashes; Info.plist and Mach-O use class and framework names. Patterns are regular expressions matched against the file as latin1 text. Android release builds contain the empty DevLauncherPackage and DevMenuPackage classes (disableInRelease source sets) and the name expo.modules.updates.UpdatesPackage (expo-modules-core ModulePriorities): these exact names are allowed, nothing else. iOS: push capability is decided by the aps-environment entitlement (check-permissions), so UIKit and UserNotifications selector names forwarded by React and Expo are not patterns. The always-linked interface pods (EXUpdatesInterface, EXDevMenuInterface, expo-manifests ExpoUpdatesManifest) are allowed by exact name only, followed only by the closed Swift mangling suffixes seen in real builds (ExpoUpdatesManifest with C, CfD, CN, CMn, CMf, CMa or CMF; EXUpdatesInterface with MXM), so ExpoUpdatesManifestLoader, EXUpdatesInterfaceC and EXDevMenuInterfaceImpl fail; implementation classes, frameworks and bundles fail. React Native core contains HMRClient and localhost:8081 in release bundles, so those are not patterns. Never add WKWebView or android/webkit/WebView: @expo/dom-webview is allowlisted. Add a pattern here, never remove one to make a build pass; a false positive needs a documented, human-accepted exception in docs/RELEASE-VERIFICATION.md.",
   "sdks": {
     "firebase": [
       "com/google/firebase/",
@@ -209,8 +209,8 @@
       "expo\\.modules\\.updates\\.(?!(ENABLED|UpdatesPackage)\\b)"
     ],
     "ios": [
-      "EXUpdates(?!(Interface|ExternalInterfaceDelegate|DevLauncherInterface|StateChangeListener|StateChangeSubscription)(?:[A-Z]{1,3}[a-z]?[A-Z]?)?(?![A-Za-z]))",
-      "ExpoUpdates(?!(Interface|Manifest)(?:[A-Z]{1,3}[a-z]?[A-Z]?)?(?![A-Za-z]))",
+      "EXUpdates(?!(?:Interface(?:MXM)?|ExternalInterfaceDelegate|DevLauncherInterface|StateChangeListener|StateChangeSubscription)(?![A-Za-z]))",
+      "ExpoUpdates(?!(?:Interface|Manifest(?:C(?:fD|N|Mn|Mf|Ma|MF)?)?)(?![A-Za-z]))",
       "EXUpdatesAppController",
       "EXUpdatesDatabase",
       "EXUpdatesAppLauncher",
@@ -232,10 +232,10 @@
     ],
     "ios": [
       "EXDevLauncher",
-      "EXDevMenu(?!(Interface|_handleKeyCommand)(?:[A-Z]{1,3}[a-z]?[A-Z]?)?(?![A-Za-z]))",
+      "EXDevMenu(?!(?:Interface|_handleKeyCommand)(?![A-Za-z]))",
       "expo_dev_launcher",
-      "expo_dev_menu(?!_interface(?:[A-Z]{1,3}[a-z]?[A-Z]?)?(?![A-Za-z]))",
-      "DevMenuManager(?!Protocol(?:[A-Z]{1,3}[a-z]?[A-Z]?)?(?![A-Za-z]))",
+      "expo_dev_menu(?!_interface(?![A-Za-z]))",
+      "DevMenuManager(?!Protocol(?![A-Za-z]))",
       "DevMenuViewController",
       "EXDevLauncherController"
     ],
