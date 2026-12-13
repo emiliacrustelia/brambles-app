@@ -15,14 +15,6 @@
 // Carlo pass" applies, so these cases are registered with `it.failing` on the fixed seed: they
 // document the measured gap and turn red the day they start to pass, so the list gets updated.
 // On nightly random seeds they are skipped (the table in the log still shows them).
-//
-// RULES_VERSION 2 (paused introduction and the real-introduction coverage floor, developer
-// decision 2026-12-13) changes every adaptive trajectory, and on the fixed seed patchy on Strong
-// lands at a lowest known share of 0.18 in one game (criterion 3). Over 40 other base seeds the
-// mean lowest known share is unchanged (patchy Strong 0.237 before, 0.239 after; Gentle 0.234,
-// 0.232) and games below 20% are 4/40 and 6/40 against 3/40 and 1/40 before: the minimum over
-// 60 games is noisy, as the nightly job already showed for criterion 3. Registered here rather
-// than by moving the seed.
 import { randomInt } from 'node:crypto';
 
 import { DAYS, EXTENDED_DAYS, rowOf, table, type Row } from '../../../test/engine/learnerCriteria';
@@ -56,7 +48,6 @@ const KNOWN_SHORTFALLS = new Set([
   'c1/patchy/gentle',
   'c1/patchy/strong',
   'c6/beginner',
-  'c3/patchy/strong',
 ]);
 const check = (id: string) => (KNOWN_SHORTFALLS.has(id) ? (NIGHTLY ? it.skip : it.failing) : it);
 
@@ -103,7 +94,7 @@ describe(`adaptive practice Monte Carlo, base seed ${SEED}${NIGHTLY ? ' (nightly
   describe('3. known facts still appear', () => {
     for (const p of PROFILES) {
       for (const f of ADAPTIVE) {
-        check(`c3/${p}/${f}`)(`${p} on ${f}: known facts take ≥ 20% of picks once 30 exist; none waits more than 40 days`, () => {
+        it(`${p} on ${f}: known facts take ≥ 20% of picks once 30 exist; none waits more than 40 days`, () => {
           const r = row(p, f);
           if (r.minKnownShare !== null) expect(r.minKnownShare).toBeGreaterThanOrEqual(0.2);
           expect(r.staleKnown).toBe(0);

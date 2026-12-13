@@ -81,6 +81,13 @@ export const ADAPTIVE_PARAMS = Object.freeze({
   rollingWindow: 10,
   /** Known never takes less than this share. */
   knownMinShare: 0.2,
+  /**
+   * Known floor over forced picks (§4.3 "Bucket shares"; proposed with RULES_VERSION 2, needs the
+   * developer's decision): while fewer than knownMinShare of the last this many problems were
+   * known facts and a known fact passes every constraint, the new bucket is not drawn, so a run
+   * of introductions and their forced rehearsals cannot push known facts under the floor.
+   */
+  knownFloorWindow: 10,
   /** Weights within a bucket (§4.3). */
   weightBase: 0.5,
   weightDaysCap: 2,

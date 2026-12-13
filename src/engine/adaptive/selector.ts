@@ -7,7 +7,9 @@
 // weight, under the constraints (repeat window, twins and inverses, hard cap and momentum),
 // relaxed in order when nothing is left. While new facts are paused and nothing passes every
 // constraint, a rate-limited paused introduction comes before any relaxing (developer decision
-// 2026-12-13, RULES_VERSION 2). Draws use the 'child' stream only.
+// 2026-12-13, RULES_VERSION 2). The new bucket also waits while known facts fell under their
+// floor over the last 10 problems, forced slots included (RULES_VERSION 2). Draws use the
+// 'child' stream only.
 import { AppError } from '@/errors/codes';
 
 import { OPS_ORDER, factId, makeFact, poolFor } from '../facts';
@@ -72,6 +74,8 @@ export interface RecentPick {
   readonly hard: boolean;
   /** A paused introduction (§4.4 "Live band", developer decision 2026-12-13). */
   readonly intro: boolean;
+  /** The fact was in bucket "known" when picked (known floor over forced picks, §4.3). */
+  readonly known: boolean;
 }
 
 /** What `void` restores: the selector as it was before the voided pick (§4.3 "Pause"). */
@@ -127,8 +131,8 @@ export interface AdaptiveState {
 
 const level = (s: Pick<AdaptiveState, 'focus'>): LevelParams => P.levels[s.focus];
 
-/** Picks kept in `recent`: enough for the repeat window and the paused-introduction window. */
-const RECENT_KEEP = Math.max(P.repeatWindow, P.pausedIntroWindow);
+/** Picks kept in `recent`: enough for the repeat, paused-introduction and known-floor windows. */
+const RECENT_KEEP = Math.max(P.repeatWindow, P.pausedIntroWindow, P.knownFloorWindow);
 
 // ------------------------------------------------------------------------------- derived helpers
 
@@ -306,6 +310,17 @@ function frontierPick(s: AdaptiveState, pi: PoolInfo, ok: Ok, rng: RngState): { 
   return null;
 }
 
+/**
+ * Known floor over forced picks (§4.3): fewer than `knownMinShare` of the last
+ * `knownFloorWindow` problems were known facts (forced slots included). Needs a full window.
+ */
+function knownBelowFloor(s: AdaptiveState): boolean {
+  if (s.recent.length < P.knownFloorWindow) return false;
+  let known = 0;
+  for (let k = s.recent.length - P.knownFloorWindow; k < s.recent.length; k++) if (s.recent[k].known) known++;
+  return known < P.knownMinShare * P.knownFloorWindow;
+}
+
 /** No paused introduction among the last `pausedIntroWindow − 1` problems (§4.4). */
 function introAllowed(s: AdaptiveState): boolean {
   for (let k = Math.max(0, s.recent.length - (P.pausedIntroWindow - 1)); k < s.recent.length; k++) if (s.recent[k].intro) return false;
@@ -357,6 +372,9 @@ function bucketPick(s: AdaptiveState, pi: PoolInfo, ok: Ok, rng: RngState): { i:
       totals[k] += w;
     }
     const nonEmpty = { struggling: totals[0] > 0, learning: totals[1] > 0, known: totals[2] > 0, new: totals[3] > 0 };
+    // Known floor over forced picks: with known facts under the floor lately and one available,
+    // the new bucket waits (its share goes to the others in proportion).
+    if (relax === 0 && nonEmpty.known && nonEmpty.new && knownBelowFloor(s)) nonEmpty.new = false;
     if (!BUCKETS.some((b) => nonEmpty[b])) {
       if (relax === 0 && s.newPaused && introAllowed(s)) {
         const f = frontierPick(s, pi, ok, rng);
@@ -502,7 +520,7 @@ export const adaptiveSelector: Selector<AdaptiveState> = {
 
     const st = s.stats[i];
     const fact = pi.pool[i];
-    const recent = [...s.recent, { i, family: pi.facts[i].family, hard: isHard(st), intro }].slice(-RECENT_KEEP);
+    const recent = [...s.recent, { i, family: pi.facts[i].family, hard: isHard(st), intro, known: st.bucket === 'known' }].slice(-RECENT_KEEP);
     const undo: PickUndo = {
       fact,
       warmupLeft: s.warmupLeft,

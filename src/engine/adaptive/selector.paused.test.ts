@@ -161,11 +161,11 @@ describe('paused introduction (§4.4, developer decision 2026-12-13)', () => {
     expect(free.pick.reason).toBe('new');
     expect(free.state.recent[0].intro).toBe(true);
     // a paused introduction 4 problems ago still blocks; 5 ago no longer does
-    const blocked = { ...base, recent: [{ ...free.state.recent[0] }, ...[1, 2, 3].map((k) => ({ i: 100 + k, family: -k, hard: false, intro: false }))] };
+    const blocked = { ...base, recent: [{ ...free.state.recent[0] }, ...[1, 2, 3].map((k) => ({ i: 100 + k, family: -k, hard: false, intro: false, known: false }))] };
     const b = sel.pick(blocked, { seq: 8, afterCountdown: false }, seedStream(3, 'child'));
     expect(b.pick.reason).toBe('new');
     expect(b.state.recent[b.state.recent.length - 1].intro).toBe(false);
-    const open = { ...blocked, recent: [...blocked.recent, { i: 104, family: -4, hard: false, intro: false }] };
+    const open = { ...blocked, recent: [...blocked.recent, { i: 104, family: -4, hard: false, intro: false, known: false }] };
     const o = sel.pick(open, { seq: 9, afterCountdown: false }, seedStream(3, 'child'));
     expect(o.state.recent[o.state.recent.length - 1].intro).toBe(true);
   });
