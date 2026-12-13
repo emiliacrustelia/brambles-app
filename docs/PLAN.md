@@ -155,7 +155,7 @@ The build rests on four ideas:
 The config key is a canonical string built from every setting that changes difficulty, plus a rules version, so a later scoring change never compares old and new games.
 
 ```ts
-export const RULES_VERSION = 1;
+export const RULES_VERSION = 2; // 2: adaptive selector change, §4.3, §4.4, §4.7 (developer decision 2026-12-13)
 const OPS_ORDER: Op[] = ['add', 'sub', 'mul', 'div'];
 
 export function configKey(c: GameConfig): string {
@@ -404,15 +404,16 @@ function record(g: Sel, f: FactId, a: AttemptTiming): void {
 | New-fact rehearsal | 6 and 13 problems after its first showing |
 | Controller m | 0.25–2; × 0.8 below the band, × 1.25 above, 10% drift back inside |
 | Review interval by map level 1–5 | 1, 2, 4, 8, 16 days |
-| Coverage floor | 2 new facts per game of 15+ problems while unseen facts remain |
+| Coverage floor | 2 new facts per game of 15+ problems while unseen facts remain; only real introductions count, not unseen facts shown as warm-up or confidence picks (developer decision 2026-12-13) |
+| Paused introduction | While new facts are paused and no fact passes every constraint: 1 frontier fact of the chosen operation with the fewest picks so far, at most 1 in any 5 problems (developer decision 2026-12-13) |
 
 ### 4.4 Anti-frustration guardrails
 
 - **Warm-up.** The first 3 problems of a game are the easiest known facts, and one more follows each resume. A new profile gets tier-1 facts.
 - **Retry.** A missed fact returns 6 problems later, after the child has seen "Answer: n". A fact gets at most 2 retries per game; a third miss waits for a later game.
 - **Confidence run.** After 2 misses in a row, the next 3 problems are the easiest available facts. Retries and new facts wait until the run ends.
-- **Hard cap.** At most 2 hard problems (p̂ < 0.7) in any 5 in a row on Gentle, 3 on Strong. Retries count.
-- **Live band.** The controller eases off from the first problem after rolling success drops below the band, and new facts pause until it recovers.
+- **Hard cap.** At most 2 hard problems (p̂ < 0.7) in any 5 in a row on Gentle, 3 on Strong. Retries count. When new facts are paused and nothing else passes the cap, a paused introduction comes before the cap relaxes (Live band; developer decision 2026-12-13).
+- **Live band.** The controller eases off from the first problem after rolling success drops below the band, and new facts pause until it recovers. While they are paused and no fact passes every constraint (repeat window, twins, hard cap, momentum), the selector shows one frontier fact of the chosen operation with the fewest picks so far instead of relaxing the hard cap, at most once in any 5 problems; the repeat window and twins still apply to it, and when the limit blocks it the constraints relax as before (developer decision 2026-12-13).
 - **Momentum in Sprint and Versus.** Never two hard problems in a row. The pick runs when feedback starts and takes under 2 ms, so it adds no wait.
 - **Difficulty only where it exists.** The band caps difficulty; it is not a quota of misses. When no hard facts are left, success may sit above the band.
 
@@ -451,7 +452,7 @@ A − or ÷ fact takes its family's tier plus one, capped at 5: (a + b) − b fo
 
 - **First games.** Three tier-1 warm-up facts come first, then frontier facts, each rehearsed twice in the same game. A new fact therefore reaches 3 attempts, and a map colour, after one game.
 - **Pace of introduction.** The band sets it. A child who answers new facts right sees m rise, and new facts reach up to about 45% of picks while little else is due, so a fluent child covers the pool nearly as fast as with the bag. A child who misses them gets them slowly.
-- **Coverage floor.** While unseen facts remain, a game that reaches problem 15 with fewer than 2 new facts introduces them in its next free slots. No fact waits forever.
+- **Coverage floor.** While unseen facts remain, a game that reaches problem 15 with fewer than 2 new facts introduces them in its next free slots, from the chosen operation with the fewest picks so far. Only real introductions count: an unseen fact shown as a warm-up or confidence pick does not (developer decision 2026-12-13). No fact waits forever.
 
 ### 4.8 Data model and engine
 
