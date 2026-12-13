@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { checkAndroid, checkIos, DEV_LAUNCHER_STRIP_PHASE, xmltreeToXml } from './check-permissions.mjs';
+import { checkAndroid, checkIos, DEV_LAUNCHER_STRIP_PHASE, xmltreeToXml, checkAndroidBackup, checkBackupRulesXml } from './check-permissions.mjs';
 
 const F = join(import.meta.dirname, '__fixtures__', 'permissions');
 const read = (f) => readFileSync(join(F, f), 'utf8');
@@ -185,5 +185,60 @@ describe('check-permissions: exported components guarded by DUMP', () => {
       const problems = checkAndroid({ manifest: xml, profile: 'preview', merged: true });
       assert.ok(problems.some((p) => p.includes('x.Receiver')), problems.join('\n'));
     }
+  });
+});
+
+describe('check-permissions: Android backup rules (A44)', () => {
+  const rules = { 'data_extraction_rules.xml': read('data_extraction_rules.xml'), 'backup_rules.xml': read('backup_rules.xml') };
+  const appWith = (attrsText) => `<manifest>\n<application${attrsText}>\n</application>\n</manifest>`;
+  const backupAttrs = ' android:allowBackup="true" android:dataExtractionRules="@xml/data_extraction_rules" android:fullBackupContent="@xml/backup_rules"';
+
+  it('passes the real production prebuild and its two rule files', () => {
+    assert.deepEqual(checkAndroidBackup({ manifest, rules }), []);
+  });
+
+  it('passes a merged APK manifest whose rule references are resource ids', () => {
+    const apk = appWith(' android:allowBackup="true" android:dataExtractionRules="@0x7f150001" android:fullBackupContent="@0x7f150000"');
+    assert.deepEqual(checkAndroidBackup({ manifest: apk }), []);
+  });
+
+  it('fails when allowBackup is false or missing, or a rule reference is missing', () => {
+    for (const [label, a, needle] of [
+      ['allowBackup false', backupAttrs.replace('"true"', '"false"'), 'allowBackup'],
+      ['allowBackup missing', backupAttrs.replace(' android:allowBackup="true"', ''), 'allowBackup'],
+      ['dataExtractionRules missing', backupAttrs.replace(' android:dataExtractionRules="@xml/data_extraction_rules"', ''), 'dataExtractionRules'],
+      ['fullBackupContent missing', backupAttrs.replace(' android:fullBackupContent="@xml/backup_rules"', ''), 'fullBackupContent'],
+    ]) {
+      const problems = checkAndroidBackup({ manifest: appWith(a) });
+      assert.ok(problems.some((p) => p.includes(needle)), `${label}: ${problems.join('\n')}`);
+    }
+  });
+
+  it('fails when a rule file is missing next to the manifest', () => {
+    const problems = checkAndroidBackup({ manifest: appWith(backupAttrs), rules: { ...rules, 'backup_rules.xml': undefined } });
+    assert.ok(problems.some((p) => p.includes('backup_rules.xml not found')), problems.join('\n'));
+  });
+
+  it('fails rules that would back up more than the SQLite folder, or without encryption', () => {
+    const dx = rules['data_extraction_rules.xml'];
+    const full = rules['backup_rules.xml'];
+    for (const [label, file, xml, needle] of [
+      ['no cloud-backup section', 'data_extraction_rules.xml', dx.replace(/<cloud-backup[\s\S]*?<\/cloud-backup>/, ''), '<cloud-backup> is missing'],
+      ['no device-transfer section', 'data_extraction_rules.xml', dx.replace(/<device-transfer[\s\S]*?<\/device-transfer>/, ''), '<device-transfer> is missing'],
+      ['empty cloud-backup', 'data_extraction_rules.xml', dx.replace(/(<cloud-backup[^>]*>)[\s\S]*?(<\/cloud-backup>)/, '$1$2'), 'has no <include>'],
+      ['whole files domain', 'data_extraction_rules.xml', dx.replace('path="SQLite/" requireFlags', 'path="." requireFlags'), 'only file:SQLite/'],
+      ['database domain', 'backup_rules.xml', full.replace('domain="file"', 'domain="database"'), 'only file:SQLite/'],
+      ['cloud without encryption', 'data_extraction_rules.xml', dx.replace(' requireFlags="clientSideEncryption"', ''), 'clientSideEncryption'],
+      ['pre-12 without encryption', 'backup_rules.xml', full.replace(' requireFlags="clientSideEncryption"', ''), 'clientSideEncryption'],
+      ['extra cache include', 'backup_rules.xml', full.replace('</full-backup-content>', '  <include domain="file" path="diagnostics/" requireFlags="clientSideEncryption" />\n</full-backup-content>'), 'diagnostics/'],
+    ]) {
+      const problems = checkBackupRulesXml(file, xml);
+      assert.ok(problems.some((p) => p.includes(needle)), `${label}: ${problems.join('\n')}`);
+    }
+  });
+
+  it('allows excludes, which only narrow the backup', () => {
+    const full = rules['backup_rules.xml'].replace('</full-backup-content>', '  <exclude domain="file" path="SQLite/tmp/" />\n</full-backup-content>');
+    assert.deepEqual(checkBackupRulesXml('backup_rules.xml', full), []);
   });
 });
