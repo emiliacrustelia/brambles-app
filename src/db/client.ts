@@ -3,7 +3,7 @@
 // screen (§8.2 Startup); nothing from the database or the driver's message is kept or logged.
 import { drizzle } from 'drizzle-orm/expo-sqlite';
 import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
-import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
+import { deleteDatabaseAsync, openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 import type { WallClock } from '@/engine/ports';
 import { AppError, type ErrorCode } from '@/errors/codes';
 import { log } from '@/platform/log';
@@ -16,9 +16,58 @@ export const DATABASE_NAME = 'mathfacts.db';
 /** Window functions (Q6, Q8, Q9) need SQLite 3.25 (§6.7). */
 export const MIN_SQLITE = { major: 3, minor: 25 } as const;
 
+/**
+ * What safe mode needs when there may be no repositories (PLAN §6.7, A41, A43): the WAL checkpoint
+ * and the file's URI for the raw-database recovery export, and a way to delete the database file.
+ * `fileUri` is null when the file could not be opened at all.
+ */
+export interface RawDatabase {
+  /** `PRAGMA wal_checkpoint(TRUNCATE)`; true when the WAL was fully written back. Rejects with DB_CHECKPOINT_FAILED. */
+  checkpoint(): Promise<boolean>;
+  readonly fileUri: string | null;
+  /** Closes the connection and deletes the database file (and its WAL); the next open starts empty. */
+  deleteFile(): Promise<void>;
+}
+
 export type OpenResult =
-  | { readonly ok: true; readonly repos: Repos; readonly driver: SqlDriver; readonly db: SQLiteDatabase }
-  | { readonly ok: false; readonly code: Extract<ErrorCode, 'DB_OPEN_FAILED' | 'DB_MIGRATION_FAILED'> };
+  | { readonly ok: true; readonly repos: Repos; readonly driver: SqlDriver; readonly db: SQLiteDatabase; readonly raw: RawDatabase }
+  | {
+      readonly ok: false;
+      readonly code: Extract<ErrorCode, 'DB_OPEN_FAILED' | 'DB_MIGRATION_FAILED'>;
+      /** Always present, so safe mode can export or delete the file even without repositories. */
+      readonly raw: RawDatabase;
+    };
+
+function toFileUri(path: string): string {
+  return path.startsWith('file://') ? path : `file://${path}`;
+}
+
+export function rawDatabase(db: SQLiteDatabase | null, driver: SqlDriver | null): RawDatabase {
+  return {
+    fileUri: db && typeof db.databasePath === 'string' ? toFileUri(db.databasePath) : null,
+    async checkpoint() {
+      if (!driver) throw new AppError('DB_CHECKPOINT_FAILED');
+      try {
+        const rows = await driver.all<{ busy: number }>('PRAGMA wal_checkpoint(TRUNCATE)');
+        return rows.length > 0 && rows[0].busy === 0;
+      } catch {
+        throw new AppError('DB_CHECKPOINT_FAILED');
+      }
+    },
+    async deleteFile() {
+      try {
+        await db?.closeAsync();
+      } catch {
+        // A connection that will not close is deleted from under anyway.
+      }
+      try {
+        await deleteDatabaseAsync(DATABASE_NAME);
+      } catch {
+        throw new AppError('DB_WRITE_FAILED');
+      }
+    },
+  };
+}
 
 const systemWallClock: WallClock = { now: () => Date.now() };
 
@@ -63,8 +112,10 @@ function parseVersion(v: string | undefined): { major: number; minor: number } |
 export async function openAppDatabase(wallClock: WallClock = systemWallClock): Promise<OpenResult> {
   let db: SQLiteDatabase;
   let driver: SqlDriver;
+  let opened: SQLiteDatabase | null = null;
   try {
     db = openDatabaseSync(DATABASE_NAME);
+    opened = db;
     db.execSync('PRAGMA journal_mode = WAL;');
     db.execSync('PRAGMA foreign_keys = ON;');
     driver = expoDriver(db);
@@ -76,13 +127,13 @@ export async function openAppDatabase(wallClock: WallClock = systemWallClock): P
       throw new AppError('DB_OPEN_FAILED');
     }
   } catch {
-    return { ok: false, code: 'DB_OPEN_FAILED' };
+    return { ok: false, code: 'DB_OPEN_FAILED', raw: rawDatabase(opened, null) };
   }
   try {
     await migrate(drizzle(db), bundle as unknown as Parameters<typeof migrate>[1]);
   } catch (e) {
     log('error', toAppError(e));
-    return { ok: false, code: 'DB_MIGRATION_FAILED' };
+    return { ok: false, code: 'DB_MIGRATION_FAILED', raw: rawDatabase(db, driver) };
   }
-  return { ok: true, repos: createRepos(driver, wallClock), driver, db };
+  return { ok: true, repos: createRepos(driver, wallClock), driver, db, raw: rawDatabase(db, driver) };
 }
