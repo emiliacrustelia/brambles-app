@@ -9,9 +9,9 @@ first run.
 `eas build --profile e2e` (needs the developer's approval) builds a release-mode app with
 `EXPO_PUBLIC_E2E=1`: an iOS Simulator `.app` and an Android `.apk`. In that build only:
 
-- `src/platform/clock.ts` and `src/platform/wallClock.ts` run 10 times faster from an anchor taken
-  when the module loads (a 3 minute Sprint lasts 18 s; 65 s in the background pass the 10 minute
-  pause cap).
+- Time is not scaled: the clocks run in real time, as in every other build (C8 v7). A Sprint lasts
+  its real length (3 minutes for a 3 minute Sprint), and the pause-cap flow waits 10 min 10 s in the
+  background to pass the 10 minute cap.
 - Game seeds are fixed (`E2E_SEED`, `src/features/setup/saveAndStart.ts`) and the gate numbers are
   fixed: **4821** for the gate, **482160** for the step-up (`src/features/gate/challenge.ts`).
 
@@ -57,7 +57,7 @@ checks this, the version pin and the checksum behaviour with stub tools. Output 
 | `01-first-run` | gate, create profile, save a Sprint card, play (answers read from the problem label), results, fact map, progress |
 | `02-countdown-unanswered` | 20 timeouts, "20 ran out" |
 | `03-versus-hard` | NPC score moves while the child is idle; loss or tie |
-| `04-background-pause-cap` | home and back pauses; 65 s away passes the pause cap |
+| `04-background-pause-cap` | home and back pauses; 10 min 10 s away passes the pause cap |
 | `05-themes` | all four themes, picker and play screenshots |
 | `06-data` | step-up before export, export JSON, Reset, Undo |
 | `06b-restore` | restore preview and confirm; needs `e2e/fixtures/mathfacts-backup.json` (skipped when absent; run.sh pushes it to Android Downloads) |
