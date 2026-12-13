@@ -49,6 +49,7 @@ v0.2 plus three more themes with a theme picker, optional soft sounds, a screen-
 - The light-look choices in the theme picker are one per line, so "✓ Sunny Squares" fits.
 - The Automatic card says "Right now: …" only while Automatic is chosen.
 - Diagnostics dates are shown in the phone's time.
+- The fact-map legend shows full-size colour samples in Cairn and Lantern Hour (they were 2 pt dots).
 
 ### Known issues
 
@@ -66,6 +67,7 @@ v0.2 plus three more themes with a theme picker, optional soft sounds, a screen-
   - If the saved-games database fails to open at every launch, native crash records wait until a launch succeeds.
 - **Build commit ID:** reports show no git commit, because the repository uses SHA-256 commit IDs that EAS doesn't read. The EAS build ID is there.
 - **Sunny Squares contrast:** one secondary colour pair is 1.67:1; it waits on the designer's sign-off.
+- **Designer review (open):** in Sunny Squares, Squared Paper and Cairn the dots on "skipped" chart bars barely show (the dot and bar colours are almost the same), so skipped and right bars differ mostly by colour; Lantern Hour shows two pause controls (the ring and the button); untried fact-map cells use dashed outlines that look busy in Squared Paper and Sunny Squares. These wait on the designer.
 - **App icon:** still the Expo placeholder.
 - **Google Play closed test:** not started (no Play Console account).
 - **Still open from v0.1 and v0.2:** the phone sign-offs and the Increment 2 device checks.
