@@ -16,6 +16,8 @@ export interface SegmentedProps<T extends string> {
   onChange: (value: T) => void;
   /** Options ignore taps and report the disabled state (e.g. while a choice is being saved). */
   disabled?: boolean;
+  /** 'column' puts one option per line, for labels too long to share a row (theme names). Large text always stacks. */
+  layout?: 'row' | 'column';
 }
 
 const factory = (t: Theme) =>
@@ -38,11 +40,19 @@ const factory = (t: Theme) =>
     },
     // Selected is never colour alone: filled, a check mark and the selected state.
     selected: { backgroundColor: t.colors.accentSoft, borderWidth: t.borderWidths.outline + 1 },
+    label: { flexShrink: 1, textAlign: 'center' },
   });
 
-export function Segmented<T extends string>({ label, options, value, onChange, disabled = false }: SegmentedProps<T>) {
+export function Segmented<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  disabled = false,
+  layout = 'row',
+}: SegmentedProps<T>) {
   const s = useThemedStyles(factory);
-  const stacked = useLargeText();
+  const stacked = useLargeText() || layout === 'column';
   return (
     <View style={[s.row, stacked && s.stacked]} accessibilityRole="radiogroup" accessibilityLabel={label}>
       {options.map((o) => {
@@ -58,7 +68,7 @@ export function Segmented<T extends string>({ label, options, value, onChange, d
             style={[s.seg, stacked && { flex: 0 }, on && s.selected]}
           >
             {on ? <Text variant="strong">✓</Text> : null}
-            <Text variant="strong" maxFontSizeMultiplier={2}>
+            <Text variant="strong" maxFontSizeMultiplier={2} style={s.label}>
               {o.label}
             </Text>
           </Pressable>

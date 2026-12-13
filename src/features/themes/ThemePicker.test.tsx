@@ -58,6 +58,13 @@ describe('ThemePicker', () => {
     expect(screen.queryByLabelText('Light look')).toBeNull();
   });
 
+  it('with a fixed theme, the Automatic tile does not say "Right now" (i3-06)', async () => {
+    await picker({ pref: 'cairn' });
+    expect(screen.queryByTestId('theme-active-now')).toBeNull();
+    expect(screen.queryByText(/Right now/)).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Automatic' })).toBeTruthy();
+  });
+
   it('choosing a tile, Automatic or a light look calls the right handler', async () => {
     const { onPick, onPickLight } = await picker({ pref: 'cairn' });
     await fireEvent.press(screen.getByTestId('theme-lanternHour'));
