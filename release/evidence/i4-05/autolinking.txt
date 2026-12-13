@@ -1,0 +1,2 @@
+verify-release OK for autolinking (android, ios).
+exit 0
