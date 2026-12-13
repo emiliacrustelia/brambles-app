@@ -69,8 +69,12 @@ export const shareAdapter: ShareAdapter = {
   },
 
   async deleteExportFile(uri) {
-    // Only ever deletes inside <cache>/exports/; any other URI is ignored.
-    if (!uri.startsWith(`${exportDir().uri.replace(/\/+$/, '')}/`)) return;
+    // Only ever deletes a plain file name directly inside <cache>/exports/; any other URI
+    // (another folder, a sub-path, `..`) is ignored, so it can never reach `<cache>/undo/` (C8 v6).
+    const prefix = `${exportDir().uri.replace(/\/+$/, '')}/`;
+    if (!uri.startsWith(prefix)) return;
+    const name = uri.slice(prefix.length);
+    if (!PLAIN_NAME.test(name) || name.includes('..')) return;
     try {
       const file = new File(uri);
       if (file.exists) file.delete();

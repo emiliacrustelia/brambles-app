@@ -1,7 +1,7 @@
-// Data (PLAN §8.2). Increment 2: the JSON export only. CSV, restore, reset and delete arrive in
-// Increment 4.
+// Data (PLAN §8.2): JSON export (Increment 2); restore, reset, delete all and undo (Increment 4).
 import { router } from 'expo-router';
 import { CsvSection } from '@/features/data/CsvSection';
+import { DataTools } from '@/features/data/DataTools';
 import { ExportSection } from '@/features/data/ExportSection';
 import { en } from '@/i18n/en';
 import { Button } from '@/ui/primitives/Button';
@@ -17,6 +17,7 @@ export default function Data() {
       </Text>
       <ExportSection />
       <CsvSection />
+      <DataTools />
       <Button
         label={en.backup.back}
         variant="quiet"

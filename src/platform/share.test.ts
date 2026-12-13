@@ -138,6 +138,16 @@ describe('shareAdapter', () => {
     expect(mockFs.size).toBe(2);
   });
 
+  it('never reaches <cache>/undo/: a `..` or sub-path under exports/ is ignored, and the sweep skips it', async () => {
+    mockFs.set('file:///cache/undo/undo-1000.json', 'snapshot');
+    mockFs.set('file:///cache/exports/sub/x.json', 'x');
+    await shareAdapter.deleteExportFile('file:///cache/exports/../undo/undo-1000.json');
+    await shareAdapter.deleteExportFile('file:///cache/exports/sub/x.json');
+    await shareAdapter.writeExportFile('a.json', 'x');
+    await shareAdapter.sweepExports();
+    expect(mockFs.has('file:///cache/undo/undo-1000.json')).toBe(true);
+  });
+
   it('logs the C9 v2 codes as warnings when delete or sweep fail, and never throws', async () => {
     const dev = (globalThis as { __DEV__?: boolean }).__DEV__;
     (globalThis as { __DEV__?: boolean }).__DEV__ = true;

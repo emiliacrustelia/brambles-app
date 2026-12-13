@@ -1,10 +1,10 @@
 // openAppDatabase (PLAN §6.7): pragmas, migrations, typed failures, the SQLite version floor and
 // the exclusive-transaction driver. expo-sqlite and Drizzle's migrator are mocked.
 import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
-import { openDatabaseSync } from 'expo-sqlite';
+import { deleteDatabaseAsync, openDatabaseSync } from 'expo-sqlite';
 import { expoDriver, openAppDatabase } from './client';
 
-jest.mock('expo-sqlite', () => ({ openDatabaseSync: jest.fn() }));
+jest.mock('expo-sqlite', () => ({ openDatabaseSync: jest.fn(), deleteDatabaseAsync: jest.fn(async () => undefined) }));
 jest.mock('drizzle-orm/expo-sqlite', () => ({ drizzle: jest.fn(() => ({ fake: 'drizzle' })) }));
 jest.mock('drizzle-orm/expo-sqlite/migrator', () => ({ migrate: jest.fn() }));
 
@@ -55,7 +55,7 @@ describe('openAppDatabase', () => {
       throw new Error(SECRET);
     });
     const res = await openAppDatabase();
-    expect(res).toEqual({ ok: false, code: 'DB_OPEN_FAILED' });
+    expect(res).toMatchObject({ ok: false, code: 'DB_OPEN_FAILED' });
     expect(JSON.stringify(res)).not.toContain(SECRET);
     expect(migrateMock).not.toHaveBeenCalled();
   });
@@ -66,20 +66,20 @@ describe('openAppDatabase', () => {
       throw new Error(SECRET);
     });
     open.mockReturnValue(db);
-    expect(await openAppDatabase()).toEqual({ ok: false, code: 'DB_OPEN_FAILED' });
+    expect(await openAppDatabase()).toMatchObject({ ok: false, code: 'DB_OPEN_FAILED' });
   });
 
   it('returns DB_MIGRATION_FAILED when migrate rejects, without the driver text', async () => {
     open.mockReturnValue(fakeDb());
     migrateMock.mockRejectedValue(new Error(SECRET));
     const res = await openAppDatabase();
-    expect(res).toEqual({ ok: false, code: 'DB_MIGRATION_FAILED' });
+    expect(res).toMatchObject({ ok: false, code: 'DB_MIGRATION_FAILED' });
     expect(JSON.stringify(res)).not.toContain(SECRET);
   });
 
   it.each(['3.24.0', '3.9.2', '2.8.17', 'garbage'])('rejects SQLite %s (below 3.25)', async (v) => {
     open.mockReturnValue(fakeDb(v));
-    expect(await openAppDatabase()).toEqual({ ok: false, code: 'DB_OPEN_FAILED' });
+    expect(await openAppDatabase()).toMatchObject({ ok: false, code: 'DB_OPEN_FAILED' });
     expect(migrateMock).not.toHaveBeenCalled();
   });
 
@@ -110,5 +110,44 @@ describe('expoDriver', () => {
     db.withExclusiveTransactionAsync.mockImplementation(async (task) => task(db.txn));
     const driver = expoDriver(db as never);
     await expect(driver.transaction(async () => Promise.reject(new Error('x')))).rejects.toThrow();
+  });
+});
+
+describe('rawDatabase (safe mode access)', () => {
+  it('a failed migration still hands safe mode the file URI, a checkpoint and a delete', async () => {
+    const db = { ...fakeDb(), databasePath: '/data/SQLite/mathfacts.db', closeAsync: jest.fn(async () => undefined) };
+    const rows = (v: unknown) => jest.fn(async () => v) as unknown as typeof db.getAllAsync;
+    db.getAllAsync = rows([{ busy: 0 }]);
+    open.mockReturnValue(db);
+    migrateMock.mockRejectedValue(new Error(SECRET));
+    const res = await openAppDatabase();
+    expect(res.ok).toBe(false);
+    expect(res.raw.fileUri).toBe('file:///data/SQLite/mathfacts.db');
+    expect(await res.raw.checkpoint()).toBe(true);
+    db.getAllAsync = rows([{ busy: 1 }]);
+    expect(await res.raw.checkpoint()).toBe(false);
+    db.getAllAsync = jest.fn(async () => {
+      throw new Error(SECRET);
+    }) as unknown as typeof db.getAllAsync;
+    await expect(res.raw.checkpoint()).rejects.toMatchObject({ code: 'DB_CHECKPOINT_FAILED', message: 'DB_CHECKPOINT_FAILED' });
+  });
+
+  it('deleteFile closes the connection and deletes the database by name', async () => {
+    const db = { ...fakeDb(), databasePath: '/data/SQLite/mathfacts.db', closeAsync: jest.fn(async () => undefined) };
+    open.mockReturnValue(db);
+    migrateMock.mockRejectedValue(new Error('x'));
+    const res = await openAppDatabase();
+    await res.raw.deleteFile();
+    expect(db.closeAsync).toHaveBeenCalled();
+    expect(deleteDatabaseAsync).toHaveBeenCalledWith('mathfacts.db');
+  });
+
+  it('when opening failed there is no URI and checkpoint rejects with its code', async () => {
+    open.mockImplementation(() => {
+      throw new Error(SECRET);
+    });
+    const res = await openAppDatabase();
+    expect(res.raw.fileUri).toBeNull();
+    await expect(res.raw.checkpoint()).rejects.toMatchObject({ code: 'DB_CHECKPOINT_FAILED' });
   });
 });

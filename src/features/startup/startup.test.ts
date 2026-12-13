@@ -1,8 +1,9 @@
 // Startup order (PLAN §8.2 Startup, §6.7, §6.11): migrate, sweep, fonts, gate cooldown + AppState,
 // last profile. A failure at any database step is safe mode with a typed code.
 import { FakeWallClock } from '../../../test/fakes/clock';
-import { FakeAppState } from '../../../test/fakes/platform';
+import { FakeAppState, FakeUndoFiles } from '../../../test/fakes/platform';
 import { createInMemoryRepos } from '../../../test/fakes/repos';
+import { UNDO_TTL_MS } from '@/db/backup/restoreJson';
 import type { Repos } from '@/db/types';
 import { AppError } from '@/errors/codes';
 import { runStartup, type StartupDeps } from './startup';
@@ -38,6 +39,46 @@ function setup(over: Partial<StartupDeps> = {}) {
   return { calls, repos, tracked, appState, deps, wallClock };
 }
 
+describe('runStartup, interrupted restore (A41)', () => {
+  it('a set restore_in_progress marker starts safe mode with RESTORE_INTERRUPTED before anything else runs', async () => {
+    const { calls, deps, repos } = setup();
+    await repos.settings.set('restore_in_progress', true);
+    calls.length = 0;
+    const r = await runStartup(deps);
+    expect(r).toMatchObject({ ok: false, code: 'RESTORE_INTERRUPTED' });
+    expect(!r.ok && r.recovery.repos).not.toBeNull();
+    expect(calls).not.toContain('sweep');
+    expect(calls).not.toContain('fonts');
+    expect(calls).not.toContain('bindAppState');
+  });
+
+  it('a marker that is false or absent starts normally', async () => {
+    const { deps, repos } = setup();
+    expect((await runStartup(deps)).ok).toBe(true);
+    await repos.settings.set('restore_in_progress', false);
+    expect((await runStartup(deps)).ok).toBe(true);
+  });
+
+  it('an unreadable settings table is safe mode with its code, not a crash', async () => {
+    const { deps, tracked } = setup();
+    const broken: Repos = { ...tracked, settings: { ...tracked.settings, get: async () => { throw new AppError('DB_OPEN_FAILED'); } } };
+    const r = await runStartup({ ...deps, openDatabase: async () => ({ ok: true, repos: broken }) });
+    expect(r).toMatchObject({ ok: false, code: 'DB_OPEN_FAILED' });
+  });
+
+  it('expires an undo snapshot older than 24 h at launch', async () => {
+    const { deps, wallClock } = setup();
+    const undoFiles = new FakeUndoFiles();
+    wallClock.set(3 * UNDO_TTL_MS);
+    await undoFiles.write(wallClock.now() - UNDO_TTL_MS - 1, '{}');
+    await runStartup({ ...deps, undoFiles });
+    expect(undoFiles.files.size).toBe(0);
+    await undoFiles.write(wallClock.now() - 1000, '{}');
+    await runStartup({ ...deps, undoFiles });
+    expect(undoFiles.files.size).toBe(1);
+  });
+});
+
 describe('runStartup', () => {
   it('runs migrate, sweep, fonts, cooldown, AppState binding, then reads last_profile_id', async () => {
     const { calls, deps } = setup();
@@ -45,6 +86,7 @@ describe('runStartup', () => {
     expect(r.ok).toBe(true);
     expect(calls).toEqual([
       'migrate',
+      'get:restore_in_progress',
       'sweep',
       'fonts',
       'get:gate_failures',
@@ -98,7 +140,7 @@ describe('runStartup', () => {
       ...deps,
       openDatabase: async () => (calls.push('migrate'), { ok: false, code: 'DB_MIGRATION_FAILED' }),
     });
-    expect(r).toEqual({ ok: false, code: 'DB_MIGRATION_FAILED' });
+    expect(r).toMatchObject({ ok: false, code: 'DB_MIGRATION_FAILED' });
     expect(calls).toEqual(['migrate']);
   });
 
@@ -112,20 +154,20 @@ describe('runStartup', () => {
         repos: { ...tracked, games: { ...tracked.games, sweepInProgress: () => Promise.reject(new AppError('DB_WRITE_FAILED')) } },
       }),
     });
-    expect(r).toEqual({ ok: false, code: 'DB_WRITE_FAILED' });
+    expect(r).toMatchObject({ ok: false, code: 'DB_WRITE_FAILED' });
     expect(listen).not.toHaveBeenCalled();
   });
 
   it('a non-AppError is reported as DB_OPEN_FAILED, never with its message', async () => {
     const { deps } = setup();
     const r = await runStartup({ ...deps, waitForFonts: () => Promise.reject(new Error('Maya secret')) });
-    expect(r).toEqual({ ok: false, code: 'DB_OPEN_FAILED' });
+    expect(r).toMatchObject({ ok: false, code: 'DB_OPEN_FAILED' });
   });
 
   it('sweeps leftover export files at launch, after the game sweep, and survives a failing sweep (A43)', async () => {
     const { calls, deps } = setup({ sweepExports: async () => (calls.push('sweepExports'), 2) });
     expect((await runStartup(deps)).ok).toBe(true);
-    expect(calls.slice(0, 3)).toEqual(['migrate', 'sweep', 'sweepExports']);
+    expect(calls.filter((c) => c !== 'get:restore_in_progress').slice(0, 3)).toEqual(['migrate', 'sweep', 'sweepExports']);
     const failing = setup({ sweepExports: () => Promise.reject(new Error('x')) });
     expect((await runStartup(failing.deps)).ok).toBe(true);
   });

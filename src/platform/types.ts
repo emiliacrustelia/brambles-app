@@ -73,7 +73,12 @@ export interface ShareAdapter {
    * with `AppError('EXPORT_WRITE_FAILED')` only; the contents are never logged (§6.13).
    */
   writeExportFile(fileName: string, contents: string): Promise<string>;
-  /** C8 v2: deletes one export file after the share sheet closes (A43). Idempotent: a missing file is fine. */
+  /**
+   * C8 v2: deletes one export file after the share sheet closes (A43). Idempotent: a missing file
+   * is fine. C8 v6 (doc only): only a plain file name directly inside `<cache>/exports/` is
+   * deleted; any other URI (another folder, a sub-path, `..`) is ignored, so it never reaches
+   * `<cache>/undo/`.
+   */
   deleteExportFile(uri: string): Promise<void>;
   /** C8 v2: launch sweep (A43): deletes every file left in `<cache>/exports/`; resolves with the count. Never throws. */
   sweepExports(): Promise<number>;
@@ -126,11 +131,16 @@ export interface UndoSnapshotFile {
 }
 
 /**
- * C8 v5: undo snapshots (A39, A41, §7.5): `undo/undo-<createdAt>.json` in the app's private
- * documents directory, outside the SQLite folder, so the A44 backup rules leave it out of OS
- * backups. At most one snapshot exists. Contents are a v1 JSON backup and are never logged; nor
- * are URIs (§6.13). The 24-hour expiry is the caller's rule (it compares `createdAt` with the
- * WallClock and calls `clear`); the adapter keeps no clock.
+ * C8 v5: undo snapshots (A39, A41, §7.5): `undo/undo-<createdAt>.json`, never where OS backups
+ * include it (C8 v6, doc only; the snapshot is a plaintext copy of every child's data):
+ * - iOS: `<cache>/undo/` (Library/Caches: never in iCloud or device backups). iOS may purge it
+ *   under storage pressure, so the snapshot can disappear; `latest` is then null and Undo is not
+ *   offered (the step-up and the 3 s hold still guard every destructive action).
+ * - Android: `<documents>/undo/`, outside the SQLite folder, so the A44 backup rules (which
+ *   include only `files/SQLite/`) leave it out.
+ * No other adapter deletes or writes in this folder. At most one snapshot exists. Contents are a
+ * v1 JSON backup and are never logged; nor are URIs (§6.13). The 24-hour expiry is the caller's
+ * rule (it compares `createdAt` with the WallClock and calls `clear`); the adapter keeps no clock.
  */
 export interface UndoFilesAdapter {
   /**
@@ -142,7 +152,7 @@ export interface UndoFilesAdapter {
   write(createdAt: number, contents: string): Promise<UndoSnapshotFile>;
   /** The newest `undo-<digits>.json`, or null when there is none. Other names are ignored. Never throws (null on failure). */
   latest(): Promise<UndoSnapshotFile | null>;
-  /** Reads a snapshot from `undo/` as UTF-8 text. Rejects with `AppError('UNDO_READ_FAILED')` only, also for a URI outside `undo/`. */
+  /** Reads a snapshot from this platform's `undo/` as UTF-8 text. Rejects with `AppError('UNDO_READ_FAILED')` only, also for a URI outside that folder. */
   read(file: UndoSnapshotFile): Promise<string>;
   /** Deletes every file in `undo/` (expiry, after an undo). Idempotent; never throws (logs `UNDO_DELETE_FAILED`). */
   clear(): Promise<void>;

@@ -1,7 +1,8 @@
-// Edit a child (nickname, colour, shape, vibration, sound). Theme, Reset progress and Delete profile arrive in Increments 3 and 4.
+// Edit a child (nickname, colour, shape, vibration, sound, theme), Reset progress and Delete profile (step-up, hold to confirm).
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '@/ui/primitives/Screen';
 import { useServices } from '@/features/services';
+import { ProfileDanger } from '@/features/profiles/ProfileDanger';
 import { ProfileForm } from '@/features/profiles/ProfileForm';
 import { parseId, useLoad } from '@/features/useLoad';
 export { RouteErrorBoundary as ErrorBoundary } from '@/diagnostics/RouteErrorBoundary';
@@ -33,6 +34,7 @@ export default function EditProfile() {
         }
         onDone={() => router.back()}
       />
+      <ProfileDanger profile={profile} onDeleted={() => router.replace('/parent')} />
     </Screen>
   );
 }
