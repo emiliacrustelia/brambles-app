@@ -357,7 +357,7 @@ The map keeps its raw-median shading (S19); the typing and pace corrections only
 Before each problem the selector fills forced slots first, then draws a bucket by share and a fact within it by weight. It replaces the shuffle bag on Gentle and Strong; per-level shares and bands are in §4.5.
 
 - **Forced slots,** in priority order: warm-up, confidence run, then any due retry or new-fact rehearsal (§4.4). The queue merges a retry and a rehearsal due for the same fact.
-- **Bucket shares.** The struggling and new shares are multiplied by m, the controller's hard-share factor. Learning keeps its share, and known takes the rest, never under 20%. An empty bucket's share goes to the others in proportion.
+- **Bucket shares.** The struggling and new shares are multiplied by m, the controller's hard-share factor. Learning keeps its share, and known takes the rest, never under 20%. An empty bucket's share goes to the others in proportion. Forced slots do not count against the floor, so the new bucket also waits while fewer than 20% of the last 10 problems were known facts and a known fact passes every constraint; otherwise introductions and their two forced rehearsals can crowd known facts out of a game (RULES_VERSION 2, developer decision 2026-12-13).
 - **Game start.** m is set so the mix's expected success, Σ share × mean p̂ of the bucket, equals the target, clamped to 0.25–2.
 - **Live controller.** After each scored problem, s = success over the last 10 scored problems, padded with target-rate results early in a game. Below the band, m ← max(0.25, 0.8m) and new facts pause. Above it, m ← min(2, 1.25m). Inside it, m moves 10% back toward its game-start value.
 - **Weights within a bucket.** Struggling and learning: (0.5 + S) × (1 + min(days since last seen, 2)). Known: 0.2 + min(days since last seen ÷ I, 3), where the review interval I = 2^(level − 1) days for map level 1–5. New: equal weight across the introduction frontier (§4.7). Each earlier showing in this game halves a fact's weight, except in forced slots.
@@ -406,6 +406,7 @@ function record(g: Sel, f: FactId, a: AttemptTiming): void {
 | Review interval by map level 1–5 | 1, 2, 4, 8, 16 days |
 | Coverage floor | 2 new facts per game of 15+ problems while unseen facts remain; only real introductions count, not unseen facts shown as warm-up or confidence picks (developer decision 2026-12-13) |
 | Paused introduction | While new facts are paused and no fact passes every constraint: 1 frontier fact of the chosen operation with the fewest picks so far, at most 1 in any 5 problems (developer decision 2026-12-13) |
+| Known floor over forced picks | New bucket not drawn while known facts were under 20% of the last 10 problems and a known fact passes every constraint (RULES_VERSION 2, developer decision 2026-12-13) |
 
 ### 4.4 Anti-frustration guardrails
 
