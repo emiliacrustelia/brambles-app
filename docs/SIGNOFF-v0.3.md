@@ -2,7 +2,7 @@
 
 For the parent to tick on the phone with the v0.3 preview build installed. Play as the child would. Mark each line `[x]` when it behaves as described, or write what you saw instead. The v0.1 and v0.2 sheets (`docs/SIGNOFF-v0.1.md`, `docs/SIGNOFF-v0.2.md`) are still open: do them in the same session, on this build.
 
-- **Build:** v0.3.0, Android preview (pending)
+- **Build:** v0.3.0, Android preview `4d61785d-0e6b-444e-81cc-8b0381980285` (APK SHA-256 `9a7454f0ad17eaa8…`, full value in `docs/RELEASE-NOTES.md`)
 - **Phone:**
 - **Signed off by:**
 - **Date:**

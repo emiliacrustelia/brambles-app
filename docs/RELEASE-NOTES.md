@@ -5,9 +5,9 @@
 v0.2 plus three more themes with a theme picker, optional soft sounds, a screen-reader and large-text pass, and on-device diagnostics that a parent can choose to send. Still fully offline.
 
 - **Date:** 2026-12-12 (Android preview build; iOS checked in the Simulator only)
-- **Version:** 0.3.0
-- **Build:** EAS preview (pending). APK SHA-256 (pending).
-- **Artifact check:** (pending) `check-permissions --apk` on the APK.
+- **Version:** 0.3.0 (Android versionCode 1)
+- **Build:** EAS preview `4d61785d-0e6b-444e-81cc-8b0381980285`, internal distribution, from `main` at b24e010. APK SHA-256 `9a7454f0ad17eaa8f2a943f9b9bee0894ec5cce049c49645ffdc8c343c5e1763`.
+- **Artifact check:** `check-permissions --apk` passes on the APK. Permissions are `VIBRATE` and AndroidX's dynamic-receiver permission only (no `INTERNET`, no `WAKE_LOCK`); the app isn't debuggable, has no cleartext traffic and keeps `allowBackup` off; the FileProviders are not exported. targetSdk 36.
 - **Platforms:** Android. iOS runs in the Simulator (development build `ac42382b`); a device build waits on Apple Developer enrollment.
 
 ### What's new in v0.3
@@ -69,6 +69,7 @@ v0.2 plus three more themes with a theme picker, optional soft sounds, a screen-
 - **Sunny Squares contrast:** one secondary colour pair is 1.67:1; it waits on the designer's sign-off.
 - **Designer review (open):** in Sunny Squares, Squared Paper and Cairn the dots on "skipped" chart bars barely show (the dot and bar colours are almost the same), so skipped and right bars differ mostly by colour; Lantern Hour shows two pause controls (the ring and the button); untried fact-map cells use dashed outlines that look busy in Squared Paper and Sunny Squares. These wait on the designer.
 - **App icon:** still the Expo placeholder.
+- **Privacy policy:** `docs/PRIVACY-POLICY.md` is an unpublished draft that still describes v0.2. Before it's published it needs the parent-sent diagnostics report (data the developer receives, also on the Play Data safety form), and its blanks filled in.
 - **Google Play closed test:** not started (no Play Console account).
 - **Still open from v0.1 and v0.2:** the phone sign-offs and the Increment 2 device checks.
 
