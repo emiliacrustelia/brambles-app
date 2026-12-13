@@ -15,6 +15,7 @@ describe('adaptive parameters (§4.3 "Default parameters", §4.5)', () => {
     expect([P.mMin, P.mMax, P.mDown, P.mUp, P.mDrift]).toEqual([0.25, 2, 0.8, 1.25, 0.1]);
     expect(P.reviewDays).toEqual([1, 2, 4, 8, 16]);
     expect([P.coverageMinNew, P.coverageFromSeq, P.knownMinShare]).toEqual([2, 15, 0.2]);
+    expect(P.pausedIntroWindow).toBe(5);
     expect(P.tierPrior).toEqual([0.9, 0.85, 0.75, 0.65, 0.55]);
     expect(P.levels.gentle).toEqual({
       target: 0.85,

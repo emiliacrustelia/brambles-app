@@ -5,7 +5,9 @@
 // Before each problem it fills forced slots first (warm-up, confidence run, due retries and
 // rehearsals), then the coverage floor, then draws a bucket by share and a fact within it by
 // weight, under the constraints (repeat window, twins and inverses, hard cap and momentum),
-// relaxed in order when nothing is left. Draws use the 'child' stream only.
+// relaxed in order when nothing is left. While new facts are paused and nothing passes every
+// constraint, a rate-limited paused introduction comes before any relaxing (developer decision
+// 2026-12-13, RULES_VERSION 2). Draws use the 'child' stream only.
 import { AppError } from '@/errors/codes';
 
 import { OPS_ORDER, factId, makeFact, poolFor } from '../facts';
@@ -68,6 +70,8 @@ export interface RecentPick {
   readonly i: number;
   readonly family: number;
   readonly hard: boolean;
+  /** A paused introduction (§4.4 "Live band", developer decision 2026-12-13). */
+  readonly intro: boolean;
 }
 
 /** What `void` restores: the selector as it was before the voided pick (§4.3 "Pause"). */
@@ -103,13 +107,16 @@ export interface AdaptiveState {
   readonly missRun: number;
   /** Scored problems so far: the next record is seq `scored + 1`. */
   readonly scored: number;
-  /** Facts first introduced (n = 0 when shown) this game, for the coverage floor. */
+  /**
+   * Real introductions this game, for the coverage floor (§4.7): unseen facts (n = 0) shown by
+   * any pick but warm-up or confidence (developer decision 2026-12-13).
+   */
   readonly newShown: number;
   /** Due retries and rehearsals, in insertion order. */
   readonly queue: readonly QueueEntry[];
   /** Retries added per pool index this game. */
   readonly retries: Readonly<Record<string, number>>;
-  /** The last picks shown, newest last (at most the repeat window). */
+  /** The last picks shown, newest last (at most the repeat window or the paused-introduction window). */
   readonly recent: readonly RecentPick[];
   /** Showings this game per pool index. */
   readonly shown: readonly number[];
@@ -119,6 +126,9 @@ export interface AdaptiveState {
 }
 
 const level = (s: Pick<AdaptiveState, 'focus'>): LevelParams => P.levels[s.focus];
+
+/** Picks kept in `recent`: enough for the repeat window and the paused-introduction window. */
+const RECENT_KEEP = Math.max(P.repeatWindow, P.pausedIntroWindow);
 
 // ------------------------------------------------------------------------------- derived helpers
 
@@ -251,18 +261,55 @@ export function easiest(s: AdaptiveState, pi: PoolInfo, ok: Ok, rng: RngState): 
   throw new AppError('ASSERTION_FAILED');
 }
 
-/** Coverage floor (§4.7): a frontier fact, interleaved across operations; null if none fits. */
-function coveragePick(s: AdaptiveState, pi: PoolInfo, ok: Ok, rng: RngState): { i: number; rng: RngState } | null {
-  const { tier, count } = frontierTiers(s, pi);
+/**
+ * A frontier fact (§4.7) for the coverage floor and for paused introductions: from the chosen
+ * operation with the fewest picks so far this game (ties drawn at random), then one of its
+ * frontier facts at random (frontier facts weigh equally, §4.3). The repeat window and twins
+ * always hold; only the hard cap may relax. Null if no frontier fact fits (developer decision
+ * 2026-12-13: interleaving by picks, so every chosen operation gets its easiest new facts).
+ */
+function frontierPick(s: AdaptiveState, pi: PoolInfo, ok: Ok, rng: RngState): { i: number; rng: RngState } | null {
+  const { tier } = frontierTiers(s, pi);
+  const picks = new Map<Op, number>(pi.ops.map((o) => [o, 0]));
+  for (let i = 0; i < pi.facts.length; i++) if (s.shown[i] > 0) picks.set(pi.facts[i].op, (picks.get(pi.facts[i].op) as number) + s.shown[i]);
   for (const relax of [0, 1] as const) {
-    let total = 0;
-    for (let i = 0; i < pi.facts.length; i++) if (isFrontier(s, pi, i, tier) && ok(i, relax)) total += weightOf(s, pi, i, 'new', count);
-    if (total <= 0) continue;
-    const u = uniform(rng);
-    const fits = (i: number) => isFrontier(s, pi, i, tier) && ok(i, relax);
-    return { i: walk(pi.facts.length, fits, (i) => weightOf(s, pi, i, 'new', count), u.value * total), rng: u.state };
+    const byOp = new Map<Op, number[]>();
+    for (let i = 0; i < pi.facts.length; i++) {
+      if (!isFrontier(s, pi, i, tier) || !ok(i, relax)) continue;
+      const op = pi.facts[i].op;
+      const list = byOp.get(op);
+      if (list) list.push(i);
+      else byOp.set(op, [i]);
+    }
+    if (byOp.size === 0) continue;
+    let fewest = Infinity;
+    let ops: Op[] = [];
+    for (const op of pi.ops) {
+      if (!byOp.has(op)) continue;
+      const n = picks.get(op) as number;
+      if (n < fewest) {
+        fewest = n;
+        ops = [op];
+      } else if (n === fewest) ops.push(op);
+    }
+    let r = rng;
+    let op = ops[0];
+    if (ops.length > 1) {
+      const d = intBelow(r, ops.length);
+      op = ops[d.value];
+      r = d.state;
+    }
+    const cands = byOp.get(op) as number[];
+    const d = intBelow(r, cands.length);
+    return { i: cands[d.value], rng: d.state };
   }
   return null;
+}
+
+/** No paused introduction among the last `pausedIntroWindow − 1` problems (§4.4). */
+function introAllowed(s: AdaptiveState): boolean {
+  for (let k = Math.max(0, s.recent.length - (P.pausedIntroWindow - 1)); k < s.recent.length; k++) if (s.recent[k].intro) return false;
+  return true;
 }
 
 function bucketFor(s: AdaptiveState, pi: PoolInfo, i: number, tier: Partial<Record<Op, number>>): Bucket | null {
@@ -285,8 +332,13 @@ function walk(n: number, fits: (i: number) => boolean, weight: (i: number) => nu
   return lastFit; // rounding at the very top of the range
 }
 
-/** Bucket by share, then fact by weight (§4.3), relaxing constraints when nothing fits. */
-function bucketPick(s: AdaptiveState, pi: PoolInfo, ok: Ok, rng: RngState): { i: number; reason: Bucket; rng: RngState } {
+/**
+ * Bucket by share, then fact by weight (§4.3), relaxing constraints when nothing fits. While new
+ * facts are paused and nothing passes every constraint, a paused introduction comes first when
+ * the rate limit allows it (§4.4 "Live band", developer decision 2026-12-13); otherwise the
+ * ladder relaxes as before.
+ */
+function bucketPick(s: AdaptiveState, pi: PoolInfo, ok: Ok, rng: RngState): { i: number; reason: Bucket; intro: boolean; rng: RngState } {
   const { tier, count } = frontierTiers(s, pi);
   const n = pi.facts.length;
   const bucketIdx: Bucket[] = BUCKETS.slice();
@@ -305,7 +357,13 @@ function bucketPick(s: AdaptiveState, pi: PoolInfo, ok: Ok, rng: RngState): { i:
       totals[k] += w;
     }
     const nonEmpty = { struggling: totals[0] > 0, learning: totals[1] > 0, known: totals[2] > 0, new: totals[3] > 0 };
-    if (!BUCKETS.some((b) => nonEmpty[b])) continue;
+    if (!BUCKETS.some((b) => nonEmpty[b])) {
+      if (relax === 0 && s.newPaused && introAllowed(s)) {
+        const f = frontierPick(s, pi, ok, rng);
+        if (f !== null) return { i: f.i, reason: 'new', intro: true, rng: f.rng };
+      }
+      continue;
+    }
     const shares = effectiveShares(level(s).shares, s.m, nonEmpty);
     const u1 = uniform(rng);
     let acc = 0;
@@ -318,12 +376,12 @@ function bucketPick(s: AdaptiveState, pi: PoolInfo, ok: Ok, rng: RngState): { i:
     }
     const u2 = uniform(u1.state);
     const i = walk(n, (j) => which[j] === k, (j) => weights[j], u2.value * totals[k]);
-    return { i, reason: BUCKETS[k], rng: u2.state };
+    return { i, reason: BUCKETS[k], intro: false, rng: u2.state };
   }
   // Every fact is new and new facts are paused (or every non-frontier fact is blocked): fall
   // back to the easiest fact, so a pick always exists.
   const e = easiest(s, pi, ok, rng);
-  return { i: e.i, reason: s.stats[e.i].bucket, rng: e.rng };
+  return { i: e.i, reason: s.stats[e.i].bucket, intro: false, rng: e.rng };
 }
 
 function meanPByBucket(s: AdaptiveState, pi: PoolInfo): Record<Bucket, number | null> {
@@ -413,6 +471,7 @@ export const adaptiveSelector: Selector<AdaptiveState> = {
     let queue = s.queue;
     let i: number;
     let reason: PickReason;
+    let intro = false;
     let r = rng;
 
     if (warmupLeft > 0) {
@@ -426,7 +485,7 @@ export const adaptiveSelector: Selector<AdaptiveState> = {
     } else {
       const k = queue.findIndex((e) => e.due <= ctx.seq && ok(e.i, 0));
       const cover =
-        k < 0 && ctx.seq >= P.coverageFromSeq && s.newShown < P.coverageMinNew ? coveragePick(s, pi, ok, r) : null;
+        k < 0 && ctx.seq >= P.coverageFromSeq && s.newShown < P.coverageMinNew ? frontierPick(s, pi, ok, r) : null;
       if (k >= 0) {
         i = queue[k].i;
         reason = queue[k].kind;
@@ -436,14 +495,14 @@ export const adaptiveSelector: Selector<AdaptiveState> = {
         reason = 'new';
       } else {
         const b = bucketPick(s, pi, ok, r);
-        ({ i, rng: r } = b);
+        ({ i, rng: r, intro } = b);
         reason = b.reason;
       }
     }
 
     const st = s.stats[i];
     const fact = pi.pool[i];
-    const recent = [...s.recent, { i, family: pi.facts[i].family, hard: isHard(st) }].slice(-P.repeatWindow);
+    const recent = [...s.recent, { i, family: pi.facts[i].family, hard: isHard(st), intro }].slice(-RECENT_KEEP);
     const undo: PickUndo = {
       fact,
       warmupLeft: s.warmupLeft,
@@ -462,7 +521,7 @@ export const adaptiveSelector: Selector<AdaptiveState> = {
         queue,
         recent,
         shown: bump(s.shown, i),
-        newShown: s.newShown + (st.n === 0 ? 1 : 0),
+        newShown: s.newShown + (st.n === 0 && reason !== 'warmup' && reason !== 'confidence' ? 1 : 0),
         undo,
       },
       rng: r,
