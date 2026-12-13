@@ -483,7 +483,7 @@ export const en = {
     deleteAll: 'Delete all data',
     deleteAllNote: 'Removes every child, game and answer, then returns to the welcome screen.',
     undo: 'Undo last change',
-    undoNote: 'Available for 24 hours after a restore, reset or delete.',
+    undoNote: 'Available for up to 24 hours after a restore, reset or delete.',
     undone: 'Done. Everything is back as it was.',
     undoUnavailable: 'There is nothing to undo.',
     undoFailed: 'The saved copy could not be used. Nothing was changed.',
@@ -491,15 +491,15 @@ export const en = {
     previewTitle: 'Restore this backup?',
     preview: (children: number, games: number, answers: number) =>
       `${children} ${children === 1 ? 'child' : 'children'}, ${games} ${games === 1 ? 'game' : 'games'}, ${answers.toLocaleString('en-US')} ${answers === 1 ? 'answer' : 'answers'}. This replaces everything on this device.`,
-    undoPromise: 'You can undo this for 24 hours.',
+    undoPromise: 'You can undo this for up to 24 hours.',
     holdRestore: 'Hold to restore',
     holdReset: 'Hold to reset',
     holdDelete: 'Hold to delete',
     cancel: 'Cancel',
     working: 'Working…',
-    restored: 'Restored. You can undo this for 24 hours.',
-    resetDone: 'Progress reset. You can undo this for 24 hours.',
-    deleteDone: 'All data deleted. You can undo this for 24 hours.',
+    restored: 'Restored. You can undo this for up to 24 hours.',
+    resetDone: 'Progress reset. You can undo this for up to 24 hours.',
+    deleteDone: 'All data deleted. You can undo this for up to 24 hours.',
     failed: 'That did not work, and nothing was changed.',
     undoSaveFailed: 'A safety copy could not be saved, so nothing was changed.',
     restoreErrors: {
@@ -511,11 +511,11 @@ export const en = {
       PERM_URI_REVOKED: 'The file is no longer available. Pick it again. Nothing was changed.',
     },
     resetConsequence: (name: string, games: number) =>
-      `Deletes ${name}’s ${games} ${games === 1 ? 'game' : 'games'}. ${name} and their game cards stay. This can’t be undone after 24 hours.`,
+      `Deletes ${name}’s ${games} ${games === 1 ? 'game' : 'games'}. ${name} and their game cards stay. You can undo this for up to 24 hours.`,
     deleteConsequence: (name: string, games: number) =>
-      `Deletes ${name}’s ${games} ${games === 1 ? 'game' : 'games'}. This can’t be undone after 24 hours.`,
+      `Deletes ${name}’s ${games} ${games === 1 ? 'game' : 'games'}. You can undo this for up to 24 hours.`,
     deleteAllConsequence: (children: number, games: number) =>
-      `Deletes ${children} ${children === 1 ? 'child' : 'children'} and ${games} ${games === 1 ? 'game' : 'games'}. You can undo this for 24 hours.`,
+      `Deletes ${children} ${children === 1 ? 'child' : 'children'} and ${games} ${games === 1 ? 'game' : 'games'}. You can undo this for up to 24 hours.`,
   },
   // Profile edit (§8.2).
   profileDanger: {
