@@ -1,6 +1,6 @@
 // Loading and cell-detail model for the fact maps (PLAN §3.4, §7.3 Q8 and Q9).
 import { OPS_ORDER } from '@/engine/facts';
-import { buildFactMap, type MapCell } from '@/engine/familiarity';
+import { MIN_ATTEMPTS, buildFactMap, type MapCell } from '@/engine/familiarity';
 import type { Op, Outcome } from '@/engine/game/types';
 import type { Q9Row, QueriesRepo } from '@/db/types';
 import { en } from '@/i18n/en';
@@ -40,8 +40,18 @@ export function cellDetail(cell: MapCell, attempts: readonly Q9Row[]): CellDetai
   return {
     title: writtenFact(cell),
     status: cell.status.kind === 'known' ? `${word}, ${f.statusKnown(cell.status.level).toLowerCase()}` : word,
-    rightOf: cell.n === 0 ? f.noTries : f.rightOf(cell.nRight, cell.n),
+    rightOf:
+      cell.n === 0
+        ? f.noTries
+        : cell.n < MIN_ATTEMPTS
+          ? f.rightSoFar(cell.nRight, cell.n, MIN_ATTEMPTS - cell.n)
+          : f.rightOf(cell.nRight, cell.n),
     usually: cell.status.kind === 'known' ? f.usually(seconds(cell.status.medianMs)) : null,
     strip: mine.map((a) => ({ icon: f.outcomeIcons[a.outcome as Outcome], word: f.outcomes[a.outcome as Outcome] })),
   };
+}
+
+/** Facts the map counts as tried: at least 3 tries, so shaded or often wrong (S19). */
+export function triedCount(cells: readonly MapCell[]): number {
+  return cells.filter((c) => c.status.kind === 'known' || c.status.kind === 'unreliable').length;
 }
