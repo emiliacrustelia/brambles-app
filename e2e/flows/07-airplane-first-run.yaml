@@ -4,7 +4,8 @@
 # On a real phone this is "not available (no devices)" until a device is attached.
 appId: com.example.mathfacts
 tags: [android-only]
+onFlowComplete:   # runs even when a step fails, so a failed run never leaves the emulator offline
+  - setAirplaneMode: disabled
 ---
 - setAirplaneMode: enabled
 - runFlow: 01-first-run.yaml
-- setAirplaneMode: disabled
