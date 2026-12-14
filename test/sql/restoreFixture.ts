@@ -3,7 +3,7 @@
 import { createRepos } from '@/db/repos';
 import type { Repos } from '@/db/types';
 import { configKey } from '@/engine/config';
-import type { GameConfig, GameSummary } from '@/engine/game/types';
+import { RULES_VERSION, type GameConfig, type GameSummary } from '@/engine/game/types';
 import { attemptRecord } from '../contracts/repos.contract';
 import { FakeWallClock } from '../fakes/clock';
 import { betterSqliteDriver } from './driver';
@@ -41,7 +41,7 @@ export async function fixture(names: readonly string[] = ['Maya', 'Noor']) {
       config,
       configKey: configKey(config),
       seed: 4_000_000_000,
-      rulesVersion: 1,
+      rulesVersion: RULES_VERSION,
       appVersion: '0.4.0',
       themeId: 'sunnySquares',
     });

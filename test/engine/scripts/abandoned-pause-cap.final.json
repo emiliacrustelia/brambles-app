@@ -1,6 +1,6 @@
 {
   "state": {
-    "rulesVersion": 1,
+    "rulesVersion": 2,
     "config": {
       "mode": "sprint",
       "durationSec": 300,
