@@ -1,17 +1,17 @@
 import * as fc from 'fast-check';
 
 import { ALL_SUBSETS } from '../../test/engine/subsets';
-import { RULES_VERSION, configKey, validateConfig } from './config';
+import { RULES_VERSION, configKey, configKeyAt, isKnownRulesVersion, validateConfig } from './config';
 import type { GameConfig, Op } from './game/types';
 
 describe('configKey (§2.6, A13, A29)', () => {
   it('matches the plan examples', () => {
     expect(configKey({ mode: 'sprint', durationSec: 180, focus: 'gentle', ops: ['mul', 'add'] })).toBe(
-      'r1|sprint|d=180|f=gentle|ops=add+mul',
+      'r2|sprint|d=180|f=gentle|ops=add+mul',
     );
-    expect(configKey({ mode: 'countdown', perProblemSec: 5, focus: 'off', ops: ['div'] })).toBe('r1|countdown|t=5|n=20|f=off|ops=div');
+    expect(configKey({ mode: 'countdown', perProblemSec: 5, focus: 'off', ops: ['div'] })).toBe('r2|countdown|t=5|n=20|f=off|ops=div');
     expect(configKey({ mode: 'versus', npc: { preset: 'hard' }, focus: 'strong', ops: ['sub', 'add'] })).toBe(
-      'r1|versus|d=300|npc=hard|f=strong|ops=add+sub',
+      'r2|versus|d=300|npc=hard|f=strong|ops=add+sub',
     );
   });
 
@@ -22,13 +22,20 @@ describe('configKey (§2.6, A13, A29)', () => {
       focus: 'off',
       ops: ['add', 'sub', 'mul', 'div'],
     });
-    expect(configKey(c(3))).toBe('r1|versus|d=300|npc=custom:acc=85,skip=5,avg=3.0|f=off|ops=add+sub+mul+div');
+    expect(configKey(c(3))).toBe('r2|versus|d=300|npc=custom:acc=85,skip=5,avg=3.0|f=off|ops=add+sub+mul+div');
     expect(configKey(c(2.5))).toContain('avg=2.5');
   });
 
-  it('includes the rules version', () => {
-    expect(RULES_VERSION).toBe(1);
+  it('includes the rules version (2 since the selector change of 2026-12-13)', () => {
+    expect(RULES_VERSION).toBe(2);
     expect(configKey({ mode: 'sprint', durationSec: 600, focus: 'off', ops: ['add'] }).startsWith(`r${RULES_VERSION}|`)).toBe(true);
+  });
+
+  it('configKeyAt rebuilds the key of an earlier rules version; only 1 to RULES_VERSION are known', () => {
+    const c: GameConfig = { mode: 'sprint', durationSec: 180, focus: 'gentle', ops: ['mul', 'add'] };
+    expect(configKeyAt(c, 1)).toBe('r1|sprint|d=180|f=gentle|ops=add+mul');
+    expect(configKeyAt(c, RULES_VERSION)).toBe(configKey(c));
+    expect([0, 1, 2, 3, 1.5, -1].map(isKnownRulesVersion)).toEqual([false, true, true, false, false, false]);
   });
 
   it('ignores the order operations were picked in', () => {

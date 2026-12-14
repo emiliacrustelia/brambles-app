@@ -5,15 +5,21 @@
 // ValidateConfig) are implemented in step 03a: `src/engine/config.ts` (configKey,
 // validateConfig; it re-exports RULES_VERSION from here), `src/engine/game/step.ts` (createGame,
 // step) and `src/engine/game/selectors.ts` (view). Version v2 (2026-12-07): optional `wallNow` on
-// `view` and `PauseView.overCap` (CR1); NPC set up at START documented (CR2).
+// `view` and `PauseView.overCap` (CR1); NPC set up at START documented (CR2). Version v3
+// (2026-12-13): RULES_VERSION 2 for the adaptive selector change (developer decision 2026-12-13).
 import type { NpcModel, NpcOutcome, NpcParams, RngState } from '../ports';
 import type { FactStatsSnapshot, SelectorKind, SelectorPick } from '../selector';
 
 /**
  * Rules version (§2.6, §6.4). Joins every config key and is written to every game row. Bump it
  * for any scoring change or any change to the selector defaults (§4.6, A29).
+ *
+ * 2: paused introduction and the real-introduction coverage floor in the adaptive selector
+ * (§4.3, §4.4, §4.7; developer decision 2026-12-13). Global, so Off setups get new keys too.
+ * Rows stored under an earlier version stay valid: cards keep their key (a card's games use the
+ * current key), games keep theirs, and records compare only within one key.
  */
-export const RULES_VERSION = 1;
+export const RULES_VERSION = 2;
 
 // ------------------------------------------------------------------------------- basics
 
