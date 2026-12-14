@@ -1,4 +1,6 @@
 # Answers the problem on screen correctly: reads its spoken label, computes, types the digits, checks.
+# The play timer keeps the screen moving, so taps cap Maestro's wait-for-settle (it would otherwise
+# time out on every tap, several seconds each).
 appId: com.example.mathfacts
 ---
 - extendedWaitUntil:
@@ -6,15 +8,15 @@ appId: com.example.mathfacts
     timeout: 20000
 - copyTextFrom: { id: "problem-line" }
 - runScript: ../scripts/solve.js
-- tapOn: { id: "key-${output.d0}" }
+- tapOn: { id: "key-${output.d0}", waitToSettleTimeoutMs: 100 }
 - runFlow:
     when:
       true: "${output.d1 !== ''}"
     commands:
-      - tapOn: { id: "key-${output.d1}" }
+      - tapOn: { id: "key-${output.d1}", waitToSettleTimeoutMs: 100 }
 - runFlow:
     when:
       true: "${output.d2 !== ''}"
     commands:
-      - tapOn: { id: "key-${output.d2}" }
-- tapOn: { id: "key-submit" }
+      - tapOn: { id: "key-${output.d2}", waitToSettleTimeoutMs: 100 }
+- tapOn: { id: "key-submit", waitToSettleTimeoutMs: 100 }

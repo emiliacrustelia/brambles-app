@@ -193,16 +193,9 @@ export interface DiagnosticsReaderAdapter {
 /**
  * Every adapter, as one object for dependency injection.
  *
- * C8 v5 (E2E time scale, i4-03, §14.3): in a build with `EXPO_PUBLIC_E2E=1` (the `e2e` EAS
- * profile) and only there, the real `clock` and `wallClock` both run 10 times faster: each
- * returns `anchor + (raw() - anchor) × 10`, with its anchor taken once when the module loads, so
- * both stay non-decreasing whenever the raw source is and the pause cap (wall clock) keeps its
- * ratio to game time (monotonic clock). The scale lives in `src/platform/clock.ts` and
- * `src/platform/wallClock.ts` only: the engine, stores, features and fakes never read the flag or
- * know the scale. In every other build the scale is exactly 1 (`performance.now()` and
- * `Date.now()` unchanged), and a release check proves production builds lack the flag. Stamps
- * persisted in one e2e run may lie ahead of the next run's clock; callers already treat a
- * negative delta as 0 (§2.5, A39).
+ * C8 v7 (replaces the C8 v5 E2E time-scale note; developer decision 2026-12-13): there is no time
+ * scale. The real `clock` (`performance.now()`) and `wallClock` (`Date.now()`) run in real time in
+ * every build, and e2e builds run in real time too: the e2e flag does not affect time.
  */
 export interface PlatformAdapters {
   readonly clock: Clock;

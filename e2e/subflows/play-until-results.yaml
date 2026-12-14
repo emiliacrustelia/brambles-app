@@ -9,3 +9,4 @@ appId: com.example.mathfacts
       - tapOn:
           id: "skip-button"
           optional: true
+          waitToSettleTimeoutMs: 100

@@ -5,6 +5,14 @@ appId: com.example.mathfacts
 # Cold: the app is not running.
 - killApp
 - openLink: "${LINK}"
+# iOS asks "Open in “Math Facts”?" for a custom-scheme link opened from outside the app.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Open"
+          optional: true
 - extendedWaitUntil:
     visible: { id: "picker-title" }
     timeout: 20000
@@ -15,6 +23,14 @@ appId: com.example.mathfacts
 - tapOn: { id: "profile-tile-.*" }
 - assertVisible: { id: "child-title" }
 - openLink: "${LINK}"
+# iOS asks "Open in “Math Facts”?" for a custom-scheme link opened from outside the app.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Open"
+          optional: true
 - extendedWaitUntil:
     visible: { id: "picker-title" }
     timeout: 20000

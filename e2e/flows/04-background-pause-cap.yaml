@@ -1,6 +1,6 @@
 # Flow 4 (PLAN §14.3, §2.5, §6.11): leaving the app mid-game pauses it and nothing auto-resumes;
-# a pause longer than 10 minutes of wall time abandons the game. Both clocks run 10x in an e2e
-# build, so 65 real seconds in the background count as 650 s (> 600 s).
+# a pause longer than 10 minutes of wall time abandons the game. E2E builds run in real time, so
+# the flow waits 10 min 10 s in the background (the cap is > 600 s; exactly 600 s is allowed).
 appId: com.example.mathfacts
 tags: [core]
 ---
@@ -10,7 +10,7 @@ tags: [core]
       NAME: Di
 - tapOn: { id: "setup-start" }
 - extendedWaitUntil:
-    visible: { id: "keypad" }
+    visible: { id: "problem-line" }   # not "keypad": it is in the tree during the 3-2-1
     timeout: 20000
 # Background, then foreground: paused, with Resume.
 - pressKey: home
@@ -20,14 +20,17 @@ tags: [core]
 - assertVisible: { id: "pause-resume" }
 - tapOn: { id: "pause-resume" }
 - assertNotVisible: { id: "pause-overlay" }
-# Pause cap.
-- tapOn: { id: "pause-button" }
+# Pause cap. The 3-2-1 overlay covers the Pause button, so wait for the problem first.
+- extendedWaitUntil:
+    visible: { id: "problem-line" }
+    timeout: 20000
+- tapOn: { id: "pause-button", waitToSettleTimeoutMs: 100 }
 - assertVisible: { id: "pause-overlay" }
 - pressKey: home
 - runFlow:
     file: ../subflows/sleep.yaml
     env:
-      MS: "65000"
+      MS: "610000"
 - launchApp:
     stopApp: false
 - assertVisible: "This game was paused for a long time, so it won't be scored."
