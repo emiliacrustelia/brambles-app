@@ -1,0 +1,255 @@
+{
+  "$comment": "Byte patterns that must not appear in a release artifact (PLAN §13.8 SDK scan, A44, S2, A17, A46). Dex stores class names with slashes; Info.plist and Mach-O use class and framework names. Patterns are regular expressions matched against the file as latin1 text. Android release builds contain the empty DevLauncherPackage and DevMenuPackage classes (disableInRelease source sets) and the name expo.modules.updates.UpdatesPackage (expo-modules-core ModulePriorities): these exact names are allowed, nothing else. iOS: push capability is decided by the aps-environment entitlement (check-permissions), so UIKit and UserNotifications selector names forwarded by React and Expo are not patterns. The always-linked interface pods (EXUpdatesInterface, EXDevMenuInterface, expo-manifests ExpoUpdatesManifest) are allowed by exact name only, followed only by the closed Swift mangling suffixes seen in real builds (ExpoUpdatesManifest with C, CfD, CN, CMn, CMf, CMa or CMF; EXUpdatesInterface with MXM), so ExpoUpdatesManifestLoader, EXUpdatesInterfaceC and EXDevMenuInterfaceImpl fail; implementation classes, frameworks and bundles fail. React Native core contains HMRClient and localhost:8081 in release bundles, so those are not patterns. Never add WKWebView or android/webkit/WebView: @expo/dom-webview is allowlisted. Add a pattern here, never remove one to make a build pass; a false positive needs a documented, human-accepted exception in docs/RELEASE-VERIFICATION.md.",
+  "sdks": {
+    "firebase": [
+      "com/google/firebase/",
+      "com\\.google\\.firebase\\.",
+      "FIRApp\\b",
+      "FirebaseCore"
+    ],
+    "crashlytics": [
+      "com/crashlytics/",
+      "Crashlytics"
+    ],
+    "sentry": [
+      "io/sentry/",
+      "SentrySDK",
+      "io\\.sentry\\."
+    ],
+    "bugsnag": [
+      "com/bugsnag/",
+      "Bugsnag\\b"
+    ],
+    "datadog": [
+      "com/datadog/",
+      "DatadogCore"
+    ],
+    "appcenter": [
+      "com/microsoft/appcenter/",
+      "MSACAppCenter"
+    ],
+    "mixpanel": [
+      "com/mixpanel/",
+      "Mixpanel\\b"
+    ],
+    "amplitude": [
+      "com/amplitude/",
+      "AMPAmplitude",
+      "Amplitude\\.shared"
+    ],
+    "segment": [
+      "com/segment/analytics/",
+      "SEGAnalytics"
+    ],
+    "posthog": [
+      "com/posthog/",
+      "PostHogSDK"
+    ],
+    "appsflyer": [
+      "com/appsflyer/",
+      "AppsFlyerLib"
+    ],
+    "adjust": [
+      "com/adjust/sdk/",
+      "ADJConfig\\b"
+    ],
+    "branch": [
+      "io/branch/",
+      "BNCPreferenceHelper"
+    ],
+    "onesignal": [
+      "com/onesignal/",
+      "OneSignalFramework"
+    ],
+    "facebook-analytics": [
+      "com/facebook/appevents/",
+      "FBSDKCoreKit",
+      "FBSDKAppEvents"
+    ],
+    "google-ads": [
+      "com/google/android/gms/ads/",
+      "GADMobileAds",
+      "GoogleMobileAds"
+    ],
+    "google-analytics": [
+      "com/google/android/gms/measurement/",
+      "GoogleAnalytics"
+    ],
+    "ad-networks": [
+      "com/applovin/",
+      "com/unity3d/ads/",
+      "com/ironsource/",
+      "com/mbridge/",
+      "com/chartboost/",
+      "com/vungle/"
+    ],
+    "advertising-id": [
+      "AdvertisingIdClient",
+      "ASIdentifierManager",
+      "advertisingIdentifier"
+    ],
+    "tracking-transparency": [
+      "ATTrackingManager",
+      "AppTrackingTransparency"
+    ],
+    "push": [
+      "com/google/firebase/messaging/"
+    ],
+    "expo-notifications": [
+      "expo/modules/notifications/",
+      "EXNotifications",
+      "ExpoNotifications"
+    ],
+    "browser-webview": [
+      "expo/modules/webbrowser/",
+      "androidx/browser/customtabs/",
+      "com/reactnativecommunity/webview/",
+      "RNCWebView"
+    ],
+    "expo-insights": [
+      "expo/modules/insights"
+    ],
+    "instabug": [
+      "com/instabug/",
+      "Instabug"
+    ],
+    "embrace": [
+      "io/embrace/",
+      "EmbraceIO"
+    ],
+    "newrelic": [
+      "com/newrelic/",
+      "NewRelic"
+    ],
+    "raygun": [
+      "com/raygun/",
+      "Raygun"
+    ],
+    "rollbar": [
+      "com/rollbar/",
+      "Rollbar"
+    ],
+    "logrocket": [
+      "com/logrocket/",
+      "LogRocket"
+    ],
+    "smartlook": [
+      "com/smartlook/",
+      "Smartlook"
+    ],
+    "heap": [
+      "com/heapanalytics/",
+      "HeapAnalytics"
+    ],
+    "countly": [
+      "ly/count/android/",
+      "Countly"
+    ],
+    "braze": [
+      "com/braze/",
+      "com/appboy/",
+      "Appboy",
+      "BrazeKit"
+    ],
+    "airship": [
+      "com/urbanairship/",
+      "UrbanAirship"
+    ],
+    "kochava": [
+      "com/kochava/",
+      "KochavaTracker"
+    ],
+    "singular": [
+      "com/singular/sdk/",
+      "SingularSDK"
+    ],
+    "install-referrer": [
+      "com/android/installreferrer/"
+    ],
+    "analytics-hosts": [
+      "posthog\\.com",
+      "api\\.mixpanel\\.com",
+      "\\.sentry\\.io",
+      "api2?\\.amplitude\\.com",
+      "api\\.segment\\.io",
+      "app-measurement\\.com",
+      "firebaseio\\.com",
+      "google-analytics\\.com"
+    ]
+  },
+  "pods": [
+    "^Firebase",
+    "^Sentry",
+    "^Bugsnag",
+    "^Mixpanel",
+    "^Amplitude",
+    "^Segment",
+    "^SEG",
+    "^PostHog",
+    "^AppsFlyer",
+    "^Adjust",
+    "^Branch$",
+    "^OneSignal",
+    "^FBSDK",
+    "^Google-Mobile-Ads",
+    "^GoogleAnalytics",
+    "^Crashlytics",
+    "^AppCenter",
+    "^Datadog",
+    "^GoogleAppMeasurement",
+    "^AppLovin",
+    "^UnityAds",
+    "^IronSource",
+    "^Chartboost",
+    "^Vungle"
+  ],
+  "expoUpdates": {
+    "android": [
+      "expo/modules/updates/",
+      "expo\\.modules\\.updates\\.(?!(ENABLED|UpdatesPackage)\\b)"
+    ],
+    "ios": [
+      "EXUpdates(?!(?:Interface(?:MXM)?|ExternalInterfaceDelegate|DevLauncherInterface|StateChangeListener|StateChangeSubscription)(?![A-Za-z]))",
+      "ExpoUpdates(?!(?:Interface|Manifest(?:C(?:fD|N|Mn|Mf|Ma|MF)?)?)(?![A-Za-z]))",
+      "EXUpdatesAppController",
+      "EXUpdatesDatabase",
+      "EXUpdatesAppLauncher",
+      "EXUpdatesConfig\\b",
+      "EXUpdates\\.bundle",
+      "expo-updates(?!-interface)"
+    ],
+    "iosPaths": [
+      "(^|/)(EXUpdates|ExpoUpdates)(?!Interface)[^/]*\\.(framework|bundle)(/|$)",
+      "(^|/)EXUpdates(?!Interface)[^/]*$"
+    ]
+  },
+  "devClient": {
+    "android": [
+      "expo/modules/devlauncher/(?!DevLauncherPackage;)",
+      "expo/modules/devmenu/(?!DevMenuPackage;)",
+      "expo\\.modules\\.devlauncher",
+      "expo\\.modules\\.devmenu"
+    ],
+    "ios": [
+      "EXDevLauncher",
+      "EXDevMenu(?!(?:Interface|_handleKeyCommand)(?![A-Za-z]))",
+      "expo_dev_launcher",
+      "expo_dev_menu(?!_interface(?![A-Za-z]))",
+      "DevMenuManager(?!Protocol(?![A-Za-z]))",
+      "DevMenuViewController",
+      "EXDevLauncherController"
+    ],
+    "iosPaths": [
+      "(^|/)(EXDevLauncher|EXDevMenu(?!Interface)|expo[-_]dev[-_](launcher|menu)(?![-_]interface))[^/]*\\.(framework|bundle)(/|$)"
+    ]
+  },
+  "devBundle": [
+    "\\$RefreshReg\\$",
+    "RefreshRuntime",
+    "__DEV__\\s*=\\s*true",
+    "EXPO_PUBLIC_E2E",
+    "expo-dev-launcher",
+    "expo-dev-menu",
+    "expo-dev-client"
+  ]
+}

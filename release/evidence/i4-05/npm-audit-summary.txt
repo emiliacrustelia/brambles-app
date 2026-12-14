@@ -1,0 +1,19 @@
+npm audit results, 2026-12-13, lockfile of release/i4-05-verify (main 39e28e1)
+
+npm audit --omit=dev --audit-level=high      exit 0; 23 moderate, 0 high, 0 critical
+npm audit (full, informational)              29 moderate, 0 high, 0 critical (exit 1 because findings exist)
+npm audit signatures                         1334 packages have verified registry signatures; 358 verified attestations; exit 0
+
+Moderate advisories in the production tree:
+- minimatch 7.0.0-11.0.7 (GHSA-g3hv-75wg-m249 globparts DoS, GHSA-c859-jr93-m5j4 escape()) via glob, expo, @expo/fingerprint: build and tooling paths, not code the app runs.
+- css-what 2.0.0-8.0.0 (GHSA-9j36-46c5-8qff, GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4) via react-native-svg > css-select. In the app only if SvgCss/SvgXml parsing of untrusted CSS is used; the app renders its own bundled SVG components only. The only "fix" npm offers is `npm audit fix --force` (a breaking downgrade of expo): not applied.
+
+Sections 13.4 re-check (node scripts/check-deps.mjs and npm explain):
+- drizzle-orm 0.45.4 (fixed from 0.45.2): ok
+- react-native-worklets 0.13.0 (fixed 0.12.2): ok
+- @react-native-community/cli-server-api: absent; react-server-dom-webpack: absent
+- esbuild: 0.18.20 and 0.25.12 are dev-only (drizzle-kit); check-deps accepts as dev-only
+- expo-audio plugin flags false in app.config.ts; check:permissions passes on production and preview prebuilds
+- SQLite bundled by expo-sqlite 58.0.18: 3.53.3 (>= 3.50.2, CVE-2025-6965 fixed)
+- react-native-reanimated 4.7.1 (>= 2.10.0)
+- osv-scanner: not installed in this environment; runs in CI (not re-run here)
