@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// E2E flag guard (PLAN §14.3, §11.5; i4-03): EXPO_PUBLIC_E2E=1 turns on the 10x time scale and the
-// fixed seeds, so it must exist only in the `e2e` EAS profile and be read only in the few files
-// that implement it. Checks:
+// E2E flag guard (PLAN §14.3, §11.5; i4-03): EXPO_PUBLIC_E2E=1 turns on the fixed game seed and the
+// fixed gate numbers, so it must exist only in the `e2e` EAS profile and be read only in the few
+// files that implement them (plus the startup self-check). It never affects time: there is no time
+// scale and the clocks never read it (C8 v7, developer decision 2026-12-13). Checks:
 //   1. eas.json: after resolving `extends`, no profile except `e2e` sets EXPO_PUBLIC_E2E; `e2e`
 //      sets it to "1", is not a development client, and has no `submit` entry.
 //   2. Nothing in app.config.ts or package.json sets or mentions it.
@@ -13,9 +14,6 @@ import { fileURLToPath } from 'node:url';
 const FLAG = 'EXPO_PUBLIC_E2E';
 
 export const ALLOWED_SOURCES = [
-  'src/platform/clock.ts',
-  'src/platform/wallClock.ts',
-  'src/platform/types.ts', // C8 v5 doc comment only
   'src/features/setup/saveAndStart.ts',
   'src/features/gate/challenge.ts',
   'src/diagnostics/environment.ts',

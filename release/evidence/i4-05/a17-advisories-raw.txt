@@ -1,0 +1,56 @@
+$ node scripts/check-deps.mjs
+check-deps note: esbuild@0.18.20 (GHSA-67mh-4wv8-2f99) at node_modules/@esbuild-kit/core-utils/node_modules/esbuild: dev-only, accepted
+check-deps OK.
+$ npm ls drizzle-orm react-native-worklets react-native-reanimated expo-sqlite expo-audio
+mathfacts@0.3.0 <repo>
++-- drizzle-orm@0.45.4
+| `-- expo-sqlite@58.0.18 deduped
++-- expo-audio@58.0.12
++-- expo-router@58.0.34
+| +-- react-native-drawer-layout@4.2.13
+| | `-- react-native-reanimated@4.7.1 deduped
+| +-- react-native-reanimated@4.7.1 deduped
+| `-- react-native-worklets@0.13.0 deduped
++-- expo-sqlite@58.0.18
++-- expo@58.1.1
+| `-- expo-modules-core@58.2.1
+|   `-- react-native-worklets@0.13.0 deduped
++-- react-native-reanimated@4.7.1
+| `-- react-native-worklets@0.13.0 deduped
+`-- react-native-worklets@0.13.0
+
+$ npm explain @react-native-community/cli-server-api
+npm error No dependencies found matching @react-native-community/cli-server-api
+npm error A complete log of this run can be found in: <home>/.npm/_logs/2026-12-13T14_56_24_734Z-debug-0.log
+$ npm explain react-server-dom-webpack
+npm error No dependencies found matching react-server-dom-webpack
+npm error A complete log of this run can be found in: <home>/.npm/_logs/2026-12-13T14_56_26_722Z-debug-0.log
+$ npm explain esbuild
+esbuild@0.18.20 dev
+node_modules/@esbuild-kit/core-utils/node_modules/esbuild
+  esbuild@"~0.18.20" from @esbuild-kit/core-utils@3.3.2
+  node_modules/@esbuild-kit/core-utils
+    @esbuild-kit/core-utils@"^3.3.2" from @esbuild-kit/esm-loader@2.6.5
+    node_modules/@esbuild-kit/esm-loader
+      @esbuild-kit/esm-loader@"^2.5.5" from drizzle-kit@0.31.11
+      node_modules/drizzle-kit
+        dev drizzle-kit@"0.31.11" from the root project
+
+esbuild@0.25.12 dev
+node_modules/esbuild
+  esbuild@"^0.25.4" from drizzle-kit@0.31.11
+  node_modules/drizzle-kit
+    dev drizzle-kit@"0.31.11" from the root project
+
+esbuild@0.28.2 dev
+node_modules/tsx/node_modules/esbuild
+  esbuild@"~0.28.0" from tsx@4.23.15
+  node_modules/tsx
+$ grep SQLITE_VERSION expo-sqlite vendor headers
+node_modules/expo-sqlite/vendor/sqlite3/sqlite3.h:149:#define SQLITE_VERSION        "3.53.3"
+node_modules/expo-sqlite/vendor/sqlcipher/sqlite3.h:149:#define SQLITE_VERSION        "3.53.3"
+$ grep expo-audio plugin flags in app.config.ts
+24:// preview build a6cdc456): WAKE_LOCK, most likely from AndroidX Media3 via expo-audio. The app
+32:// - expo-audio: MODIFY_AUDIO_SETTINGS (playback only; the sound step in Increment 3 confirms
+125:      'expo-audio',
+126:      { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false },

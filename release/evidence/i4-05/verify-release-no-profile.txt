@@ -1,0 +1,2 @@
+--profile must be one of preview|production|e2e (got nothing); development rules are not a release gate
+exit 2

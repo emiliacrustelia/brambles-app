@@ -1,41 +1,68 @@
-import { E2E_TIME_SCALE, createMonotonicClock, monotonicClock } from './clock';
-import { E2E_WALL_SCALE, createWallClock, systemWallClock } from './wallClock';
+import type { Clock, WallClock } from './types';
 
-function fakeRaw(start: number) {
-  let t = start;
-  return { now: () => t, set: (v: number) => void (t = v) };
+// C8 v7: the real clocks run in real time in every build. There is no time scale, and the e2e
+// flag has no effect on time.
+
+function loadClocks(): { mono: Clock; wall: WallClock } {
+  let mono!: Clock;
+  let wall!: WallClock;
+  jest.isolateModules(() => {
+    mono = jest.requireActual<typeof import('./clock')>('./clock').monotonicClock;
+    wall = jest.requireActual<typeof import('./wallClock')>('./wallClock').systemWallClock;
+  });
+  return { mono, wall };
 }
 
-describe('E2E time scale (C8 v5)', () => {
-  it('is 10 on both clocks', () => {
-    expect(E2E_TIME_SCALE).toBe(10);
-    expect(E2E_WALL_SCALE).toBe(10);
+describe('real clocks (C8 v7)', () => {
+  const savedFlag = process.env.EXPO_PUBLIC_E2E;
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    if (savedFlag === undefined) delete process.env.EXPO_PUBLIC_E2E;
+    else process.env.EXPO_PUBLIC_E2E = savedFlag;
   });
 
-  it('is off unless the e2e flag is passed: the raw source is returned unchanged', () => {
-    const raw = fakeRaw(1000);
-    const mono = createMonotonicClock(false, raw.now);
-    const wall = createWallClock(false, raw.now);
-    raw.set(1500);
-    expect(mono.now()).toBe(1500);
-    expect(wall.now()).toBe(1500);
+  it('track performance.now() and Date.now() in real time, and never go backwards', () => {
+    const { mono, wall } = loadClocks();
+    const m1 = mono.now();
+    const w1 = wall.now();
+    expect(Math.abs(m1 - performance.now())).toBeLessThan(1000);
+    expect(Math.abs(w1 - Date.now())).toBeLessThan(1000);
+    let prevM = m1;
+    let prevW = w1;
+    for (let i = 0; i < 1000; i++) {
+      const m = mono.now();
+      const w = wall.now();
+      expect(m).toBeGreaterThanOrEqual(prevM);
+      expect(w).toBeGreaterThanOrEqual(prevW);
+      prevM = m;
+      prevW = w;
+    }
   });
 
-  it('runs 10x from its anchor with the flag, and never goes backwards', () => {
-    const raw = fakeRaw(1000);
-    const mono = createMonotonicClock(true, raw.now);
-    const wall = createWallClock(true, raw.now);
+  it.each([
+    ['unset', undefined],
+    ['1', '1'],
+    ['true', 'true'],
+  ])('return the raw source unchanged with the e2e flag %s at module load', (_label, flag) => {
+    if (flag === undefined) delete process.env.EXPO_PUBLIC_E2E;
+    else process.env.EXPO_PUBLIC_E2E = flag;
+    let rawMono = 1000;
+    let rawWall = 1_700_000_000_000;
+    jest.spyOn(performance, 'now').mockImplementation(() => rawMono);
+    jest.spyOn(Date, 'now').mockImplementation(() => rawWall);
+    const { mono, wall } = loadClocks();
     expect(mono.now()).toBe(1000);
-    raw.set(1100);
-    expect(mono.now()).toBe(2000);
-    expect(wall.now()).toBe(2000);
-    raw.set(1200);
-    expect(mono.now()).toBeGreaterThanOrEqual(2000);
+    expect(wall.now()).toBe(1_700_000_000_000);
+    // A scaled clock would read anchor + 4000 × scale here.
+    rawMono = 5000;
+    rawWall += 4000;
+    expect(mono.now()).toBe(5000);
+    expect(wall.now()).toBe(1_700_000_004_000);
   });
 
-  it('the exported real clocks are unscaled in this (non-e2e) test environment', () => {
-    expect(process.env.EXPO_PUBLIC_E2E).not.toBe('1');
-    expect(Math.abs(systemWallClock.now() - Date.now())).toBeLessThan(1000);
-    expect(Math.abs(monotonicClock.now() - performance.now())).toBeLessThan(1000);
+  it('the clock modules export only the real clocks (no scale constant or factory)', () => {
+    expect(Object.keys(jest.requireActual<Record<string, unknown>>('./clock'))).toEqual(['monotonicClock']);
+    expect(Object.keys(jest.requireActual<Record<string, unknown>>('./wallClock'))).toEqual(['systemWallClock']);
   });
 });
