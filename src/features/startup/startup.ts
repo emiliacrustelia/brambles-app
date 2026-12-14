@@ -42,6 +42,12 @@ export interface StartupDeps {
   readonly sweepExports?: () => Promise<number>;
   /** Launch expiry of the 24-hour undo snapshot (A39). */
   readonly undoFiles?: UndoFilesAdapter;
+  /**
+   * True on Android: the app's own share sheet and document picker are separate activities and
+   * send the app to 'background', which must not lock the gate (developer decision 2026-12-13,
+   * `bindGateToAppState`). Absent or false: every background locks (iOS).
+   */
+  readonly sheetsLeaveForeground?: boolean;
 }
 
 export type StartupResult =
@@ -78,7 +84,10 @@ export async function runStartup(deps: StartupDeps): Promise<StartupResult> {
     await deps.waitForFonts();
     const services = createServices(repos, deps.wallClock);
     await services.appStore.getState().loadCooldown();
-    const unbindGate = bindGateToAppState(services.appStore, deps.appState);
+    const unbindGate = bindGateToAppState(services.appStore, deps.appState, {
+      wallClock: deps.wallClock,
+      sheetsLeaveForeground: deps.sheetsLeaveForeground ?? false,
+    });
     const unbindCheckpoint = bindCheckpointToAppState(repos, deps.appState); // A44
     unbind = () => {
       unbindGate();
