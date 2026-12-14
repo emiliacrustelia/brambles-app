@@ -24,15 +24,17 @@ tags: [core]
 - assertVisible: { id: "results-counts" }
 - scrollUntilVisible:
     element: { id: "results-fact-map" }
-    direction: DOWN
-    centerElement: true
+    direction: DOWN   # no centerElement: the buttons end the page and can never be centred
+    timeout: 90000   # a 3-minute game of skips lists ~200 problems above the buttons
+    speed: 80
 - tapOn: { id: "results-fact-map" }
 - assertVisible: { id: "fact-map-summary" }
 - tapOn: "Back"
 - scrollUntilVisible:
     element: { id: "results-done" }
-    direction: DOWN
-    centerElement: true
+    direction: DOWN   # no centerElement: the buttons end the page and can never be centred
+    timeout: 90000   # a 3-minute game of skips lists ~200 problems above the buttons
+    speed: 80
 - tapOn: { id: "results-done" }
 - tapOn: { id: "child-progress" }
 - assertVisible: { id: "lifetime-totals" }

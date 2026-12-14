@@ -5,11 +5,13 @@ appId: com.example.mathfacts
 - tapOn: { id: "child-themes" }
 - scrollUntilVisible:
     element: { id: "theme-${THEME}" }
-    direction: DOWN
-    centerElement: true
+    direction: DOWN   # no centerElement: the last tile sits at the end of the list
 - tapOn: { id: "theme-${THEME}" }
 - assertVisible: { id: "theme-${THEME}" }
 - takeScreenshot: "theme-${THEME}-picker"
+- scrollUntilVisible:   # the picker's Back button sits below the theme list
+    element: { text: "Back" }
+    direction: DOWN
 - tapOn: "Back"
 - tapOn: { id: "child-card-.*" }
 - extendedWaitUntil:

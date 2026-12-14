@@ -20,8 +20,11 @@ tags: [core]
 - assertVisible: { id: "pause-resume" }
 - tapOn: { id: "pause-resume" }
 - assertNotVisible: { id: "pause-overlay" }
-# Pause cap.
-- tapOn: { id: "pause-button" }
+# Pause cap. The 3-2-1 overlay covers the Pause button, so wait for the problem first.
+- extendedWaitUntil:
+    visible: { id: "problem-line" }
+    timeout: 20000
+- tapOn: { id: "pause-button", waitToSettleTimeoutMs: 100 }
 - assertVisible: { id: "pause-overlay" }
 - pressKey: home
 - runFlow:

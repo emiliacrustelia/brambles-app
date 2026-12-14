@@ -1,4 +1,4 @@
-# Flow 2 (PLAN §14.3): Countdown with nothing answered. 20 problems time out (5 s each, 0.5 s here)
+# Flow 2 (PLAN §14.3): Countdown with nothing answered. 20 problems time out (5 s each, real time)
 # and the results show them as "ran out".
 appId: com.example.mathfacts
 tags: [core]

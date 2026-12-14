@@ -29,8 +29,8 @@ tags: [data]
 - tapOn: { id: "data-export-json" }
 - assertVisible: { id: "challenge-words" }
 - runFlow: ../subflows/step-up.yaml
-# iOS: "export done" shows only after the share sheet closes, so close it first by tapping the
-# dimmed area above it (the Data title when the sheet is already gone, which does nothing).
+# "export done" shows only after the share sheet closes, so close it first. iOS: tap the dimmed
+# area above it (the Data title when the sheet is already gone, which does nothing). Android: Back.
 - runFlow:
     when:
       platform: iOS
@@ -41,15 +41,18 @@ tags: [data]
           optional: true
       - tapOn:
           point: "50%,12%"
-- extendedWaitUntil:
-    visible: { id: "export-done" }
-    timeout: 30000
-# Android: the chooser can still be up after "export done"; Back closes it.
 - runFlow:
     when:
       platform: Android
     commands:
+      - extendedWaitUntil:
+          visible: "Sharing 1 file"
+          timeout: 15000
+          optional: true
       - pressKey: back
+- extendedWaitUntil:
+    visible: { id: "export-done" }
+    timeout: 30000
 - assertVisible: { id: "data-title" }
 
 # Reset progress: step-up, choose the child, hold to confirm.
@@ -69,11 +72,23 @@ tags: [data]
           start: "50%,60%"
           end: "50%,60%"
           duration: 5000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - swipe:
+          start: "50%,53%"
+          end: "50%,53%"
+          duration: 5000
 - assertVisible: { id: "undo-button" }
 # Reset really emptied the history.
+- scrollUntilVisible:   # the Data screen's Back button is at the bottom
+    element: { text: "Back" }
+    direction: DOWN
 - tapOn: "Back"
 - runFlow: ../subflows/lock-to-child.yaml
 - tapOn: { id: "child-progress" }
+- tapOn: { id: "segment-countdown" }   # the game was Countdown; Progress opens on Sprint
 - assertVisible: { id: "history-empty" }
 - tapOn: "Back"
 
@@ -84,7 +99,11 @@ tags: [data]
       TARGET: parent-data
 - tapOn: { id: "undo-button" }
 - assertVisible: { id: "data-done" }
+- scrollUntilVisible:   # the Data screen's Back button is at the bottom
+    element: { text: "Back" }
+    direction: DOWN
 - tapOn: "Back"
 - runFlow: ../subflows/lock-to-child.yaml
 - tapOn: { id: "child-progress" }
+- tapOn: { id: "segment-countdown" }   # the game was Countdown; Progress opens on Sprint
 - assertNotVisible: { id: "history-empty" }
