@@ -2,7 +2,7 @@
 # after the share sheet closes (A43), so this flow needs a backup file placed in the device's
 # Downloads folder first: e2e/fixtures/mathfacts-backup.json (not in the repo yet; see
 # e2e/README.md). run.sh pushes it on Android and skips this flow when the fixture is absent.
-# Uses i4-01's testIDs: data-restore, restore-preview, restore-confirm, hold-confirm, restore-error.
+# Uses i4-01's testIDs: restore-button, restore-preview, hold-restore, data-error.
 appId: com.example.mathfacts
 tags: [data, needs-fixture]
 ---
@@ -16,12 +16,11 @@ tags: [data, needs-fixture]
     file: ../subflows/grownups-to.yaml
     env:
       TARGET: parent-data
-- tapOn: { id: "data-restore" }
+- tapOn: { id: "restore-button" }
 - runFlow: ../subflows/step-up.yaml
 # The system document picker.
 - tapOn: "mathfacts-backup.json"
 - assertVisible: { id: "restore-preview" }
-- tapOn: { id: "restore-confirm" }
-- longPressOn: { id: "hold-confirm" }
-- assertNotVisible: { id: "restore-error" }
+- longPressOn: { id: "hold-restore" }
+- assertNotVisible: { id: "data-error" }
 - assertVisible: { id: "data-title" }

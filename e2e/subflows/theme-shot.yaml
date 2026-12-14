@@ -3,13 +3,19 @@
 appId: com.example.mathfacts
 ---
 - tapOn: { id: "child-themes" }
+- scrollUntilVisible:
+    element: { id: "theme-${THEME}" }
+    direction: DOWN   # no centerElement: the last tile sits at the end of the list
 - tapOn: { id: "theme-${THEME}" }
 - assertVisible: { id: "theme-${THEME}" }
 - takeScreenshot: "theme-${THEME}-picker"
+- scrollUntilVisible:   # the picker's Back button sits below the theme list
+    element: { text: "Back" }
+    direction: DOWN
 - tapOn: "Back"
 - tapOn: { id: "child-card-.*" }
 - extendedWaitUntil:
-    visible: { id: "keypad" }
+    visible: { id: "problem-line" }   # not "keypad": it is in the tree during the 3-2-1
     timeout: 20000
 - assertVisible: { id: "skip-button" }
 - takeScreenshot: "theme-${THEME}-play"
