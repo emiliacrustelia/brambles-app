@@ -6,6 +6,9 @@ Profiler pass was made. This is the logged exception that the P7 exit criterion 
 met, or each miss logged with a fix or a client-approved exception"). **The developer still has to
 approve it.** Nothing downloaded, no `eas build` run.
 
+Since 2026-12-13 one Android phone (Pixel 11 Pro, Android 17) is available over USB, so the Android
+drain test could now run on it with a preview build; it has not been run. iOS still has no device.
+
 The scripts to run it later exist and have never been executed: `scripts/drain/` (see its README).
 The rig, three repeats, home-screen baseline hour and one-variable-per-run list are in §12.5 and
 `docs/power-analysis.md` §7.
