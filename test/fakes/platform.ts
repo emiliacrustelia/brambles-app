@@ -92,8 +92,14 @@ export class FakeShare implements ShareAdapter {
   async isAvailable(): Promise<boolean> {
     return this.available;
   }
+  /**
+   * Test control: runs while the sheet is "open", before `shareFile` settles. Android tests use it
+   * to send AppState 'background' (the chooser is a separate activity); a throw rejects the share.
+   */
+  during: (() => void | Promise<void>) | null = null;
   async shareFile(uri: string, options: { mimeType: string; dialogTitle?: string }): Promise<void> {
     this.shared.push({ uri, ...options });
+    await this.during?.();
   }
 
   /** The fake cache `exports/` folder: file URI → contents. */
@@ -142,8 +148,11 @@ export class FakeDocumentPicker implements DocumentPickerAdapter {
   readonly discarded: string[] = [];
   /** Test control: the next `readText` rejects with this code. */
   failNextRead: 'RESTORE_READ_FAILED' | 'PERM_URI_REVOKED' | null = null;
+  /** Test control: runs while the picker is "open", before `pickJson` settles (see FakeShare.during). */
+  during: (() => void | Promise<void>) | null = null;
   async pickJson(): Promise<PickedDocument | null> {
     this.picks++;
+    await this.during?.();
     return this.next.length ? (this.next.shift() ?? null) : null;
   }
   async readText(doc: PickedDocument, maxBytes: number): Promise<ReadPickedResult> {

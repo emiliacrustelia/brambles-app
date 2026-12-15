@@ -41,4 +41,4 @@ Every expo-router path (PLAN §6.3, §6.6, §8.1, §8.2), its params and whether
 | `app/+native-intent.tsx` | Rewrites inbound paths to `/` in production (A40) |
 | `app/child/[profileId]/_layout.tsx` | `ThemeProvider` for the profile (§9.4) |
 | `app/play/_layout.tsx` | Full-screen stack, gestures off, keep-awake (§6.6, §6.11) |
-| `app/parent/_layout.tsx` | Gate guard; the unlock clears on leaving `parent/*`, on background, or after 5 min idle (A15) |
+| `app/parent/_layout.tsx` | Gate guard; the unlock clears on leaving `parent/*`, on background, or after 5 min idle (A15). The app's own share sheet and document picker are not leaving: on Android, where they background the app, the parent returns to the same screen and state unless they were away over 5 min or went elsewhere (C6 v2, developer decision 2026-12-13) |

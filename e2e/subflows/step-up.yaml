@@ -4,6 +4,11 @@ appId: com.example.mathfacts
 - assertVisible:
     id: challenge-words
     text: "four hundred eighty-two thousand one hundred sixty"
+# On the Data screen the challenge opens inline below the tools, so its keypad can start
+# below the fold: bring the whole keypad (down to ✓) into view before typing.
+- scrollUntilVisible:
+    element: { id: "key-submit" }
+    direction: DOWN
 - tapOn: { id: "key-4" }
 - tapOn: { id: "key-8" }
 - tapOn: { id: "key-2" }

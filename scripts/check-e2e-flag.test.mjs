@@ -52,8 +52,12 @@ test('the e2e profile must set the flag, not be a dev client and not be submitte
 });
 
 test('source mentions: allowlist, tests and the engine', () => {
-  assert.deepEqual(checkSourceMention('src/platform/clock.ts', 'process.env.EXPO_PUBLIC_E2E'), []);
+  assert.deepEqual(checkSourceMention('src/features/gate/challenge.ts', 'process.env.EXPO_PUBLIC_E2E'), []);
   assert.deepEqual(checkSourceMention('src/platform/clock.test.ts', 'EXPO_PUBLIC_E2E'), []);
+  // C8 v7: no time scale, so the clocks may not read the flag.
+  for (const clock of ['src/platform/clock.ts', 'src/platform/wallClock.ts']) {
+    assert.match(checkSourceMention(clock, 'process.env.EXPO_PUBLIC_E2E')[0], /not on the allowlist/);
+  }
   assert.deepEqual(checkSourceMention('src/ui/Foo.tsx', 'nothing'), []);
   assert.match(checkSourceMention('src/ui/Foo.tsx', 'EXPO_PUBLIC_E2E')[0], /not on the allowlist/);
   assert.match(checkSourceMention('src/engine/game/x.ts', 'EXPO_PUBLIC_E2E')[0], /engine must never/);

@@ -12,7 +12,7 @@ tags: [security]
 - tapOn: { id: "parent-add-child" }
 - tapOn: { id: "nickname-input" }
 - inputText: "Gus"
-- hideKeyboard
+- pressKey: Enter   # closes the keyboard; iOS has no standard dismiss for hideKeyboard
 - tapOn: { id: "profile-save" }
 - assertVisible: { id: "parent-title" }
 - tapOn: { id: "parent-lock" }

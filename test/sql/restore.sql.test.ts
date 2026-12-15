@@ -6,6 +6,8 @@
 import { takeSnapshot } from '@/db/backup/snapshot';
 import { restoreJson, deleteAllData, deleteProfile, resetProgress, undoLastChange, currentUndo, UNDO_TTL_MS, type RestoreDeps } from '@/db/backup/restoreJson';
 import { LIMITS, type BackupFileV1 } from '@/db/backup/schema-v1';
+import { configKeyAt } from '@/engine/config';
+import { RULES_VERSION } from '@/engine/game/types';
 import { isAppError } from '@/errors/codes';
 import { FakeUndoFiles } from '../fakes/platform';
 import { fixture, NOW } from './restoreFixture';
@@ -53,6 +55,12 @@ describe('corrupt-file corpus (A41): every case is rejected and nothing changes'
     ['card of a missing profile', 'RESTORE_INVALID_ROWS', (f) => ({ ...f, gameCards: [{ ...f.gameCards[0], profile_id: 9999 }] })],
     ['score mismatch (A23)', 'RESTORE_INVALID_ROWS', (f) => ({ ...f, games: [{ ...f.games[0], score: 99 }, ...f.games.slice(1)] })],
     ['config_key mismatch', 'RESTORE_INVALID_ROWS', (f) => ({ ...f, games: [{ ...f.games[0], config_key: 'r1|sprint|d=60' }, ...f.games.slice(1)] })],
+    // RULES_VERSION 2 (developer decision 2026-12-13): a game's key must be the one of its own
+    // rules version, and that version must be one this app knows.
+    ['game key from another rules version', 'RESTORE_INVALID_ROWS', (f) => ({ ...f, games: [{ ...f.games[0], config_key: configKeyAt(f.games[0].config_json, 1) }, ...f.games.slice(1)] })],
+    ['game rules_version newer than the app', 'RESTORE_INVALID_ROWS', (f) => ({ ...f, games: [{ ...f.games[0], rules_version: RULES_VERSION + 1, config_key: configKeyAt(f.games[0].config_json, RULES_VERSION + 1) }, ...f.games.slice(1)] })],
+    ['game rules_version 0', 'RESTORE_INVALID_ROWS', (f) => ({ ...f, games: [{ ...f.games[0], rules_version: 0, config_key: configKeyAt(f.games[0].config_json, 0) }, ...f.games.slice(1)] })],
+    ['card key from a newer rules version', 'RESTORE_INVALID_ROWS', (f) => ({ ...f, gameCards: [{ ...f.gameCards[0], config_key: configKeyAt(f.gameCards[0].config_json, RULES_VERSION + 1) }] })],
     ['config_json out of range', 'RESTORE_INVALID_ROWS', (f) => ({ ...f, gameCards: [{ ...f.gameCards[0], config_json: { ...f.gameCards[0].config_json, durationSec: 99999 } }] })],
     ['config_json unknown key', 'RESTORE_INVALID_ROWS', (f) => ({ ...f, gameCards: [{ ...f.gameCards[0], config_json: { ...f.gameCards[0].config_json, evil: 1 } }] })],
     ['mode and config disagree', 'RESTORE_INVALID_ROWS', (f) => ({ ...f, games: [{ ...f.games[0], mode: 'countdown' }, ...f.games.slice(1)] })],

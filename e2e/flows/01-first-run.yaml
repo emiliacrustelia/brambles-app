@@ -1,5 +1,5 @@
 # Flow 1 (PLAN §14.3): first run. Gate, create a profile, save a Sprint card, play it, results,
-# progress, fact map. Needs an `e2e` build (fixed gate number, 10x clock: a 3 minute Sprint lasts 18 s).
+# progress, fact map. Needs an `e2e` build (fixed gate numbers and seed; real-time clocks).
 appId: com.example.mathfacts
 tags: [core]
 ---
@@ -11,12 +11,10 @@ tags: [core]
 - runFlow: ../subflows/lock-to-child.yaml
 - assertVisible: { id: "child-play-again", optional: true }
 - tapOn: { id: "child-card-.*" }
-# 3-2-1, then three correct answers, then skip to the end of the 3 minute Sprint (18 s here).
+# 3-2-1, then one correct answer, then skip to the end of the 3 minute Sprint.
 - extendedWaitUntil:
-    visible: { id: "keypad" }
+    visible: { id: "problem-line" }   # not "keypad": it is in the tree during the 3-2-1
     timeout: 20000
-- runFlow: ../subflows/answer-one.yaml
-- runFlow: ../subflows/answer-one.yaml
 - runFlow: ../subflows/answer-one.yaml
 - runFlow: ../subflows/play-until-results.yaml
 - extendedWaitUntil:
@@ -24,9 +22,19 @@ tags: [core]
     timeout: 60000
 - assertVisible: { id: "result-points" }
 - assertVisible: { id: "results-counts" }
+- scrollUntilVisible:
+    element: { id: "results-fact-map" }
+    direction: DOWN   # no centerElement: the buttons end the page and can never be centred
+    timeout: 90000   # a 3-minute game of skips lists ~200 problems above the buttons
+    speed: 80
 - tapOn: { id: "results-fact-map" }
 - assertVisible: { id: "fact-map-summary" }
 - tapOn: "Back"
+- scrollUntilVisible:
+    element: { id: "results-done" }
+    direction: DOWN   # no centerElement: the buttons end the page and can never be centred
+    timeout: 90000   # a 3-minute game of skips lists ~200 problems above the buttons
+    speed: 80
 - tapOn: { id: "results-done" }
 - tapOn: { id: "child-progress" }
 - assertVisible: { id: "lifetime-totals" }

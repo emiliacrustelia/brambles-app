@@ -3,6 +3,7 @@ import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-rou
 import { useCallback } from 'react';
 import { useStore } from 'zustand';
 import { Appearance } from 'react-native';
+import { configKey } from '@/engine/config';
 import { Screen } from '@/ui/primitives/Screen';
 import { useServices } from '@/features/services';
 import { appVersion } from '@/features/appVersion';
@@ -25,7 +26,9 @@ export default function ChildHomeScreen() {
     ]);
     if (!profile) return null;
     const withBest = await Promise.all(
-      cards.map(async (card) => ({ card, best: await repos.queries.bestScore(id, card.configKey) })),
+      // The best under the current rules: a card saved before a RULES_VERSION bump keeps its old
+      // key, but its new games use the current one (developer decision 2026-12-13).
+      cards.map(async (card) => ({ card, best: await repos.queries.bestScore(id, configKey(card.config)) })),
     );
     return { profile, count: profiles.length, cards: withBest };
   });

@@ -81,6 +81,13 @@ export const ADAPTIVE_PARAMS = Object.freeze({
   rollingWindow: 10,
   /** Known never takes less than this share. */
   knownMinShare: 0.2,
+  /**
+   * Known floor over forced picks (§4.3 "Bucket shares"; proposed with RULES_VERSION 2, needs the
+   * developer's decision): while fewer than knownMinShare of the last this many problems were
+   * known facts and a known fact passes every constraint, the new bucket is not drawn, so a run
+   * of introductions and their forced rehearsals cannot push known facts under the floor.
+   */
+  knownFloorWindow: 10,
   /** Weights within a bucket (§4.3). */
   weightBase: 0.5,
   weightDaysCap: 2,
@@ -88,9 +95,20 @@ export const ADAPTIVE_PARAMS = Object.freeze({
   knownWeightCap: 3,
   /** Review interval I by map level 1–5, in days (§4.3). */
   reviewDays: [1, 2, 4, 8, 16] as readonly number[],
-  /** Coverage floor (§4.7): 2 new facts per game that reaches problem 15. */
+  /**
+   * Coverage floor (§4.7): 2 new facts per game that reaches problem 15. Only real introductions
+   * count: an unseen fact first shown by any pick but warm-up or confidence (developer decision
+   * 2026-12-13, RULES_VERSION 2).
+   */
   coverageMinNew: 2,
   coverageFromSeq: 15,
+  /**
+   * Paused introduction (§4.3 "Default parameters", §4.4 "Live band"; developer decision
+   * 2026-12-13, RULES_VERSION 2): while new facts are paused and no fact passes every constraint,
+   * one frontier fact of the least-picked chosen operation is shown instead of relaxing the hard
+   * cap, at most once in any this many problems in a row.
+   */
+  pausedIntroWindow: 5,
   // §4.7 tier priors p_tier, tiers 1–5
   tierPrior: [0.9, 0.85, 0.75, 0.65, 0.55] as readonly number[],
   // §4.5 levels

@@ -9,6 +9,6 @@ appId: com.example.mathfacts
 - tapOn: { id: "parent-add-first" }
 - tapOn: { id: "nickname-input" }
 - inputText: "${NAME}"
-- hideKeyboard
+- pressKey: Enter   # closes the keyboard; iOS has no standard dismiss for hideKeyboard
 - tapOn: { id: "profile-save" }
 - assertVisible: { id: "setup-start" }
