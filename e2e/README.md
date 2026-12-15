@@ -1,8 +1,10 @@
 # e2e
 
-Maestro flows (PLAN §14.3), from Increment 4. Maestro CLI 2.13.0, pinned. The flows are written but
-not yet run: nothing here has been executed against a build, so expect small selector fixes on the
-first run.
+Maestro flows (PLAN §14.3), from Increment 4. Maestro CLI 2.13.0, pinned. Every flow passes on the
+iOS Simulator (build `98b1ac45`, 2026-12-14) and the Android emulator (build `6c089fa3`,
+2026-12-13), except 06b, which needs a fixture; results and known flakiness are in
+`docs/DEVICE-MATRIX.md`. Run one platform at a time with a single emulator: a busy host makes the
+game's timers fire late and the timed flows fail.
 
 ## The `e2e` build
 
