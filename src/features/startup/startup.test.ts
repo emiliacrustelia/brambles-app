@@ -134,6 +134,22 @@ describe('runStartup', () => {
     r.unbind();
   });
 
+  it('Android (sheetsLeaveForeground): a background inside the app\'s own share sheet or picker does not lock (2026-12-13)', async () => {
+    const { appState, deps } = setup({ sheetsLeaveForeground: true });
+    const r = await runStartup(deps);
+    if (!r.ok) throw new Error('expected ok');
+    const store = r.services.appStore;
+    await store.getState().unlockGate();
+    await store.getState().withExternalSheet(async () => {
+      appState.emit('background');
+      appState.emit('active');
+    });
+    expect(store.getState().isUnlocked()).toBe(true);
+    appState.emit('background');
+    expect(store.getState().isUnlocked()).toBe(false);
+    r.unbind();
+  });
+
   it('a migration failure stops before the sweep and returns the typed code', async () => {
     const { calls, deps } = setup();
     const r = await runStartup({

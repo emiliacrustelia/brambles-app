@@ -38,23 +38,34 @@ const MODES: readonly Mode[] = ['sprint', 'countdown', 'versus'];
 const FOCUSES: readonly Focus[] = ['off', 'gentle', 'strong'];
 const PRESETS: readonly NpcPreset[] = ['easy', 'medium', 'hard'];
 
-/** §2.6, verbatim. */
-export const configKey: ConfigKey = (c: GameConfig): string => {
+/** Every rules version a stored row can carry: 1 to RULES_VERSION (restore, cards). */
+export function isKnownRulesVersion(v: number): boolean {
+  return Number.isInteger(v) && v >= 1 && v <= RULES_VERSION;
+}
+
+/**
+ * The §2.6 key under a given rules version, so rows stored under an earlier version can be
+ * checked (backup validation) and matched (a saved card) after a bump.
+ */
+export function configKeyAt(c: GameConfig, rulesVersion: number): string {
   const ops = OPS_ORDER.filter((o) => c.ops.includes(o)).join('+');
   switch (c.mode) {
     case 'sprint':
-      return `r${RULES_VERSION}|sprint|d=${c.durationSec}|f=${c.focus}|ops=${ops}`;
+      return `r${rulesVersion}|sprint|d=${c.durationSec}|f=${c.focus}|ops=${ops}`;
     case 'countdown':
-      return `r${RULES_VERSION}|countdown|t=${c.perProblemSec}|n=20|f=${c.focus}|ops=${ops}`;
+      return `r${rulesVersion}|countdown|t=${c.perProblemSec}|n=20|f=${c.focus}|ops=${ops}`;
     case 'versus': {
       const npc =
         c.npc.preset === 'custom'
           ? `custom:acc=${c.npc.accuracyPct},skip=${c.npc.skipPct},avg=${c.npc.avgSec.toFixed(1)}`
           : c.npc.preset;
-      return `r${RULES_VERSION}|versus|d=300|npc=${npc}|f=${c.focus}|ops=${ops}`;
+      return `r${rulesVersion}|versus|d=300|npc=${npc}|f=${c.focus}|ops=${ops}`;
     }
   }
-};
+}
+
+/** §2.6: the key under the current RULES_VERSION. */
+export const configKey: ConfigKey = (c: GameConfig): string => configKeyAt(c, RULES_VERSION);
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;

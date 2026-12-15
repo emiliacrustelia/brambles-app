@@ -1,11 +1,23 @@
 // AppStore (contract C6; PLAN §6.5, §6.6, A15, A39). Wall-clock based. The gate unlock lives in
 // memory only; the cooldown is read from and written to app_setting so it survives a restart.
+// Changes here need the `human-reviewed` label.
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { GateFailures } from '@/db/types';
+import type { WallClock } from '@/engine/ports';
 import type { AppStateAdapter } from '@/platform/types';
-import type { AppStore, AppStoreDeps, GateCooldown, Notice, StepUpAction } from './types';
+import type {
+  AppStore,
+  AppStoreDeps,
+  ExternalSheetReturnGraceMs,
+  GateCooldown,
+  GateIdleMs,
+  Notice,
+  StepUpAction,
+} from './types';
 
-export const GATE_IDLE_MS = 300_000;
+export const GATE_IDLE_MS: GateIdleMs = 300_000;
+/** C6 v2: see `ExternalSheetReturnGraceMs`. */
+export const EXTERNAL_SHEET_RETURN_GRACE_MS: ExternalSheetReturnGraceMs = 2_000;
 /** Cooldown after the 1st, 2nd and 3rd-or-later lockout (A39). */
 export const COOLDOWN_MS = [30_000, 120_000, 600_000] as const;
 export const MISSES_PER_LOCKOUT = 3;
@@ -31,6 +43,7 @@ export function createAppStore(deps: AppStoreDeps): AppStoreApi {
     cooldown: { failures: NO_FAILURES, lockedUntil: null } as GateCooldown,
     stepUp: null,
     notices: [],
+    externalSheets: 0,
 
     setActiveProfile(profileId) {
       set({ activeProfileId: profileId });
@@ -128,12 +141,99 @@ export function createAppStore(deps: AppStoreDeps): AppStoreApi {
     dismissNotice(id) {
       set({ notices: get().notices.filter((n) => n.id !== id) });
     },
+
+    async withExternalSheet<T>(run: () => Promise<T>): Promise<T> {
+      set({ externalSheets: get().externalSheets + 1 });
+      try {
+        return await run();
+      } finally {
+        set({ externalSheets: Math.max(0, get().externalSheets - 1) });
+      }
+    },
   }));
 }
 
-/** Locks the gate when the app leaves the foreground (A15). Returns the unsubscribe. */
-export function bindGateToAppState(store: AppStoreApi, appState: AppStateAdapter): () => void {
-  return appState.subscribe((next) => {
-    if (next === 'background') store.getState().lock();
+export interface GateBindingOptions {
+  readonly wallClock: WallClock;
+  /**
+   * True where the app's own share sheet and document picker send the app to 'background'
+   * (Android: expo-sharing's ACTION_SEND chooser and expo-document-picker's ACTION_OPEN_DOCUMENT
+   * are separate activities started for a result). False where they are presented in-process
+   * (iOS), so any background means the user left the app and locks at once, as before.
+   */
+  readonly sheetsLeaveForeground: boolean;
+}
+
+/**
+ * Locks the gate when the app leaves the foreground (A15, §6.6). Returns the unsubscribe.
+ *
+ * With `sheetsLeaveForeground` (developer decision 2026-12-13): a background while an external
+ * sheet is in flight (`withExternalSheet`) is deferred. When the last sheet settles, nothing locks
+ * if the app is 'active'; otherwise the next 'active' must come within the return grace (Android
+ * settles the call in onActivityResult, just before onResume), or the gate locks. Every return
+ * re-checks the 5-minute idle limit, which the time in the sheet counts towards. A background
+ * outside a sheet, or after a sheet settled away from the app, locks at once. Without options, or
+ * with `sheetsLeaveForeground: false`, every background locks.
+ */
+export function bindGateToAppState(
+  store: AppStoreApi,
+  appState: AppStateAdapter,
+  options?: GateBindingOptions,
+): () => void {
+  if (!options?.sheetsLeaveForeground) {
+    return appState.subscribe((next) => {
+      if (next === 'background') store.getState().lock();
+    });
+  }
+  const { wallClock } = options;
+  /** A background arrived inside a sheet and the app has not been 'active' since. */
+  let deferred = false;
+  /** Wall-clock time the last sheet settled while the app was still away; null otherwise. */
+  let settledAwayAt: number | null = null;
+
+  const lockIfIdle = () => {
+    if (!store.getState().isUnlocked()) store.getState().lock();
+  };
+
+  const offAppState = appState.subscribe((next) => {
+    if (next === 'background') {
+      if (store.getState().externalSheets > 0) {
+        deferred = true;
+        return;
+      }
+      deferred = false;
+      settledAwayAt = null;
+      store.getState().lock();
+      return;
+    }
+    if (next !== 'active') return;
+    if (settledAwayAt !== null) {
+      const away = wallClock.now() - settledAwayAt;
+      settledAwayAt = null;
+      deferred = false;
+      // A clock set back is not a quick return.
+      if (away < 0 || away > EXTERNAL_SHEET_RETURN_GRACE_MS) store.getState().lock();
+      else lockIfIdle();
+      return;
+    }
+    if (deferred) {
+      deferred = false;
+      lockIfIdle();
+    }
   });
+
+  const offStore = store.subscribe((state, prev) => {
+    if (!deferred || !(prev.externalSheets > 0 && state.externalSheets === 0)) return;
+    if (appState.current() === 'active') {
+      deferred = false;
+      lockIfIdle();
+    } else {
+      settledAwayAt = wallClock.now();
+    }
+  });
+
+  return () => {
+    offAppState();
+    offStore();
+  };
 }

@@ -15,6 +15,14 @@ import type { SensoryFeedback } from '@/theme/themes';
 /** The gate unlock lasts while the parent is active: 5 min idle locks it (A15, §6.6). */
 export type GateIdleMs = 300_000;
 
+/**
+ * After an external sheet settles while the app is not yet 'active', the app must be back within
+ * this many wall-clock ms or the gate locks on return (developer decision 2026-12-13, A15, §6.6).
+ * Android delivers the sheet's result in onActivityResult just before onResume, so the JS side sees
+ * the call settle while AppState still says 'background'; the 'active' event follows within ms.
+ */
+export type ExternalSheetReturnGraceMs = 2_000;
+
 /** Actions that need the fresh six-digit step-up challenge even when unlocked (A39, §8.2). */
 export type StepUpAction = 'delete_all' | 'restore' | 'delete_profile' | 'reset' | 'export';
 
@@ -51,7 +59,10 @@ export interface AppStore {
   setActiveProfile(profileId: number | null): void;
   /** Correct gate answer: unlock for 5 min idle, clear failures and cooldown (persisted). */
   unlockGate(): Promise<void>;
-  /** Lock: leaving parent/*, AppState background, idle expiry, or the Lock button (A15). */
+  /**
+   * Lock: leaving parent/*, AppState background, idle expiry, or the Lock button (A15). A background
+   * caused by the app's own share sheet or document picker does not lock (see `withExternalSheet`).
+   */
   lock(): void;
   /** Parent-area interaction: extends the unlock by the idle window. */
   touch(): void;
@@ -68,6 +79,23 @@ export interface AppStore {
   consumeStepUp(action: StepUpAction): boolean;
   pushNotice(notice: Omit<Notice, 'id'>): void;
   dismissNotice(id: number): void;
+
+  /**
+   * C6 v2 (developer decision 2026-12-13, A15, §6.6): app-opened share sheets and document pickers
+   * in flight (a counter, so overlapping calls nest). Read by the AppState gate binding.
+   */
+  readonly externalSheets: number;
+  /**
+   * Runs `run` (a call that shows the OS share sheet or document picker) as an external-sheet
+   * window and returns its result or rejection unchanged. The window ends when `run` settles,
+   * throws included. Where these sheets send the app to 'background' (Android: separate
+   * activities), a background inside the window does not lock the gate; when the last window
+   * ends, the gate locks unless the app is 'active' or becomes 'active' within
+   * `ExternalSheetReturnGraceMs`. The 5-minute idle limit is not extended: time in the sheet
+   * counts as idle. Background outside a window locks at once, as before. The services wrap
+   * `share.shareFile` and `documentPicker.pickJson` with it; features do not call it.
+   */
+  withExternalSheet<T>(run: () => Promise<T>): Promise<T>;
 }
 
 export interface AppStoreDeps {

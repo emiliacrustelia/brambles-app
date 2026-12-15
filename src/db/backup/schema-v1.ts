@@ -5,7 +5,10 @@
 //   gameCards, games, attempts, settings. No others, at any level.
 // - Row keys are the SQLite column names (snake_case), one key per column, so the file mirrors
 //   migration 0001. Booleans are stored the way the columns store them (0 or 1). `config_json` is
-//   the parsed config object (not a string); `config_key` must equal configKey(config_json).
+//   the parsed config object (not a string); `config_key` must equal the §2.6 key of config_json
+//   under a known rules version (1 to RULES_VERSION): for a game, its own `rules_version`; for a
+//   card, any of them, since a card keeps the key it was saved under (RULES_VERSION 2, developer
+//   decision 2026-12-13). The file format itself is unchanged.
 // - Every column value that is a number is a safe integer inside the range given in LIMITS
 //   (nullable columns use null). This rule covers column values only: `config_json` may hold a
 //   non-integer (a custom opponent's `npc.avgSec`, e.g. 3.5) and is checked with validateConfig
