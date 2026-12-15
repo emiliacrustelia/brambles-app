@@ -16,7 +16,7 @@ describe('createGame', () => {
   it('builds a Ready game as plain serialisable data', () => {
     const s = newGame(sprint, 42);
     expect(s.phase).toBe('ready');
-    expect(s.rulesVersion).toBe(1);
+    expect(s.rulesVersion).toBe(2);
     expect(s.seed).toBe(42);
     expect(s.gameId).toBe(7);
     expect(s.startedAt).toBe(STATS.startedAt);

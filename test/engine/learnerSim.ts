@@ -60,7 +60,7 @@ export interface GameStats {
   readonly knownPicks: number;
   /** Facts never attempted at game start. */
   readonly unseenAtStart: number;
-  /** Facts attempted for the first time in this game. */
+  /** Facts attempted for the first time in this game through a pick other than warm-up or confidence. */
   readonly introduced: number;
   readonly reasons: Readonly<Partial<Record<PickReason, number>>>;
   /** Picks of the profile's weak facts (patchy only; else 0). */
@@ -200,7 +200,9 @@ export function runLearner(profile: Profile, focus: Focus, seed: number, days: n
         if (ok) hardRight++;
       }
       if (weakSet.has(i)) weakPicks++;
-      if (attempts[i] === 0) introduced++;
+      // A real introduction (§4.7 coverage floor, developer decision 2026-12-13): warm-up and
+      // confidence picks of an unseen fact do not count.
+      if (attempts[i] === 0 && p.pick.reason !== 'warmup' && p.pick.reason !== 'confidence') introduced++;
       reasons[p.pick.reason] = (reasons[p.pick.reason] ?? 0) + 1;
       st = sel.record(st, p.pick.fact, { outcome, responseMs: rt, firstKeyMs: firstKey, keyPresses: keys, afterCountdown: seq === 1 });
       const row: FactAttemptRow = {

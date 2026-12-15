@@ -3,6 +3,7 @@
 // failure. The splash hides only once the sequence and the fonts have settled.
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState, type ReactNode } from 'react';
+import { Platform } from 'react-native';
 import { openAppDatabase } from '@/db/client';
 import { expectedProvenance, currentJsFlags } from '@/diagnostics/environment';
 import { ingestNextLaunch } from '@/diagnostics/ingest';
@@ -73,6 +74,8 @@ export function AppStartup({
       appState,
       sweepExports: sweepExports ?? shareAdapter.sweepExports,
       undoFiles: safeMode?.undoFiles ?? undoFilesAdapter,
+      // Android's share chooser and document picker are separate activities (2026-12-13, A15).
+      sheetsLeaveForeground: Platform.OS === 'android',
     }).then((r) => {
       if (r.ok) unbind = r.unbind;
       if (live) setResult(r);

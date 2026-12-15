@@ -21,19 +21,19 @@ function configKey(c: GameConfig): string {
 }
 
 describe('engine contract C1', () => {
-  it('RULES_VERSION is 1 (§2.6)', () => {
-    expect(RULES_VERSION).toBe(1);
+  it('RULES_VERSION is 2 (§2.6; developer decision 2026-12-13)', () => {
+    expect(RULES_VERSION).toBe(2);
   });
 
   it('the §2.6 configKey code runs against GameConfig', () => {
     expect(configKey({ mode: 'sprint', durationSec: 180, focus: 'gentle', ops: ['mul', 'add'] })).toBe(
-      'r1|sprint|d=180|f=gentle|ops=add+mul',
+      'r2|sprint|d=180|f=gentle|ops=add+mul',
     );
     expect(configKey({ mode: 'countdown', perProblemSec: 5, focus: 'off', ops: ['div'] })).toBe(
-      'r1|countdown|t=5|n=20|f=off|ops=div',
+      'r2|countdown|t=5|n=20|f=off|ops=div',
     );
     expect(configKey({ mode: 'versus', npc: { preset: 'easy' }, focus: 'strong', ops: ['sub', 'add'] })).toBe(
-      'r1|versus|d=300|npc=easy|f=strong|ops=add+sub',
+      'r2|versus|d=300|npc=easy|f=strong|ops=add+sub',
     );
     expect(
       configKey({
@@ -42,6 +42,6 @@ describe('engine contract C1', () => {
         focus: 'off',
         ops: ['add', 'sub', 'mul', 'div'],
       }),
-    ).toBe('r1|versus|d=300|npc=custom:acc=85,skip=5,avg=3.0|f=off|ops=add+sub+mul+div');
+    ).toBe('r2|versus|d=300|npc=custom:acc=85,skip=5,avg=3.0|f=off|ops=add+sub+mul+div');
   });
 });

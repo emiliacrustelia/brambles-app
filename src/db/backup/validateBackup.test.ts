@@ -1,8 +1,8 @@
 // validateBackup (PLAN §7.5 checks 1-5, A41): fast-check properties plus focused cases. The corpus
 // against a real database is in test/sql/restore.sql.test.ts.
 import * as fc from 'fast-check';
-import { configKey } from '@/engine/config';
-import type { GameConfig } from '@/engine/game/types';
+import { configKeyAt } from '@/engine/config';
+import { RULES_VERSION, type GameConfig } from '@/engine/game/types';
 import { FakeWallClock } from '../../../test/fakes/clock';
 import { createInMemoryRepos } from '../../../test/fakes/repos';
 import { LIMITS } from './schema-v1';
@@ -78,7 +78,9 @@ function build(plans: { colour: string; glyph: string; themePref: string; light:
     });
     const cardFor = new Map<string, number>();
     for (const g of p.games) {
-      const key = configKey(g.config);
+      // Games alternate between rules versions 1 and RULES_VERSION: older rows stay restorable.
+      const rulesVersion = (gameId % RULES_VERSION) + 1;
+      const key = configKeyAt(g.config, rulesVersion);
       let card: number | null = null;
       if (g.withCard) {
         const existing = cardFor.get(key);
@@ -124,7 +126,7 @@ function build(plans: { colour: string; glyph: string; themePref: string; light:
         config: g.config,
         configKey: key,
         seed: g.seed,
-        rulesVersion: 1,
+        rulesVersion,
         appVersion: '0.4.0',
         themeId: 'sunnySquares',
         status: g.completed ? 'completed' : 'abandoned',

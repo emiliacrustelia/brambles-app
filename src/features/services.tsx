@@ -30,12 +30,42 @@ export function createServices(
   platform: PlayPlatform = { ...playPlatform, wallClock },
   engine?: EngineDeps,
 ): Services {
+  const appStore = createAppStore({ wallClock, settings: repos.settings });
   return {
     repos,
     wallClock,
-    appStore: createAppStore({ wallClock, settings: repos.settings }),
-    platform,
+    appStore,
+    platform: withSheetWindows(platform, appStore),
     session: createSessionStore({ clock: platform.clock, repos, haptics: platform.haptics, sound: platform.sound, engine }),
+  };
+}
+
+/**
+ * The two adapter calls that show an OS sheet run as external-sheet windows (C6 v2, developer
+ * decision 2026-12-13, A15): on Android the share chooser and the document picker are separate
+ * activities, and the gate must not lock while the app's own sheet is showing. Wrapped here, once,
+ * so every screen that shares or picks through `useServices().platform` is covered. Every other
+ * method delegates to the injected adapter unchanged. Safe mode uses its own adapters and store
+ * and has no AppState binding, so it needs no wrapping.
+ */
+function withSheetWindows(platform: PlayPlatform, appStore: AppStoreApi): PlayPlatform {
+  const { share, documentPicker } = platform;
+  const sheet = <T,>(run: () => Promise<T>) => appStore.getState().withExternalSheet(run);
+  return {
+    ...platform,
+    share: {
+      isAvailable: () => share.isAvailable(),
+      shareFile: (uri, options) => sheet(() => share.shareFile(uri, options)),
+      writeExportFile: (fileName, contents) => share.writeExportFile(fileName, contents),
+      copyExportFile: (sourceUri, fileName) => share.copyExportFile(sourceUri, fileName),
+      deleteExportFile: (uri) => share.deleteExportFile(uri),
+      sweepExports: () => share.sweepExports(),
+    },
+    documentPicker: {
+      pickJson: () => sheet(() => documentPicker.pickJson()),
+      readText: (doc, maxBytes) => documentPicker.readText(doc, maxBytes),
+      discard: (doc) => documentPicker.discard(doc),
+    },
   };
 }
 
