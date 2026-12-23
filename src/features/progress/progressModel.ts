@@ -1,5 +1,6 @@
 // Pure helpers for the progress charts (PLAN §8.2 Progress / history). No React here.
 import type { Q6Row, Q7Row } from '@/db/types';
+import { RULES_VERSION } from '@/engine/config';
 import type { Mode } from '@/engine/game/types';
 import { en } from '@/i18n/en';
 
@@ -19,6 +20,21 @@ export function singleSetup(rows: readonly Q6Row[]): boolean {
 
 export function windowText(range: Range, n: number, mode: Mode): string {
   return en.charts.windowText(range, n, en.charts.modePlural[mode]);
+}
+
+/** The rules version a §2.6 config key was made under (its `r<n>|` prefix), or null without one. */
+export function keyRulesVersion(key: string): number | null {
+  const m = /^r(\d+)\|/.exec(key);
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * A setup chip's label. Games played before a rules change keep their own key, so records start
+ * over (A29); the same setup can then appear twice, and the older chip says why.
+ */
+export function setupChipLabel(title: string, key: string): string {
+  const v = keyRulesVersion(key);
+  return v !== null && v < RULES_VERSION ? en.charts.earlierRules(title) : title;
 }
 
 /** Setups seen in the rows, most recently played first. */
