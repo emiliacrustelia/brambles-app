@@ -18,7 +18,7 @@ import { Screen } from '@/ui/primitives/Screen';
 import { Segmented } from '@/ui/primitives/Segmented';
 import { Text } from '@/ui/primitives/Text';
 import { recordMarker, rowResultText } from './historyModel';
-import { lifetimeFrom, setupKeys, singleSetup, versusCounts, windowRows, windowText, type Range } from './progressModel';
+import { lifetimeFrom, setupChipLabel, setupKeys, singleSetup, versusCounts, windowRows, windowText, type Range } from './progressModel';
 
 export interface HistoryScreenProps {
   profileId: number;
@@ -58,7 +58,7 @@ export function HistoryScreen({ profileId, onBack, onOpen }: HistoryScreenProps)
   const vs = mode === 'versus' ? versusCounts(modeItems.map((i) => i.row)) : null;
   const setupTitle = (key: string) => {
     const g = modeItems.find((i) => i.row.config_key === key)?.game;
-    return g ? cardTitle(g.config) : en.modes[mode];
+    return setupChipLabel(g ? cardTitle(g.config) : en.modes[mode], key);
   };
 
   return (

@@ -319,6 +319,7 @@ export const en = {
     bestMixed: 'Pick one setup to see the best-so-far line.',
     setupFilter: 'Setup',
     allSetups: 'All setups',
+    earlierRules: (title: string) => `${title} (earlier rules)`,
     gameColumn: 'Game',
     pointsColumn: 'Points',
     bestColumn: 'Best so far',
