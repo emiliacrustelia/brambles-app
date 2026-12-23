@@ -80,6 +80,7 @@
     "typescript": "6.0.3"
   },
   "overrides": {
+    "css-select": "7.0.0",
     "react-dom": "19.3.0"
   }
 }
