@@ -7,7 +7,7 @@ import { FakeWallClock } from '../../test/fakes/clock';
 import { betterSqliteDriver } from '../../test/sql/driver';
 import { openMigratedDb } from '../../test/sql/migrate';
 import { createRepos } from '@/db/repos';
-import { configKey } from '@/engine/config';
+import { configKey, configKeyAt, RULES_VERSION } from '@/engine/config';
 import type { AttemptRecord, GameConfig, Op, Outcome, VersusResult } from '@/engine/game/types';
 import { createServices, ServicesProvider, type Services } from '@/features/services';
 import ChildHomeScreen from '../child/[profileId]/index';
@@ -48,17 +48,23 @@ interface Spec {
 const pointsOf = (o: Outcome) => (o === 'right' ? 3 : o === 'wrong' ? -1 : 0);
 
 /** Plays one game to completion with the given attempts; returns its id. */
-async function play(config: GameConfig, specs: readonly Spec[], npc?: { score: number; result: VersusResult }): Promise<number> {
+async function play(
+  config: GameConfig,
+  specs: readonly Spec[],
+  npc?: { score: number; result: VersusResult },
+  rulesVersion?: number,
+): Promise<number> {
   wall.advance(60_000);
   const { repos } = services;
-  const card = await repos.cards.upsert({ profileId, config, configKey: configKey(config) });
+  const key = rulesVersion === undefined ? configKey(config) : configKeyAt(config, rulesVersion);
+  const card = await repos.cards.upsert({ profileId, config, configKey: key });
   const started = await repos.games.start({
     profileId,
     cardId: card.id,
     config,
-    configKey: configKey(config),
+    configKey: key,
     seed: 1,
-    rulesVersion: 1,
+    rulesVersion: rulesVersion ?? 1,
     appVersion: '0.1.0',
     themeId: 'sunnySquares',
   });
@@ -287,6 +293,23 @@ describe('history', () => {
       params: { profileId: String(profileId), gameId: String(b), from: 'history' },
     });
     expect(a).toBeLessThan(b);
+  });
+
+  it('marks the setup chip for games played under earlier rules', async () => {
+    await play(sprint, rights(2), undefined, RULES_VERSION - 1);
+    await play(sprint, rights(3));
+    mockParams = { profileId: String(profileId) };
+    await render(wrap(<History />));
+    await screen.findAllByLabelText(/Open results/);
+    const title = 'Sprint · 3 min · + − × ÷';
+    const current = screen.getByRole('button', { name: title });
+    const earlier = screen.getByRole('button', { name: `${title} (earlier rules)` });
+
+    await fireEvent.press(earlier);
+    expect(screen.getAllByLabelText(/Open results/)).toHaveLength(1);
+    expect(screen.getByLabelText(/Open results/).props.accessibilityLabel).toContain('6 points');
+    await fireEvent.press(current);
+    expect(screen.getByLabelText(/Open results/).props.accessibilityLabel).toContain('9 points');
   });
 
   it('shows a per-mode empty state', async () => {
