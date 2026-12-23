@@ -21,6 +21,14 @@
 - Renovate or Dependabot keeps the same 7-day cooldown (`minimumReleaseAge` or `cooldown`), groups Expo SDK packages, also updates `github-actions`, and upgrades only between increments.
 - If a compromised version was ever installed on a machine, treat that machine as compromised and rotate every credential from a clean one (§11.6).
 
+## Transitive overrides (`overrides` in `package.json`)
+
+These force a version of a package we don't depend on directly. The 7-day cooldown still applies. Remove an entry once the parent package asks for a fixed version itself.
+
+| Override | Reached through | Added | Why | Remove when |
+| --- | --- | --- | --- | --- |
+| `css-select` 7.0.0 | `react-native-svg` (asks for `^5.1.0`) | 2026-12-23 | Brings in `domutils` 4.1.2 and `css-what` 8.1.0, which fix GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr (high) and several moderate advisories. A major version ahead of what the parent asks for, but only `react-native-svg/css` uses it and the app never imports that entry. If that changes, test it first | `react-native-svg` accepts `css-select` 7 or a patched `domutils` 3.x |
+
 ## Urgent-patch override (the only exception to the 7-day cooldown)
 
 Use it only when a package from the Expo, React Native or Software Mansion organisations (or another already-approved dependency) published a patch younger than 7 days that fixes either a published security advisory that affects this app, or a crash or build failure the project is actually hitting. Never for features or convenience.
